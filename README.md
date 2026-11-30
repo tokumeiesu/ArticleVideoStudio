@@ -8,14 +8,6 @@ ArticleVideo Studioは、人間とAIが共通のタイムラインを操作し�
 
 ArticleVideo Studio is a cross-platform video editing project designed for human-AI collaboration through a shared timeline, graphical tools, and natural language instructions.
 
-Download / ダウンロード
-
-Latest preview: v0.1.0-preview.1
-
-Platform| Architecture| Download
-Android| ARM64| "Download APK" (https://github.com/tokumeiesu/ArticleVideoStudio/releases/download/v0.1.0-preview.1/ArticleVideoStudio-android-arm64.apk)
-Windows| x64| "Download EXE" (https://github.com/tokumeiesu/ArticleVideoStudio/releases/download/v0.1.0-preview.1/ArticleVideoStudio-Setup-win-x64.exe)
-Linux (Debian/Ubuntu)| amd64| "Download DEB" (https://github.com/tokumeiesu/ArticleVideoStudio/releases/download/v0.1.0-preview.1/ArticleVideoStudio-linux-amd64.deb)
 
 "View all releases / リリース一覧" (https://github.com/tokumeiesu/ArticleVideoStudio/releases)
 
