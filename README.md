@@ -89,10 +89,9 @@ chmod +x ArticleVideoStudio*.AppImage
 
 ## Source Code & License / ソースコードとライセンス
 
-- **フォークして実行できる公開ソース:** [SRTタイミング検査ツール](tools/srt-timing-check/)（GPL-3.0-only、Python標準ライブラリのみ）。AVS本体の全ソース公開ではありません。
-
-- **ソースコード:** 完全なアプリケーションのソースコードは現在公開準備中です。GitHubが自動生成するソースアーカイブには、現時点のリポジトリ内容（ドキュメント類）のみが含まれます。
-- **ライセンス:** **未設定（All Rights Reserved）**。現時点ではオープンソースライセンスは付与されていません。無断再配布・商用利用・改変はご遠慮ください。ライセンス方針が確定次第、本セクションおよび `LICENSE` ファイルを更新します。
+- **AVS Next 00.950:** [本体ソース](AVS-Next/)を公開しています。独自コードのうち公開許諾の対象となる部分は、**GNU General Public License v3.0 only (SPDX: GPL-3.0-only)** です。後継版を選べる「or later」ではありません。
+- [GPL v3原文](LICENSE)と[適用範囲](AVS-Next/THIRD-PARTY-AND-SCOPE.md)。第三者コード・素材・依存関係は元のライセンスと通知を保持します。この指定は既存の配布バイナリや対象外の文書・素材を一括で再ライセンスするものではありません。
+- [SRTタイミング検査ツール](tools/srt-timing-check/)の独立したGPL-3.0-only適用範囲は変更していません。
 
 ---
 
