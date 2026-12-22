@@ -1,0 +1,19 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:avs_next/puppet_document.dart';
+import 'package:avs_next/puppet_composite615.dart';
+
+final fake=Uint8List.fromList([137,80,78,71,13,10,26,10]);
+PuppetDocument fixture()=>PuppetDocument.empty('mask').appendImage(0,'Target',fake,20,20).appendImage(0,'Source',fake,20,20);
+Future<ui.Image> solid(int alpha) async {final r=ui.PictureRecorder();ui.Canvas(r).drawColor(ui.Color.fromARGB(alpha,255,0,0),ui.BlendMode.src);final p=r.endRecording();try{return await p.toImage(4,4);}finally{p.dispose();}}
+Future<Uint8List> render(PuppetDocument doc,Map<int,ui.Image> images)async{final r=ui.PictureRecorder();final ok=PuppetComposite615.draw(ui.Canvas(r),const ui.Rect.fromLTWH(0,0,20,20),doc,doc.parts[1],images,(x,y)=>ui.Offset(x+10,y+10));expect(ok,true);final p=r.endRecording();try{final img=await p.toImage(20,20);try{final bytes=(await img.toByteData(format:ui.ImageByteFormat.rawStraightRgba))!;return Uint8List.fromList(bytes.buffer.asUint8List(bytes.offsetInBytes,bytes.lengthInBytes));}finally{img.dispose();}}finally{p.dispose();}}
+int alpha(Uint8List rgba,int x,int y)=>rgba[(y*20+x)*4+3];
+void main(){
+ TestWidgetsFlutterBinding.ensureInitialized();
+ test('native identifiers and unsupported modes',(){expect(PuppetComposite615.blendId({'blend_mode':1}),1);expect(PuppetComposite615.blendId({'blend_mode':'Multiply'}),1);expect(PuppetComposite615.blend({'blend_mode':'Multiply'}),ui.BlendMode.multiply);expect(PuppetComposite615.blend({'blend_mode':8}),isNull);expect(PuppetComposite615.maskMode('DodgeMask'),1);expect(PuppetComposite615.maskMode(0),0);});
+ test('ordered mask edit, UUID and binary preservation',(){final a=fixture();final b=PuppetComposite615.add(a,1,2);expect(PuppetComposite615.links(b.parts[1].raw).single['source'],a.parts[2].raw['uuid']);expect(PuppetComposite615.canAdd(b,1,2),false);expect(PuppetComposite615.canAdd(b,1,1),false);final c=PuppetComposite615.changeLinks(b,1,[{'source':a.parts[2].raw['uuid'],'mode':1,'extension':42}]);final d=PuppetDocument.parse(c.encode());expect(d.tail,a.tail);expect(PuppetComposite615.links(d.parts[1].raw).single['extension'],42);expect(PuppetComposite615.changeLinks(d,1,[]).parts[1].raw.containsKey('masks'),false);});
+ test('legacy masked_by read and explicit migration',(){final a=fixture();final b=a.changed(1,(r){r['masked_by']=[a.parts[2].raw['uuid']];r['mask_mode']='DodgeMask';});expect(PuppetComposite615.maskMode(PuppetComposite615.links(b.parts[1].raw).single['mode']),1);final c=PuppetComposite615.changeLinks(b,1,PuppetComposite615.links(b.parts[1].raw));expect(c.parts[1].raw.containsKey('masked_by'),false);expect(c.tail,a.tail);});
+ test('geometry mask with no UV: regular and dodge pixels',()async{final a=fixture().changed(2,(r){r['type']='Mask';r.remove('textures');final m=r['mesh'] as Map;m.remove('uvs');m['verts']=[-10.0,-10.0,-10.0,10.0,0.0,-10.0,0.0,10.0];});final b=PuppetComposite615.add(a,1,2);final image=await solid(255);try{final regular=await render(b,{0:image});expect(alpha(regular,4,10),255);expect(alpha(regular,15,10),0);final d=PuppetComposite615.changeLinks(b,1,[{'source':a.parts[2].raw['uuid'],'mode':'DodgeMask'}]);final dodge=await render(d,{0:image});expect(alpha(dodge,4,10),0);expect(alpha(dodge,15,10),255);}finally{image.dispose();}});
+ test('alpha mask source threshold is independent of source visibility',()async{final a=fixture().changed(2,(r){r['enabled']=false;r['mask_threshold']=.5;});final b=PuppetComposite615.add(a,1,2);final target=await solid(255),lo=await solid(127),hi=await solid(128);try{expect(alpha(await render(b,{0:target,1:lo}),10,10),0);expect(alpha(await render(b,{0:target,1:hi}),10,10),255);}finally{target.dispose();lo.dispose();hi.dispose();}});
+}

@@ -1,0 +1,6 @@
+# Next00.614 Niji Path Context
+- Normal mesh edit defaults to model context, with selected Part raised as editing overlay, same fixed base-world framing as regular view. Toggle for isolated Part. Actual z-order verified in normal view only.
+- Static Bezier PathDeformer preview and Arm offset numeric and drag editor: INP1 vertices (or legacy controlPoints), curve_type / curveType, existing deform binding grid; 2–8 points, direct leaf Part only, up to 2,000 child vertices per Path. Closest point is bounded approximate sample/refinement rather than upstream Brent; no exact parity claimed. Physics, spline, nested, dynamic and special rigs unsupported. No new Path creation yet. Drag preview updates the curve; child Part deformation commits on release. Live source restriction unchanged except numeric Normal recognition.
+- Numeric blend_mode 0 recognized as Normal in the existing Flutter editor and live source gate (Inochi2D SDK state.d, part.d); masks and special blends remain unsupported and preserved.
+- Source references: nijiexpose vendor nicxlive core/nodes/path_deformer.cpp, curve.cpp, path_deformer.hpp; nijigenerate panels/inspector/pathdeform.d. No upstream code copied verbatim.
+- Tests: Python independent numerical and connection checks; Dart tests authored, not run (Flutter unavailable). No real model rendering or runtime verification.

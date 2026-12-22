@@ -1,0 +1,3 @@
+# AVS Next 00.892: Animated Mesh Scale
+
+Set a native AVSM placement to Passive > Mesh > Animated. Positive X/Y/Z object scale keys now resize the triangle collider at its authored timeline positions, including independent axis values. Original openings and offsets remain. The changing surface can lift or push active bodies; baking writes only those active bodies. Supported scale .001 through 100 along each axis with existing mesh and work limits. Zero, negative, and teleporting scale changes are rejected; animated vertex deformation, active triangle meshes and animated scale for compound, convex hull, and primitive shapes are not added.

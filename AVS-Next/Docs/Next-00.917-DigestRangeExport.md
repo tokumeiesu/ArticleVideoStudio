@@ -1,0 +1,3 @@
+# AVS Next 00.917: export the selected digest range
+
+Select a digest excerpt or its opening narration, then use the existing GPU Video Export dialog. A digest made with this version carries its membership through project save and reopen. Enable the digest option to review the time span from narration or the first excerpt through the last excerpt, choose output, and confirm the intended destination before writing. Output is the normal visible and audible timeline composition in this interval, not an isolated track; overlapping later edits are included. Fixed FPS accommodates the last partial video frame; no newer timeline material is sampled. A fresh subfolder is used, so no existing file is replaced.

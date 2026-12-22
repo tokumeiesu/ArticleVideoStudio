@@ -1,0 +1,303 @@
+{
+  "legacyRevision": "Foundation05.39-MobileCompilerHotfix",
+  "sourceHashes": {
+    "Program.cs": "9679452fb91fcbb52f46c0c1dc82665bc8bb5ee6ec1e925ac44aed0afc57165e",
+    "ProductionDockCatalog.cs": "a902138cd86be81cb5687855f67c4a3741c28aff3e899f439edf93593e017f57",
+    "ProductionJobs.cs": "b15ceadf9c9caac26129f7c1fa4d54c1c4ce468ff343e612c66e6722b49802d0",
+    "DockTransferRules.cs": "85694003a7c1af3f4c6c69733d58325b8bb1749d7849b22349c6d7f1d100f19a",
+    "StudioDockSearchFix101.cs": "bfba88762c00dc6f7100c9698ca2783638792b60f75b4cba9f9384047ed2cd0b",
+    "WorkspaceWindow.NavigationFix101.cs": "582f1e976ccf0f75965f230bc87480588d420761db208733be717b45ee976c92"
+  },
+  "notes": "Source registration order only. Partial means existing related GUI, not equivalence. Unmapped includes any hidden or not yet classified entries. No inventory entry creates a visible placeholder.",
+  "docks": [
+    {
+      "pane": 0,
+      "legacyTitle": "廃止済み素材ドック",
+      "status": "retired"
+    },
+    {
+      "pane": 1,
+      "legacyTitle": "プレビュー",
+      "status": "partial",
+      "nextPlacement": "プレイビュー"
+    },
+    {
+      "pane": 2,
+      "legacyTitle": "AI編集",
+      "status": "unmapped"
+    },
+    {
+      "pane": 3,
+      "legacyTitle": "タイムライン",
+      "status": "partial",
+      "nextPlacement": "タイムライン"
+    },
+    {
+      "pane": 4,
+      "legacyTitle": "廃止済み素材プール",
+      "status": "retired"
+    },
+    {
+      "pane": 5,
+      "legacyTitle": "素材プール",
+      "status": "partial",
+      "nextPlacement": "素材プール"
+    },
+    {
+      "pane": 6,
+      "legacyTitle": "汎用素材プール",
+      "status": "unmapped"
+    },
+    {
+      "pane": 7,
+      "legacyTitle": "テキスト",
+      "status": "unmapped"
+    },
+    {
+      "pane": 8,
+      "legacyTitle": "廃止済み簡易タイムライン",
+      "status": "retired"
+    },
+    {
+      "pane": 9,
+      "legacyTitle": "素材を新規作成",
+      "status": "partial",
+      "nextPlacement": "ベクター制作"
+    },
+    {
+      "pane": 10,
+      "legacyTitle": "プロパティ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 11,
+      "legacyTitle": "画像生成AI",
+      "status": "unmapped"
+    },
+    {
+      "pane": 12,
+      "legacyTitle": "廃止済み記事・台本",
+      "status": "retired"
+    },
+    {
+      "pane": 13,
+      "legacyTitle": "音声・会話",
+      "status": "unmapped"
+    },
+    {
+      "pane": 14,
+      "legacyTitle": "資料画像検索",
+      "status": "unmapped"
+    },
+    {
+      "pane": 15,
+      "legacyTitle": "アニメーション制作",
+      "status": "partial",
+      "nextPlacement": "ベクター制作（機能一部のみ）"
+    },
+    {
+      "pane": 16,
+      "legacyTitle": "映像・音声解析",
+      "status": "unmapped"
+    },
+    {
+      "pane": 17,
+      "legacyTitle": "ライブ配信",
+      "status": "partial",
+      "nextPlacement": "ライブ配信"
+    },
+    {
+      "pane": 18,
+      "legacyTitle": "AIセンター",
+      "status": "unmapped"
+    },
+    {
+      "pane": 19,
+      "legacyTitle": "JIZURA 歌詞PV制作",
+      "status": "unmapped"
+    },
+    {
+      "pane": 20,
+      "legacyTitle": "トラッキング",
+      "status": "unmapped"
+    },
+    {
+      "pane": 21,
+      "legacyTitle": "映像・音声入力",
+      "status": "partial",
+      "nextPlacement": "ライブ配信（部分）"
+    },
+    {
+      "pane": 22,
+      "legacyTitle": "2Dモデルキャンバス",
+      "status": "unmapped"
+    },
+    {
+      "pane": 23,
+      "legacyTitle": "書き出し",
+      "status": "partial",
+      "nextPlacement": "書き出し設定"
+    },
+    {
+      "pane": 24,
+      "legacyTitle": "手書き",
+      "status": "unmapped"
+    },
+    {
+      "pane": 25,
+      "legacyTitle": "3Dモデリング",
+      "status": "partial",
+      "nextPlacement": "3Dプリミティブ"
+    },
+    {
+      "pane": 26,
+      "legacyTitle": "階層管理",
+      "status": "partial",
+      "nextPlacement": "階層・フォルダー"
+    },
+    {
+      "pane": 27,
+      "legacyTitle": "PBRマテリアル",
+      "status": "unmapped"
+    },
+    {
+      "pane": 28,
+      "legacyTitle": "UV・テクスチャ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 29,
+      "legacyTitle": "スカルプト",
+      "status": "unmapped"
+    },
+    {
+      "pane": 30,
+      "legacyTitle": "骨格・リグ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 31,
+      "legacyTitle": "素材・姿勢編集",
+      "status": "unmapped"
+    },
+    {
+      "pane": 32,
+      "legacyTitle": "素材固有キーフレーム",
+      "status": "unmapped"
+    },
+    {
+      "pane": 33,
+      "legacyTitle": "素材の振る舞い（ノード）",
+      "status": "unmapped"
+    },
+    {
+      "pane": 34,
+      "legacyTitle": "2Dパーツ階層",
+      "status": "unmapped"
+    },
+    {
+      "pane": 35,
+      "legacyTitle": "2D属性",
+      "status": "unmapped"
+    },
+    {
+      "pane": 36,
+      "legacyTitle": "2Dパラメータ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 37,
+      "legacyTitle": "2Dリグ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 38,
+      "legacyTitle": "2D物理演算",
+      "status": "unmapped"
+    },
+    {
+      "pane": 39,
+      "legacyTitle": "2Dメッシュ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 40,
+      "legacyTitle": "2Dモーション",
+      "status": "unmapped"
+    },
+    {
+      "pane": 41,
+      "legacyTitle": "2D素材管理",
+      "status": "unmapped"
+    },
+    {
+      "pane": 42,
+      "legacyTitle": "画像キャンバス",
+      "status": "partial",
+      "nextPlacement": "画像キャンバス"
+    },
+    {
+      "pane": 43,
+      "legacyTitle": "画像ツール",
+      "status": "unmapped"
+    },
+    {
+      "pane": 44,
+      "legacyTitle": "サブツール",
+      "status": "unmapped"
+    },
+    {
+      "pane": 45,
+      "legacyTitle": "ツールプロパティ",
+      "status": "unmapped"
+    },
+    {
+      "pane": 46,
+      "legacyTitle": "カラーサークル",
+      "status": "unmapped"
+    },
+    {
+      "pane": 47,
+      "legacyTitle": "画像レイヤー",
+      "status": "partial",
+      "nextPlacement": "画像レイヤー"
+    },
+    {
+      "pane": 48,
+      "legacyTitle": "ナビゲーター",
+      "status": "unmapped"
+    },
+    {
+      "pane": 49,
+      "legacyTitle": "画像コマンド",
+      "status": "unmapped"
+    },
+    {
+      "pane": 50,
+      "legacyTitle": "ピアノロール・歌唱",
+      "status": "unmapped"
+    },
+    {
+      "pane": 51,
+      "legacyTitle": "音楽ミキサー",
+      "status": "partial",
+      "nextPlacement": "ミキサー"
+    },
+    {
+      "pane": 52,
+      "legacyTitle": "楽器・音源ブラウザー",
+      "status": "unmapped"
+    },
+    {
+      "pane": 53,
+      "legacyTitle": "音楽トランスポート",
+      "status": "unmapped"
+    },
+    {
+      "pane": 54,
+      "legacyTitle": "外部ドック",
+      "status": "partial",
+      "nextPlacement": "ドック転送"
+    }
+  ]
+}

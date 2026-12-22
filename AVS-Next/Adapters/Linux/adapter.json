@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "target": "linux",
+  "hosts": [
+    "linux"
+  ],
+  "abi": 1,
+  "native": "libavs_ffi.so",
+  "runtimeVerified": false
+}

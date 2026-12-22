@@ -1,0 +1,10 @@
+# Next00.195 DAW instrument and recording
+
+Legacy sources: StudioManagedSoundFont380.cs / WorkspaceWindow.MidiActionsR136n.cs (RIFF, SHA-256, file admission); StudioMidiRenderR137.cs (unchanged default 48 kHz additive path), WorkspaceWindow.Daw362.cs (instrument list), WorkspaceWindow.Daw363.cs / StudioDaw357.cs (16 pads, CH10 note assignment), WorkspaceWindow.Daw364.cs (conductor/chord rows).
+
+- Explicit SF2 import or reuse installed file. SHA-256, RIFF size and RustySynth parsing checked; stereo playback through existing common PCM mix, default built-in path remains mono and unchanged at default settings. Key audition is transient, no asset creation. SF2 is optional per asset. No network download or license admission catalog yet; user supplies a legally usable SF2. Settings shared by all placements of that asset; persisted through editing/undo. Transpose applies melodic notes, gain applies all notes, Attack/Release only builtin. SF2 collision after mapping may reject overlapping notes; audition is not guaranteed low latency and bank is loaded for each request.
+- GM instrument palette, CH10 drums, 16 pad remap, preview, reset. Builtin uses prior legacy procedural drum categories (not 16 separate samples).
+- Record mic into temporary 48 kHz mono WAV; max 120s; convert via existing Opus codec, commit as normal non-loop lane, raw temporary WAV removed on success. No monitoring, overdub, external MIDI or system audio capture. Android permission and Apple microphone usage / entitlement. Linux requires record_linux's external audio tools; device permission / SDK unverified.
+- Tempo and chord tracks toggle independently per workspace; tempo/meter editor existing, chord labels from simultaneous chord-marked MIDI notes, no chord-follow transposition or direct chord creation yet.
+- VST3/CLAP file/folder discovery and persisted registration only (desktop), no native DSP/editor/host. OpenUtau guide only, existing UST export remains; no internal engine/voicebank auto installation or synthesis yet. No claim of DAW parity.
+- Runtime builds and native/Flutter tests require installed SDKs. No device audio tested in container.

@@ -1,0 +1,8 @@
+# AVS Next .873: Four Blender-style workflows
+
+Four additions for the common 3D editing workflow, based on the supplied Blender source snapshot. The shared timeline remains the only animation editor in the workspace.
+Physics: fixed-plane bake for a single active body, with point (legacy), Sphere or Box contact and user-specified radius/half-height, XYZ initial velocity, gravity, restitution and Coulomb-limited tangential friction, sampled onto the clip's ordinary translation curves. Non-zero axes alone are added besides height; authored curves on those axes are protected. Not a solver for object-object contacts, spin, deformed hulls, or Blender Rigid Body World.
+Sculpt: mask brush paint and erase with grayscale feedback, invert/fill/clear and Undo/Redo. Temporary sculpt session mask is not saved to reusable AVSM; clears on topology changes. Existing brush deformation respects soft weights.
+Geometry Nodes: Cylinder with vertex count, side and fill segments, radius, depth and N-gon/Triangle Fan/None cap setting. Mesh triangulation and corner UVs follow the AVS engine; no independent anonymous attribute socket.
+Shader: scalar Map Range, Linear, Smoothstep and Smootherstep, five connectable sockets and saved defaults. Clamp is optional in linear mode; no stepped or vector modes. Uses normalized AVS inputs/material outputs.
+References: supplied Blender 5.4 Alpha node_geo_mesh_primitive_cylinder.cc, paint_mask.cc and View3D sculpt menus, node_shader_map_range.cc, properties_physics_rigidbody.py, and rigidbody.py. Node features are bounded and do not imply full Blender file, simulation or rendering parity.

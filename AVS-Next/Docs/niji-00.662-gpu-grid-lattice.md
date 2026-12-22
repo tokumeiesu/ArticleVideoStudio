@@ -1,0 +1,7 @@
+# Next 00.662 — GPU Grid Lattice
+
+- Direct single GridDeformer: 2–4 control points per axis, including rectangular and nonuniform lattices. The existing 2×2 PMD5 path is unchanged; PMD6 adds the normalized axis coordinates and projected control-point offsets.
+- PMD6: PMD4 body followed by the PMD5 64-byte block for each geometry, then a 160-byte lattice block for each geometry. Mode 2 in grid_u.w, grid_01.xy carries the integer dimensions. Axis padding and unused control-point offsets must be zero. Rust validates all blocks, dimensions, normalized axes, bounds and exact length before creating a frame lease. The vertex shader locates the current cell and bilinearly interpolates its four offsets before applying the existing clip-space projection. Both Part and mask draws use the same shader.
+- Existing static/dynamic sampling rules, CPU pose and fallback remain. Only direct supported Part children are eligible; static samples must match authored vertices. Normalized gaps below 0.05, potentially unstable transforms, snap-boundary ambiguity, mismatched CPU poses, larger grids and nested grids fall back. No INP1 format changes.
+- CPU pose evaluation and comparison still occur, so this is a GPU execution path implementation, not a demonstrated acceleration. The GPU uniform grows by 160 bytes; PMD4/5 remain accepted. Actual Flutter/Rust/WGSL compilation, GPU output and device testing have not been performed in this environment.
+- Python independent reference tests: 4 new, 51 existing, all passed. Added three Flutter tests and one Rust packet test (not run).

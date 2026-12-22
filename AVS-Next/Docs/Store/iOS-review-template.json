@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "route": "testflight-internal",
+  "reviewerReference": "",
+  "nextManifestSha256": "",
+  "ipaSha256": "",
+  "bundleId": "",
+  "marketingVersion": "",
+  "buildNumber": "",
+  "privacyPolicyUrl": "",
+  "supportUrl": "",
+  "reviews": {
+    "appleGplCompatibility": {
+      "status": "hold",
+      "reference": ""
+    },
+    "correspondingSource": {
+      "status": "hold",
+      "reference": ""
+    },
+    "thirdPartyRights": {
+      "status": "hold",
+      "reference": ""
+    },
+    "runtimeCodePolicy": {
+      "status": "hold",
+      "reference": ""
+    },
+    "dataFlowsAndAppPrivacy": {
+      "status": "hold",
+      "reference": ""
+    },
+    "requiredReasonApisAndSdks": {
+      "status": "hold",
+      "reference": ""
+    },
+    "exportCompliance": {
+      "status": "hold",
+      "reference": ""
+    },
+    "appleSigningAndProfileTrust": {
+      "status": "hold",
+      "reference": ""
+    },
+    "appStoreConnectIdentity": {
+      "status": "hold",
+      "reference": ""
+    },
+    "ageRatingAndContentRights": {
+      "status": "hold",
+      "reference": ""
+    },
+    "supportAndReviewMetadata": {
+      "status": "hold",
+      "reference": ""
+    },
+    "internalDeviceAndUpgradeTest": {
+      "status": "hold",
+      "reference": ""
+    }
+  }
+}

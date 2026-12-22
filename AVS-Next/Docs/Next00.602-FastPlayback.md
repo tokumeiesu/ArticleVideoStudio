@@ -1,0 +1,9 @@
+# Next 00.602 FastPlayback
+
+- Plain PCM preview requests device playback after at most 3 full source blocks (3,072 frames, 64 ms at 48 kHz) rather than 8 (170.67 ms). The existing steady-state queue remains 8 blocks (live input remains 4). External FX/PDC retains old pre-roll. These are source-buffer sizes, not measured device latency.
+- PCM worker uses a little-endian typed-data view instead of per-sample encoding on little-endian hosts. TransferableTypedData owns a copy; big-endian fallback remains explicit.
+- 32 MiB process-wide decoded stereo Opus LRU for plugin/singer previews. Every hit still checks the actual compressed SHA-256, and caller PCM bounds; MIDI source verification remains intact. Offline export still decodes fresh. Short new singer renders warm the cache in the detached conversion job before UI commit. This moves existing validation/decode off the UI for cacheable renders; no claim of faster synthesis itself. Larger renders follow existing validation path.
+- Poll actual verified OpenUtau phrase receipts asynchronously at 150 ms, not 500 ms synchronous polling. Collect all ready phrases, pre-index repeated offsets, serialize scans, and drain a pending scan on completion. Cache/audition reuse avoids duplicate normalization of the same phrase. Native model/host selection and final timeline commit guards unchanged.
+- `daw/diagnostics/pcm-startup602-last.txt` reports core-ready and play-request times and prebuffer frames; this is not acoustic onset. Existing preview/failure logs remain.
+- No change to project editing, external FX, or final Opus format. Pending/unavailable singers can still be silent until real audio exists; no synthetic substitute.
+- Python source contracts and exact-base package materialization checked; Flutter and Rust SDK/device tests require local toolchains. No real latency or inference benchmark claimed.

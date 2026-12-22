@@ -1,0 +1,7 @@
+# 00.345 macOS live screen adapter
+- macOS 14+ system ScreenCaptureKit picker; single display/window/application; no automatic fallback. Existing shared timeline, GPU compositor and PCM mixer are retained.
+- Optional system capture audio, excludes current process, 48kHz stereo float to PCM16, 20ms packets, up to six queued; no microphone. Audio scope follows ScreenCaptureKit app selection (not strict per-window isolation). Invalid PCM format is not delivered. Latest RGBA 768x432, 30fps request, one native session. No local recording or network transmission from adapter.
+- Stop invalidates session and clears queued samples. Picker cancel and stream errors terminate. A pending native start retains its slot until completion to avoid reusing an active stream.
+- Apple build: weak-linked ScreenCaptureKit, CocoaPods static FFI symbols retained and verified. Existing macOS 11 minimum remains for the rest of the app; feature requires macOS 14+. Build requires macOS SDK 14+.
+- iOS/iPadOS other-app capture is not added here: requires compatible OS screen sharing or signed Broadcast Extension and host-background transport; own-app ReplayKit in Avalonia is not equivalent. No iOS capability claim.
+- Host C PCM converter execution and source integration tests only; no macOS SDK, actual picker, audio layout, pixel orientation, entitlement, hardware, or Flutter/Rust build verification. No stopped-timeline monitoring or recording/streaming connection added in this release.

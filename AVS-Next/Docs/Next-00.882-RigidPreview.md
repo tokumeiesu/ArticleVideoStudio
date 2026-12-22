@@ -1,0 +1,3 @@
+# AVS Next 00.882: Reversible Rigid Body Preview
+
+In 3D Modeling > Physics, use the collision dialog to generate a preview before baking. Scrub or play the shared timeline in the preview range; the cache does not change saved keys, source assets or export. Clear it explicitly or regenerate after changing the scene. Bake To Keyframes remains a separate action and records real position curves. Sphere and world-aligned box, translational collisions, fixed floor and 00.881 constraints remain. The preview builds samples before playback; this is not incremental Bullet, angular/new mesh physics or per-platform runtime validation.

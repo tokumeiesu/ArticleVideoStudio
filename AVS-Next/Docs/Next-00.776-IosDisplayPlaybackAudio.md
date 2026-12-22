@@ -1,0 +1,2 @@
+# Opt-in iOS whole-display playback audio
+On iOS/iPadOS 27 or later with ScreenCaptureKit and the declared background mode, the common capture dialog offers audio only for the whole display and only by opt-in. The Apple system picker stays mandatory. The adapter uses ScreenCaptureKit audio, excludes AVS itself, never asks for microphone audio, and delivers bounded 48kHz stereo PCM16 blocks to the common capture pipe. ReplayKit is still video-only. Audio errors remain audio-only; they do not switch the source or turn on a microphone. OS policy may exclude protected content.

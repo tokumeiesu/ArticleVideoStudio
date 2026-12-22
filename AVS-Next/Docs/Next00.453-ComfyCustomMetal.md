@@ -1,0 +1,10 @@
+# Next00.453 — Comfy Custom Metal (experimental)
+
+- On Apple Silicon macOS, a mixed IMAGE graph with an approved custom module can explicitly choose CPU (default) or Metal. No CUDA, Vulkan, or mobile GPU implementation is added.
+- Planning binds the chosen device in its response; planning does not import the custom wheel. Execution still verifies the installed runtime descriptor, exact wheel lock and explicit approval. The normal custom/import-only route cannot opt into Metal. A mixed graph is identified by ImageScale, ImageScaleBy, AVSLoadImage or AVSBlendSolidImages as before.
+- The existing fixed PyTorch runtime performs its MPS device and standard IMAGE probes before loading the approved custom node. The bounded tensor adapter uses the requested device for input, standard nodes and validation of custom input/output. A CPU tensor returned to an MPS graph is rejected. The graph-visible tensor checks do not sandbox custom code or establish that its internal computations never use CPU. CPU coordinate indices, final PNG readback and encoding are expected.
+- MPS backend fallback is disabled before import. A failed execution does not retry on CPU, and previous generated images remain visible. Final receipt verification in Flutter includes the device probe and the requested/actual mixed IMAGE device.
+- All existing 128/512, work pixel, 4-output, and wheel approval constraints are retained. No model-size ceiling is added. Arbitrary ComfyUI CUDA extensions, diffusion models and other tensor types are outside this contract.
+
+## Tests
+`Tests/comfy_custom_metal453.py` uses actual CPU PyTorch, checks non-Apple rejection, plan without import, approval, mismatch and no retry. The real Apple Silicon test is gated by actual MPS availability; it is not simulated as success. Existing `Tests/environment299_torch_metal.py` checks generic MPS gates and CPU reference. Flutter/Rust builds and Apple hardware testing are not performed on the Linux host. The product's fixed Python environment has not been rebuilt.

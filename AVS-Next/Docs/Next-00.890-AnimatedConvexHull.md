@@ -1,0 +1,3 @@
+# AVS Next 00.890: Animated Convex Hull
+
+In 3D Modeling > Physics > Rigid Body, select the source mesh placement and choose Passive > Convex Hull > Animated. The shape is generated from original mesh vertices at their fixed scale. The shared timeline's position and rotation keys drive collision against active spheres and boxes. Use the existing scene preview and bake for the affected active bodies; the driving keys are preserved. Supports up to 64 distinct referenced native AVSM vertices. Moving concave triangle meshes, animated scale and hierarchical transforms are not included. Static hulls, mesh and primitive behavior remain available.

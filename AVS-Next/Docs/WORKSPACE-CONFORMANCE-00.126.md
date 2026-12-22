@@ -1,0 +1,2 @@
+# 00.126 UnifiedPoolSearch
+One search field for ordinary assets, reusable folders and placement hierarchy. Case-insensitive AND terms, kind filter applies to placements, ancestor folders retained. Matching empty folders are shown with all kinds. Matching paths autoexpand temporarily, without changing collapse state. Search is session-only and cleared on project change. No project mutations. Flutter SDK unavailable; tests added but not run.

@@ -1,0 +1,8 @@
+# Next00.238 — MediaExportMobileVideo
+
+Media is now the priority before resuming DAW/AI migration. 00.237 is the exact base.
+
+- Shared Rust AVI writer: fix stale removed LIMIT reference; OpenDML AVIX segments with standard and super indexes, rational FPS and per-frame PCM sample clock. Existing MJPEG encoder and paged audio mixer reused. Segment index count and AVI 32-bit audio header still have format bounds.
+- Shared render: 4096 pixels per side, with actual device buffer limit validation. GUI presets up to 3840x2160 and 120 fps. Full timeline range after playhead, no silent 1800-frame trim or 512 MiB/2 GiB file limit; normal WAV/Opus no 30-second trim. RF64 if WAV exceeds RIFF bounds. FX export retains existing 300-second restriction. Progress file bounded.
+- Android/iOS native compatibility fallback: Android MediaMetadataRetriever and MediaExtractor, iOS AVAssetImageGenerator; per-frame temporary JPEG spool, existing 00.237 audio adapter reused, common AVI mux using paged WAV resampling, cleanup in finally. No desktop FFmpeg required on mobile. CFR sampling, not VFR/direct GPU decoding. Native codec/format support varies, and native audio multichannel limitations remain. Native sampler can be slow and uses temporary disk storage. This is not the old zero-copy decoder migration. The copied Android decoder remains unconnected. Existing desktop FFmpeg stays unchanged.
+- SDK-free five-platform staging passed, independent OpenDML reference (5 RIFF segments/97 frames/24000:1001, byte-exact PCM/late seek) verified by ffmpeg. Rust, Flutter, Kotlin, Obj-C compilation and actual device playback/export not executed. Full package_checks did not complete within allotted timeout; no full pass claimed.

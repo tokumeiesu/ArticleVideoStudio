@@ -1,0 +1,14 @@
+# AVS Next 00.929 — PhotoCraft selection, filters, and export
+Compared the Downloads PhotoCraft snapshot's menus, raster filter sources/docs and panel controls with AVS's image canvas, tool rail, effect dock, layer model and PSD route. The target is shared behavior, not a copied upstream application or assets.
+
+| Area | AVS status |
+|---|---|
+| File / export | Existing new/open (PNG, JPEG, WebP, BMP, bounded RGB8 PSD); new PhotoCraft-style Export As for flattened PNG (alpha) and JPEG (white matte and quality). Works with visible full-duration normal, untransformed, document-sized static PNG layers, including committed effect renders. Does not overwrite any existing output. |
+| Select | Existing rectangular/elliptical marquee, lasso, select all/invert, copy/cut/paste. New single-pixel row and column via marquee flyout; click/drag snaps to source pixels, follows source geometry, and uses the same selection clipping; out-of-layer gestures clamp to bounds. No polygonal/magnetic lasso, quick/subject/object selection, Color Range or complete Select and Mask parity. |
+| Filters | Existing Gaussian blur, unsharp mask and noise. New Average, Box Blur, Motion Blur with angle, Median, Minimum and Maximum, connected to PhotoCraft-style Filter submenus, live preview, retained recipe, order, selection, save and undo. RGB8; limits and texture/colour behavior are AVS's, not byte-for-byte PhotoCraft parity. Per-channel local rank; ignores alpha-zero neighbours. |
+| Layers | Existing hierarchy, normal layer workflows, adjustment layers, pixel masks and clipping, selected editable styles, constrained smart objects. Missing vector-mask/filter-mask parity, advanced smart filters, broader layer styles (Satin, Pattern Overlay, Blend If) and fully editable PSD effects. New flat export explicitly rejects clipping, unsupported geometry, nested/group composition, non-image and unsupported blend modes rather than misrepresenting the output. |
+| Painting/retouch | Existing 39 built-ins, pressure-aware raster hand drawing, clone/heal, masks, gradients, fill. Unported ABR, Mixer/Pencil/History/Pattern Stamp parity, advanced brush panels, patch/content-aware and complex retouch tools. |
+| Text, paths and shapes | AVS has other vector/graphics workflows, but PhotoCraft-equivalent editable text, Pen/Path/shape tool workflows and character/paragraph controls are not yet part of the image canvas. |
+| Image / colour / output | Existing document crop; full Image Size/Canvas Size, 16/32 bit and CMYK/Lab/ICC proofing workflows, sophisticated adjustment/filter galleries, broader codecs, richer Export As and detailed PSD/PSB interoperability remain. |
+
+Upstream reference points: PhotoCraft downloads snapshot's CLI/panel command definitions, docs/average-filter.md and the filter/brush source. No PhotoCraft image or tip assets are included in this release.

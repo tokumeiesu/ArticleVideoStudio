@@ -1,0 +1,15 @@
+# Next00.512 — Mobile Registry
+
+Base: Next00.511-MobileOutputArchive. Universal Manager 3.61; Android APK build remains native Windows/PowerShell on Windows. No manager/SDK changes.
+
+## Implemented
+- Existing Registry/GitHub acquisition GUI is also exposed on Android/iOS when the bundled CPython bridge is available.
+- Desktop parser, exact release/commit selection, node archive validation, atomic candidate publication, workflow missing-node lookup and refresh are shared. Registry packages and public GitHub candidates go into the existing `ai-runtime/comfy-registry485` store, never into an active backend. Automatic refresh uses the existing coordinator (foreground, 30-minute schedule, not while backend running), preserves old versions, and only follows repositories explicitly configured to track their default branch.
+- `comfy_registry_mobile512.py` adapts the trusted Python parser to app-owned HTTPS. Python requests a single validated URL; Dart downloads it through the platform trust store into a private temporary file and supplies a bounded response reference. A BaseException transport yield escapes the existing per-node exception handlers so lookup/batch operations can continue; each call replays the trusted operation against the cached responses. Replayed batch commits reuse already-published candidates. No install script, node import or pip execution. Response files are removed after the operation; candidates and their previous releases persist.
+- HTTPS only, explicit host allowlist, no redirects, existing metadata/archive limits (4 MiB metadata / 512 MiB node archives), 512 transport requests per operation, streamed size checks. ZIP extraction rejects traversal, links, collisions, invalid entrypoints and oversized entries. Locally calculated SHA-256 receipts detect later mutation; this is not an independently signed publisher digest. The common parser rejects unsupported source layouts such as Git submodules.
+- Existing desktop dependency/Manager paths remain unchanged. Mobile dependency resolution, activation and actual node execution are explicitly unavailable. The existing Android backend remains CPU-only with custom nodes disabled; iOS backend lifecycle remains unresolved.
+
+## Verification
+- `Tests/comfy_registry_mobile512.py`: 10 passed, including a real host C/CPython bridge compile and repeated calls; fixture Registry/GitHub responses, real archive publication, automatic refresh, workflow lookup, failed transport and previous candidate preservation, unsafe path/host rejection.
+- 114 existing related Python cases passed across Registry, GitHub, Manager, backend/session/output/archive, mobile dependency and model store scripts. Some tests share fixture classes, so the 124 total counts executed test cases, not unique assertions.
+- No Flutter/Dart SDK, Android/iOS SDK or outbound network access in this host. Real HTTPS, device GUI/build, node dependency install, runtime execution and official model inference are unverified. No AI model size limit added.

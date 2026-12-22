@@ -1,0 +1,4 @@
+# Windows GPU preview adapter affinity
+Flutter's Windows texture registrar determines the actual DXGI adapter. The common preview pipeline passes both LUID words to the GPU compositor, which creates or reuses its D3D12 device on that exact hardware adapter before exporting a completed texture. The D3D11 consumer also rejects mismatched identity. A missing adapter, absent compatible runner, busy lease, or unsupported texture path retains ordinary preview without claiming zero-copy. The existing D3D12 export performs one GPU copy; tests may separately read back pixels for validation. Linux, Android, iOS and macOS adapters are unchanged.
+
+The shared D3D12 texture also permits render-target binding, required by the tested D3D11 import route. The native smoke on RTX 4060 rejects a nonexistent LUID, opens the texture in D3D11, releases the producer owner, then asserts the known RGBA at the sample center. This does not test the packaged Flutter raster presentation.

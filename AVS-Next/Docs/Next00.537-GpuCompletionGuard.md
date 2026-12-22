@@ -1,0 +1,11 @@
+# Next00.537 — GPU Completion Guard
+
+Exact base: Next00.536-MobileComfyNativeGpu. Manager 3.61 unchanged.
+
+- Native mobile LLM: match the ask/completion tensor, reset evidence before every `llama_decode` (prompt batches and generation batches), and reject an unobserved GPU completion (-30). CPU entry and ABI remain unchanged. A failed decode never publishes partial text.
+- Native diffusion: enable a pinned upstream backend eval callback only for GPU-enabled builds. Start observation after context creation; match completed matrix operation with the selected GPU device's output buffer before PNG/AVI encoding. Clear callback on all exits. Old CPU builds remain unchanged. This is backend-completion evidence, not independent GPU kernel tracing, nor proof that every graph operation is executed on the GPU. The pinned upstream scheduler path ignores its public callback; if no direct graph provides evidence, generation fails closed. Multi-device scheduler instrumentation is not implemented.
+- Desktop GPU profiles use distinct proof537 runtime directories, preserving the prior files and existing model. Run the integrated environment update to build the new GPU runtime. Android/iOS need a full native rebuild; ABI values are unchanged for compatibility. No claim that old binaries have the new guard.
+- Embedded workflow OS capability getters moved into each platform adapter, no change to the session lifecycle. The OS separation audit still stops at the existing main.dart branch.
+- Fixed a stale extraction test assertion to check the existing shared retry helper, not the old local retry loop, and upgraded its mock GPU callback fixture.
+
+Validation: actual C++ compilation against synthetic pinned-API fixtures, not upstream GPU compilation or real inference. The new 4 tests cover the three device names, missing and mismatched completion, CPU behavior, and build wiring. LLM GPU fixtures cover missing completion, wrong tensor, and failure after prefill. See accompanying response for exact test counts. Actual device models, full Flutter/Rust/SDK builds, official ComfyUI session, actual video GPU inference, desktop llama-server kernel completion, scheduler proof, mobile arbitrary Whisper import, Manager synchronization, iOS reinitialization, CUDA Toolkit automation and expanded image limits remain unverified or incomplete.

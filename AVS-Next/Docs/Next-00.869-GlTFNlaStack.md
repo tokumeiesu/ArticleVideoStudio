@@ -1,0 +1,3 @@
+# AVS Next .869: Ordered Blender-style imported NLA strips
+
+Use the shared timeline clip context menu to add up to eight imported Action strips, reorder or remove them, then Apply once. Each strip has source start/end, clip-source placement, replace influence and independent fade-in/out. Earlier strips evaluate first; later strips can override only channels that contain animation. Fades multiply the influence by the smaller of the two linear ramp factors. The clip position/duration and existing bone stack are unchanged. An AVSM .868 single strip loads as one strip with zero-length fades. Combined GLB/glTF export and exact Blender blend-mode parity are not part of this release.

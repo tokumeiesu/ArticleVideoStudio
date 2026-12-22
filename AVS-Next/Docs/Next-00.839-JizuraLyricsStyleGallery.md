@@ -1,0 +1,9 @@
+# Next 00.839 — JIZURA Lyric editor and original style gallery
+
+Both independent JIZURA docks still share AVS project state. The left dock follows the upstream order: lyrics and notation, language, source/timing, and lines/cuts. The original parser/timing behavior is mirrored in Dart for responsive editing; the original bundled script still plans the MV. Literal line breaks, blank-line pause, multilingual instrumental tags with duration, LRC multiple time tags and metadata, comments, emphasis, ASCII impact marker, manual splits, and notes are preserved. SRT/WebVTT are converted into timed lyric text and long subtitle gaps become instrumental passages, as in the upstream converter. File replacement requests consent and the AVS Pool/Timeline drop targets remain.
+
+Settings, explicit timings, per-line cut counts, six language choices, group selection, reroll, original lock snapshots, cut start time and original layout keys are passed through to the original planner and retained in the AVS folder recipe. The editor still uses the shared AVS transport. The complete original dedicated beat-detection/cut-marker timeline, keyboard and countdown tap workflow, and all per-cut technique editing widgets are not a part of this release.
+
+The right dock displays all 27 public JIZURA 0.14.0 style IDs in upstream order, with rendered Japanese preview cards, selection ring and category badges. The baked thumbnails use the public renderer's style card recipe and locally available browser fonts. All styles can be selected directly; upstream restrictions still apply to recommendation draws rather than manual choice. The left layout picker uses 364 upstream non-special layout IDs.
+
+Three independent lyrics were tested with LF and CRLF against Windows Chromium and Linux WebKitGTK. Shared Flutter entry tests exercise the style ordering and all 27 manual selections. Native Apple and Android app execution and cross-OS image equality were not tested.

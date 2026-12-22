@@ -1,0 +1,2 @@
+# Apple GPU preview: device-owned Metal pipeline
+The regular macOS and iOS Flutter preview uses its existing IOSurface destination and caches the BGRA presentation render pipeline per renderer generation. Renderer release also drops the pipeline. Pixel buffers and bind groups remain frame-owned, and the lease owner still waits for GPU completion. One presentation draw remains; no new CPU pixel readback or zero-copy claim.

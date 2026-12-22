@@ -1,0 +1,3 @@
+# AVS Next .870: Bake the final NLA Action to GLB/glTF
+
+The common timeline clip menu exports the entire Action library as a single GLB or embedded glTF. The mesh, targets and bind pose are shared. Each named take starts at source zero, ends at its last direct key (one second for a static take), and is sampled at 30 fps plus existing key timestamps and STEP boundaries. The current take uses the live editable keys and the other takes use their stored keys. TRS and weights explicitly reset at each Action. Export does not change the clip, library or NLA. Separate Bake is used for the result of clip trim and NLA rather than preserving those edits as NLA structure. Per-action limits of 300 seconds, 16 Actions and ordinary asset complexity and size limits apply.

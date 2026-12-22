@@ -1,0 +1,7 @@
+# Next00.717 — Niji GPU Admission Optimization
+
+The affine packet encoder reuses admission results only for the identical, deeply frozen geometry object. An existing encoded fragment is proof of a prior successful frame-wide admission. The local identity set permits duplicate frozen mask/Part geometry to be scanned once per encode. Mutable data, new identities and evicted fragments must be validated again. Empty Part rules, dimensions, texture and blend IDs, mask rules, per-occurrence counts, size limits and native validation are unchanged. No new persistent cache or packet format is introduced. The two counters in the existing packet memo reset with it.
+
+The framing extent is reduced per Part in the original point order without allocating a whole-model flattened list. The static Grid input equality check now exits on the first unequal coordinate rather than building a boolean list. CPU reference pose generation remains unchanged; this is not a new GPU deformation algorithm.
+
+Independent Python reference tests: 512 frames / 12,288 draw occurrences, 84 full scans and 12,204 reused admissions in the reference cache; 1,000 framing cases / 80,676 points. Invalid mutable geometry, empty mask versus Part, eviction and aggregate limits are exercised. Four Flutter tests are included but not run (no Flutter SDK). Actual GPU performance and native/Flutter compilation are not verified. The fixed 00.676 cumulative update policy is unchanged.

@@ -1,0 +1,3 @@
+# AVS Next 00.884: Oriented Rigid Box Contacts
+
+Rotate the mesh placement using R plus an axis in Object Mode (or the same Rotation XYZ properties), register a box in Physics, then select the Active object and preview/bake on the existing timeline. Box collision proxies follow the fixed Euler orientation of the placed object. Local half-extents are explicit world-unit values and are not silently rescaled from the visual mesh. Sphere contacts and box contacts use that orientation; previously baked position curves are unchanged. Box rotation is held fixed during the solve; angular impulses, animated rotations, arbitrary mesh contacts and an incremental live solver are not included.

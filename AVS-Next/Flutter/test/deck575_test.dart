@@ -1,0 +1,13 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:avs_next/deck_diagram564.dart';
+import 'package:avs_next/deck_export565.dart';
+import 'package:avs_next/deck_import560.dart';
+import 'package:avs_next/deck_ai561.dart';
+import 'package:xml/xml.dart';
+void main(){
+ final table=<String,dynamic>{'kind':'table','rows':[['A','B'],['C','D']],'rowWeights575':[1,3],'columnWeights575':[2,1],'cellStyles574':{'0:0':{'borderWidth575':0},'1:0':{'borderWidth575':2,'borderColor575':0xff3278cf}}};
+ test('dimension geometry and rounding',(){expect(deckTableEdges575(deckTableWeights575(table,'rowWeights575',2),100),[0,25,100]);final widths=deckTableEmu575([2,1],100);expect(widths.reduce((a,b)=>a+b),100);expect(widths.every((v)=>v>0),true);expect(deckResizeWeights575([2,1],3),[2,1,1]);expect(()=>deckTableWeights575({...table,'rowWeights575':[0,1]},'rowWeights575',2),throwsFormatException);});
+ test('table XML dimensions and border readback',(){final b=DeckBox565({'scale':.5},960,540);final root=XmlDocument.parse('<root xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${deckTableXml574(table,b)}</root>');final grid=deckDesc(root,'gridCol').map((e)=>int.parse(deckAttr(e,'w')!)).toList();expect(grid.reduce((a,b)=>a+b),b.width);expect(grid.first/grid.last,closeTo(2,.001));final heights=deckDesc(root,'tr').map((e)=>int.parse(deckAttr(e,'h')!)).toList();expect(heights.last/heights.first,closeTo(3,.001));final out=<String,dynamic>{};deckReadTable574(deckDesc(root,'tbl').first,out,null,[],'test');expect(deckTableWeights575(out,'rowWeights575',2)[1]/deckTableWeights575(out,'rowWeights575',2)[0],closeTo(3,.001));expect(deckCellStyles574(out)['0:0']['borderWidth575'],0);expect(deckCellStyles574(out)['1:0']['borderColor575'],0xff3278cf);});
+ test('stacked positive and negative separate and native XML',(){final r=<String,dynamic>{'kind':'chart','chartType564':'stackedColumn','values':[3,-4],'series574':[{'name':'B','values':[7,-2]},{'name':'C','values':[-5,8]}]};expect(deckStackRange575(deckSeries574(r)),(low:-6.0,high:10.0));final xml=XmlDocument.parse(deckChartXml574(r));expect(deckAttr(deckDesc(xml,'grouping').first,'val'),'stacked');expect(deckAttr(deckDesc(xml,'overlap').first,'val'),'100');expect(deckAttr(deckDesc(XmlDocument.parse(deckChartXml574({...r,'chartType564':'stackedBar'})),'barDir').first,'val'),'bar');});
+ test('AI dimension validation and preset fallback',(){expect(deckDataPatch572(table,{'rowWeights575':[2,1]})['rowWeights575'],[2,1]);expect(()=>deckDataPatch572(table,{'columnWeights575':[2]}),throwsFormatException);expect(deckPptPreset575('diamond',null),'diamond');expect(deckPptPreset575('right_arrow',.3),isNull);});
+}

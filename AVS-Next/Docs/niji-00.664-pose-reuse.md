@@ -1,0 +1,8 @@
+# Next 00.664 — Niji Pose Reuse
+
+- Read-only render-owned timeline sessions opt into exact-input memoization when there are no active physics drivers. Same normalized parameter map (not approximate quantization) reuses the last successful pose, including Grid source/offset metadata. Changes, reset, clip animation choice and source reload invalidate naturally. The editor uses the default opt-out; physical integration/checkpoints are unchanged.
+- One affine draw plan per model can reuse the exact same pose and framing snapshot. No native frame token is cached. Binary serialization, FFI validation, submission, and release remain per frame. GPU lattice precision checks and CPU fallback are unchanged on cache misses.
+- Within one plan, identical source geometry used for multiple Mask/DodgeMask links is shared; per-link order, mode and threshold and aggregate draw-index limits are preserved. Two-float scratch arrays replace per-vertex Float32List allocations in quad/lattice checks.
+- Cache bounds: one successful non-physics pose per render session (existing maximum 16 sessions/model, 2 models/cache) and one affine plan/model. Model disposal clears sessions and plan. Source invalidation uses existing path/size/mtime mechanism; no persistent model or wire format changes.
+- New Python independent reference suite: exact-input comparison, snapshot copying, physics/editor opt-out, float32 scratch and count checks, wiring. Existing reference source assertions moved with actual call sites. Four Flutter regression tests added, not executed here (SDK unavailable).
+- Scope: no general elimination of CPU deformation for changing poses; no nested GPU Grid, no GPU Path or skinning. No measured speedup or runtime verification.

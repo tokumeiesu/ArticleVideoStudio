@@ -1,0 +1,6 @@
+# AVS Next 00.936 — PhotoCraft workspace interaction
+Reference: user-supplied PhotoCraft 0.24.6, ui-egui tools/transform_tool.rs, transform_task_bar.rs, puppet_ui.rs, type_tool.rs, shape_options.rs, shape_controls.rs and dialogs/filter_dialog.rs. PhotoCraft's warp and creation interactions are on the artwork canvas; parameter-based filters use separate configurations. AVS now routes its page tools accordingly.
+ 
+The 4×4 Bezier controls and Puppet pins edit the existing layer in the main canvas with native PhotoCraft preview, compositing, zoom and options in the upper strip. No file or history is written until Apply. Escape/Cancel, target/revision checks and an ordinary one-operation Undo protect the source. The image bounds remain fixed. The Puppet guide displays the controls, not the complete upstream triangle overlay or all pin options.
+
+Text, Bezier paths, rectangles and ellipses now use the same canvas with top settings and non-destructive drafts. Text entry remains in the context bar while placement and preview are on canvas. Existing editable layer recipes are preserved. The source itself and unrelated layers remain untouched. Filter parameter dialogs, eyedropper/color dialogs and already-direct Subject selection remain. This is interaction placement, not complete replication of PhotoCraft typography, layer effects or all filter-specific interfaces.

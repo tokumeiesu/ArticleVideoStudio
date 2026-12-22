@@ -1,0 +1,8 @@
+# Next00.618 — Niji Group AutoMesh
+
+Fixed cumulative base: Next00.607. All 00.608–00.617 changes retained.
+
+- PSD puppet import: parse lsct folder records (open/closed headers and section divider), preserve nested groups as INP1 Node records, original Part position, UUID uniqueness, layer z order, group visibility and per-layer opacity. Supported: normal or pass-through, 100% opacity folder markers with empty raster data, normal RGB8 raster layers. Balanced hierarchy mandatory; no alternate record order guessing. Group records <=128; existing raster count/memory limits remain. Photo editor PSD import remains strict flat-only. Unsupported masks, clipping, blend/effects, artboards, unknown records and partial-opacity groups rejected. Open/closed presentation state not persisted. KRA not implemented.
+- Mesh editing Tool Settings: AutoMesh / Alpha Grid (4/8/16/32). A conservative alpha occupancy grid with one-texel margin and shared vertices/UVs; not nijigenerate's full Grid/Contours/Optimum implementations. PNG texture only; existing unrigged rectangular Part only. Entirely transparent textures rejected without editing. Uses Dart Isolate for alpha analysis and existing revision-checked save/Undo/Redo path. Original INP texture/extension bytes retained. Not an automatic rigging tool.
+- Upstream source reviewed: nijigenerate io/psd.d, viewport/vertex/automesh/grid.d and automesh.d. AVS grid differs intentionally (nonzero alpha and occupancy culling, no adjustable threshold/margin or contours).
+- Tests: nested PSD fixture plus independent Python references; Rust and Flutter test source added. No Flutter/Rust compiler or real GUI verification in this environment.

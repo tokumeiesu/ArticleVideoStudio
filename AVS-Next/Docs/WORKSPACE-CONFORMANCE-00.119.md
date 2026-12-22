@@ -1,0 +1,3 @@
+# Adaptive dock strip (00.119)
+
+The shared theme strip has 44 logical pixel targets. When there is insufficient width, the last theme marker opens a labelled menu containing every remaining dock; the selected hidden dock highlights this marker. There is no horizontal strip scrolling. Order remains stable across z-order changes. The top edge resize area remains separate from the expanded switch area. On very narrow hosts a single overflow target uses the available width (which may be below 44 pixels). Fixed/floating mixed overlap is not implemented; it requires actual fixed layout geometry and independent layer ordering. No Core, adapter, or project data changes. Flutter tests provided but not run in SDK-less environment.

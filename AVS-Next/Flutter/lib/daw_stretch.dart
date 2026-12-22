@@ -1,0 +1,61 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'audio_jobs.dart';
+import 'core.dart';
+import 'dock_services.dart';
+import 'platform/native_library.dart' show applicationDataRoot;
+
+/// All five OSes share this editor and the Rust WSOLA render job.
+Future<void> editDawStretch(BuildContext context) async {
+ final s=DockServices.of(context);if(!s.writable||s.playing||s.jobs.get('波形時間変形')?.active==true)return;
+ final ids=(s.snapshot['selection'] as List?)??[];
+ void message(String v){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
+ if(ids.length!=1){message('音声配置を1件選択してください');return;}
+ final id=ids.single as String,node=s.items('nodes').firstWhere((n)=>n['id']==id,orElse:()=> <String,dynamic>{});
+ final asset=s.items('assets').firstWhere((a)=>a['id']==node['asset']&&a['kind']=='audio',orElse:()=> <String,dynamic>{});
+ final source=asset['path'];if(source is! String||node['parent']!=null||node['source_in']!=0||node['time_locked']==true||!s.transfers.editable(id)||s.items('lanes').any((l)=>l['id']==node['lane']&&l['loop_enabled']==true)){message('未トリム・未ロック・非ループの音声を選択してください');return;}
+ final revision=s.snapshot['revision'];Directory? dir;var committed=false;
+ try{
+  await s.jobs.run('波形時間変形',(reporter)async{
+   final info=await runAudioJob({'op':'inspect_daw_stretch','source':source});reporter.report(15);
+   if(!context.mounted)return;
+   final frames=info['frames'] as int;final peaks=(info['peaks'] as List).map((v)=>(v as num).toDouble()).toList();
+   final result=await showDialog<Json>(context:context,builder:(_)=>_WarpDialog(frames:frames,peaks:peaks));if(result==null||!context.mounted)return;
+   final root=Directory('${(await applicationDataRoot()).path}/assets');await root.create(recursive:true);final work=await root.createTemp('daw-warp-');dir=work;final path='${work.path}/warped.opus';
+   final rendered=await runAudioJob({'op':'render_daw_stretch','source':source,'path':path,'source_sha256':info['source_sha256'],...result});reporter.report(85);
+   if(!context.mounted)return;final latest=DockServices.of(context);
+   if(!identical(latest.jobs,s.jobs)||latest.focusGeneration!=s.focusGeneration||!latest.writable||latest.playing||latest.snapshot['revision']!=revision||!latest.transfers.editable(id))throw StateError('編集中に対象が変更されました');
+   latest.execute({'op':'replace_daw_stretch','id':id,'path':path,'source_sha256':info['source_sha256'],'output_frames':rendered['frames'],'expected_revision':revision});committed=true;
+  });if(committed)message('波形を時間変形しました。Undoで元に戻せます');
+ }catch(e){message('波形時間変形: $e');}finally{final d=dir;if(!committed&&d!=null&&await d.exists())await d.delete(recursive:true);}
+}
+class _WarpDialog extends StatefulWidget{
+ const _WarpDialog({required this.frames,required this.peaks});final int frames;final List<double> peaks;
+ @override State<_WarpDialog> createState()=>_WarpDialogState();
+}
+class _WarpDialogState extends State<_WarpDialog>{
+ late int sourceAnchor=widget.frames~/2,outputAnchor=sourceAnchor,total=widget.frames;bool preserve=true;
+ int get minTotal=>math.max(480,(sourceAnchor+1)~/2)+math.max(480,(widget.frames-sourceAnchor+1)~/2);
+ int get low=>math.max(math.max(480,(sourceAnchor+1)~/2),total-2*(widget.frames-sourceAnchor));
+ int get high=>math.min(2*sourceAnchor,total-math.max(480,(widget.frames-sourceAnchor+1)~/2));
+ void setTotal(int n){final fraction=outputAnchor/total;total=n.clamp(minTotal,widget.frames*2).toInt();outputAnchor=(total*fraction).round().clamp(low,high).toInt();}
+ void setSourceAnchor(double v){sourceAnchor=v.round().clamp(480,widget.frames-480).toInt();setTotal(total);}
+ @override Widget build(BuildContext context){final colors=Theme.of(context).colorScheme;final changed=total!=widget.frames||sourceAnchor!=outputAnchor;
+ return AlertDialog(title:const Text('波形時間変形'),content:SizedBox(width:620,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+ const Text('元の波形の基準点を選び、下段の基準点を左右にドラッグします。2区間の長さを変えます。'),
+ Text('元の基準点 ${(sourceAnchor/48000).toStringAsFixed(3)} s'),Slider(min:480,max:(widget.frames-480).toDouble(),value:sourceAnchor.toDouble(),onChanged:widget.frames==960?null:(v)=>setState(()=>setSourceAnchor(v))),
+ LayoutBuilder(builder:(ctx,b)=>GestureDetector(onHorizontalDragStart:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),onHorizontalDragUpdate:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),onTapDown:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),child:SizedBox(width:b.maxWidth,height:160,child:CustomPaint(painter:_WarpWave(widget.peaks,sourceAnchor/widget.frames,outputAnchor/total,colors))))),
+ Text('変形後の基準点 ${(outputAnchor/48000).toStringAsFixed(3)} s'),Slider(min:low.toDouble(),max:high.toDouble(),value:outputAnchor.toDouble(),onChanged:low==high?null:(v)=>setState(()=>outputAnchor=v.round().clamp(low,high).toInt())),
+ Text('全体の長さ ${(total/48000).toStringAsFixed(3)} s（${(100*total/widget.frames).round()}%）'),Slider(min:minTotal.toDouble(),max:(widget.frames*2).toDouble(),value:total.toDouble(),onChanged:(v)=>setState(()=>setTotal(v.round()))),
+ SwitchListTile(title:const Text('音程を維持（WSOLA）'),subtitle:const Text('OFF: 再生速度に合わせて音程も変化'),value:preserve,onChanged:(v)=>setState(()=>preserve=v)),
+ const Text('表示は時間マップの模式波形です。元ファイルを保持し、新しいOpusを選択配置へ割り当てます。'),
+ ]))),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),TextButton(onPressed:()=>setState((){sourceAnchor=widget.frames~/2;outputAnchor=sourceAnchor;total=widget.frames;preserve=true;}),child:const Text('初期化')),FilledButton(onPressed:!changed?null:()=>Navigator.pop(context,{'map':{'source_anchor':sourceAnchor,'output_anchor':outputAnchor,'output_frames':total},'preserve_pitch':preserve}),child:const Text('変形・適用'))]);}
+}
+class _WarpWave extends CustomPainter{
+ _WarpWave(this.peaks,this.source,this.output,this.colors);final List<double> peaks;final double source,output;final ColorScheme colors;
+ @override void paint(Canvas canvas,Size size){canvas.clipRect(Offset.zero&size);canvas.drawRect(Offset.zero&size,Paint()..color=colors.surfaceContainerHighest);final center=size.height/4;
+  for(var row=0;row<2;row++){final y=center*(1+2*row);canvas.drawLine(Offset(0,y),Offset(size.width,y),Paint()..color=colors.outlineVariant);for(var i=0;i<peaks.length;i++){final f=(i+.5)/peaks.length;final t=row==0?f:f<=source?f/source*output:output+(f-source)/(1-source)*(1-output);final x=t*size.width,h=peaks[i]*center*.82;canvas.drawLine(Offset(x,y-h),Offset(x,y+h),Paint()..color=colors.primary..strokeWidth=2);}final x=(row==0?source:output)*size.width;canvas.drawLine(Offset(x,y-center),Offset(x,y+center),Paint()..color=colors.tertiary..strokeWidth=2);canvas.drawCircle(Offset(x,y),5,Paint()..color=colors.tertiary);}
+ }
+ @override bool shouldRepaint(covariant _WarpWave oldDelegate)=>oldDelegate.source!=source||oldDelegate.output!=output||oldDelegate.colors!=colors;
+}

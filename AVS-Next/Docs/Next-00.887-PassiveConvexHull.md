@@ -1,0 +1,3 @@
+# AVS Next 00.887: Passive Convex Hull
+
+In 3D Modeling > Physics > Rigid Body, select a static native mesh placement. Select Passive and Convex Hull under Collision Shape. The normal multi-body Preview and Bake use the same rendered XYZ placement transforms and convex supporting faces derived from the source mesh. Active spheres and boxes can slide and fall where a box-shaped collider would be flat. No extra timeline. Supports editable static AVSM (4 to 64 distinct referenced vertices, non-coplanar). Animation, deformation, automatic geometry approximation, concave collision and multipoint hull constraints are excluded; there is no Box fallback when input is invalid. Existing primitive shape and animation key protection are unchanged.

@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'core.dart';
+import 'dock_services.dart';
+import 'daw_instruments.dart' show reportDaw;
+
+const _key='daw_lane_fx_v1';
+const _frequencies=['80 Hz','250 Hz','1 kHz','4 kHz','12 kHz'];
+String dawLaneFxLabel(Json lane){
+ final legacy=lane['legacy'];final raw=legacy is Map?legacy[_key]:null;
+ if(raw is! Map)return 'FX';
+ if(raw['bypass']==true)return 'FX · OFF';
+ final eq=raw['eq'];final active=eq is List&&eq.any((v)=>v is num&&v.abs()>.001)||(raw['compressor'] as num? ?? 0)>0||(raw['reverb'] as num? ?? 0)>0;
+ return active?'FX · ON':'FX';
+}
+Future<void> editDawLaneFx(BuildContext context,DockServices s,Json lane)async{
+ if(!s.writable||s.transport.running||lane['locked']==true)return;
+ final revision=s.snapshot['revision'],id=lane['id'];
+ final raw=(lane['legacy'] is Map?(lane['legacy'] as Map)[_key]:null) as Map? ?? const {};
+ final eq=List<double>.generate(5,(i)=>((raw['eq'] as List?)?[i] as num? ?? 0).toDouble());
+ var compressor=(raw['compressor'] as num? ?? 0).toDouble(),reverb=(raw['reverb'] as num? ?? 0).toDouble(),bypass=raw['bypass']==true;
+ final settings=await showDialog<Json>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,refresh)=>AlertDialog(title:Text('${lane['name']} — 内蔵インサート'),content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+  const Text('EQ → コンプレッサー → リバーブ → フェーダー／センド。通常再生・書き出しに共通適用。'),
+  SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('バイパス'),value:bypass,onChanged:(v)=>refresh(()=>bypass=v)),
+  const Text('5バンドEQ'),
+  for(var i=0;i<5;i++)Row(children:[SizedBox(width:55,child:Text(_frequencies[i])),Expanded(child:Slider(min:-12,max:12,divisions:48,value:eq[i],onChanged:bypass?null:(v)=>refresh(()=>eq[i]=v))),SizedBox(width:56,child:Text('${eq[i].toStringAsFixed(1)} dB',textAlign:TextAlign.end))]),
+  const Divider(),Text('コンプレッサー ${(compressor*100).round()}%'),Slider(value:compressor,onChanged:bypass?null:(v)=>refresh(()=>compressor=v)),
+  Text('リバーブ ${(reverb*100).round()}%'),Slider(value:reverb,onChanged:bypass?null:(v)=>refresh(()=>reverb=v)),
+  TextButton(onPressed:()=>refresh((){eq.fillRange(0,5,0.0);compressor=0;reverb=0;bypass=false;}),child:const Text('初期化')),
+ ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,{'eq':eq,'compressor':compressor,'reverb':reverb,'bypass':bypass}),child:const Text('反映'))])));
+ if(settings==null||!context.mounted)return;
+ try{final latest=DockServices.of(context);if(!identical(latest.transport,s.transport)||latest.snapshot['revision']!=revision||latest.transport.running||!latest.writable)throw StateError('編集先または再生状態が変更されました');latest.execute({'op':'set_daw_lane_fx','id':id,'settings':settings,'expected_revision':revision});}catch(e){reportDaw(context,e);}
+}

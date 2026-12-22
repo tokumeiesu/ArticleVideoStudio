@@ -1,0 +1,9 @@
+# Next00.624 — Niji Group Rig
+
+Fixed cumulative base: 00.607. Includes 00.608–00.623.
+
+- Resources group selection + armed parameter opens `Depth → Group Deform Keys`. Descendant Grid/Path cages are enumerated in preorder, eligible cages are checked by default, and unsupported/missing-depth cages are listed disabled. Explicit subset selection, shared yaw/pitch amount, original key protection and whole-model preview. Each cage uses its own local center/origin (not a shared bone pivot).
+- All target plans are validated before mutating a copied JSON root. One root clone, one save/undo transaction; no save if no generated keys. Limits: 64 cages, 256 parameter key positions, 1,000,000 total coordinate slots. Existing UUIDs, texture bytes, other bindings, and object-form offset metadata are retained. Preview key changes reuse generated candidate while generation inputs stay unchanged.
+- Independent Grid/Path wrappers may now be created beside existing supported cages, including ones already rigged; selected leaf and ancestor chain must be unbound and plain Node ancestry. Reject unknown node types, locked nodes, ambiguous UUIDs, unknown depth/weld extensions, automation/animations, and malformed bindings as before/conservatively. No nested deformer support.
+- Upstream reference: supplied nijigenerate `ext/nodes/exdepthbone.d` (`ExDepthRigBinding`, `ExDepthInfluenceRule`, `ExDepthBone`, `ExDepthRigRoot`) and `commands/depth/bone.d`. This release does NOT implement DepthBone, normalized bone weights, skeletal constraints, GPU skinning or a common world pivot; it generates ordinary INP1 deform bindings for independent cages. It does not claim full nijigenerate interchange.
+- Tests: `Tests/niji624_reference.py` independent Python reference/source checks; `Flutter/test/niji624_test.dart` actual Dart regression tests prepared, not executed in this environment. Flutter/Rust compilation and runtime verification not performed.

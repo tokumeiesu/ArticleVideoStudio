@@ -1,0 +1,7 @@
+# Next 00.836 — Bundled JIZURA planner
+
+The existing AVS lyric editor now automatically invokes the unmodified JIZURA 0.14.0 planner in an isolated, local-only WebView session for automatic cut settings. No installed Node, localhost service, external web site or second preview is used. The engine is bundled from the supplied upstream MIT source and attributed under Docs/JizuraUpstream. Page network, scripts from other origins, frames, and navigation outside the app-owned local data document are disabled.
+
+The original per-cut begin/end, layout, entrance and exit fields are retained. The native AVS composition maps available layouts/entrance effects and quantizes to the project clock. It does not yet execute the original video renderer or all exits. Original beat/spectrum-driven input is not connected. Explicitly edited/dropped timing uses original JIZURA line start and last-duration rules when the parsed line count agrees. AVS-specific manual technique and cut controls still use the independent AVS planner. If an OS WebView cannot run the original engine, the previous planner remains available and the state is shown in the dock.
+
+A Windows Chromium run compared the bundled entry against the original engine from the supplied HTML, with three independent fixtures (12, 9, 4 cuts), including hand-set timing. Rendered pixel equality and physical devices outside this test remain unverified.

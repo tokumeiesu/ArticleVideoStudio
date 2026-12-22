@@ -1,0 +1,1 @@
+Foundation05.39 native decoder, copied verbatim. Not built or selected by Next yet: needs AHardwareBuffer import/fence lifetime connection to the Rust wgpu compositor. Legacy AVC/SDR constraints are retained, not claimed as broad format support.

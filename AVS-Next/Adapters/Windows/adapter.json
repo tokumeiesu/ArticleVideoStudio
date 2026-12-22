@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "target": "windows",
+  "hosts": [
+    "windows"
+  ],
+  "abi": 1,
+  "native": "avs_ffi.dll",
+  "runtimeVerified": false
+}

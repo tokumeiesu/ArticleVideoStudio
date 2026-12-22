@@ -1,0 +1,3 @@
+# Next 00.120 MixedDockFocus
+
+Fixed cards report their viewport-clipped geometry after layout. Floating and fixed cards expose theme strip links for positive-area intersections. Selecting a fixed card temporarily offstages overlapping floating cards without changing their rectangles, saved layout or project. Selecting a floating card restores visibility and raises it. Offstage cards are excluded from focus. Scroll updates trigger geometry measurement. This is temporary presentation focus, not persistent mixed z-order or conversion of fixed cards to floating cards. Inactive fixed tabs and offscreen cards are not measured until displayed. Native Flutter compilation and widget tests require a Flutter SDK.

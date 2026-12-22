@@ -1,0 +1,3 @@
+# JIZURA dock
+JIZURA 0.14.0 by hakoniwa is the interface reference (see JIZURA-Attribution827.txt). This is a native Flutter integration; no website, remote JavaScript, AE exporter or preset assets are bundled.
+Select an audio/video placement on the project timeline, run Whisper and save the transcription. The dock reads the existing source-to-timeline subtitle plan, uses the same playhead and composite preview, and uses Core's existing linked subtitle publication with a choice of three static styles. Published images are normal project assets; no independent clock or background server. Cue text editing, animated presets, waveform/word-level editing and stacked/loop source cue layouts are outside this release.

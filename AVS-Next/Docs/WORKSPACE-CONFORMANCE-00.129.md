@@ -1,0 +1,2 @@
+# DockIdentityCache
+Structured workspace/kind/slot identities replace concatenated strings in the live Flutter GlobalKey cache. Layout changes prune removed placements, preserving keys for retained placements. Slot zero is used by all existing GUI paths; multiple placements of the same type are not yet enabled. Profile restore/reset retains its previous full invalidation behavior. No project, ABI, schema or OS adapter changes. Flutter tests added but SDK unavailable here.

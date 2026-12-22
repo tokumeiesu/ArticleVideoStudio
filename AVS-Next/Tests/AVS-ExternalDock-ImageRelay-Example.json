@@ -1,0 +1,11 @@
+{
+  "id": "external.example.image-relay",
+  "title": "画像素材転送",
+  "apiVersion": 1,
+  "inputs": ["image"],
+  "outputs": ["image"],
+  "permissions": ["asset.read", "asset.publish"],
+  "description": "登録済み画像素材を対応する制作ドックへ参照として転送します。",
+  "actionLabel": "選択した画像を転送",
+  "action": "relay"
+}

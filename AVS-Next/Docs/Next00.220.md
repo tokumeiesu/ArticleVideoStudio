@@ -1,0 +1,8 @@
+# Next00.220 — DawMixedLiveInstruments
+
+Reuses Foundation `--live-instrument399` worker and Next00.219 clip scheduler. The multi-placement summing and admission are new integration, not an existing legacy implementation.
+
+- Up to eight session-approved MIDI placements, each with its own native worker and event cursor. Reconnecting the same placement replaces only its assignment. Different placements can share a normal lane with unrelated audio, MIDI, video and visual assets. Combined external lanes (FX and instruments) limited to eight. Per-placement removal in mixer; reload clears all. No dedicated lane type.
+- Snapshot removes only approved nodes, checks all source hashes and refreshed score metadata. Remaining PCM is preserved, summed with every instrument stream once, then zero-delay external lane chain, ordinary faders/pan/solo/mute/bus/send/return and MAIN PDC. Float64 intermediate sum, bounded Float32 boundary saturates to ±1 once; overlapping loud material may clip before the fader. No changes to normal no-instrument path or device adapters.
+- Same admission restrictions as 219 except mixed lanes/multiple placements: root untrimmed ordinary MIDI, nonloop, start before clip or after its end, no active built-in lane FX, zero-latency instruments and lane FX. No automatic native execution on project load, persistent instrument bindings or live-instrument export, no mid-clip seek, loop or live score editing. Desktop only. Eight is a logical cap, not measured real-time throughput.
+- Independent 100-case mixed-lane stereo sample reference; actual two concurrent CLAP fixtures combined with dry stereo PCM, 1000 frames. Dart regression source added; no SDK, no app compile or device tests.

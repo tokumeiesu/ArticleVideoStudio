@@ -1,0 +1,2 @@
+# Wayland cursor capture
+The same AVS capture dialog can explicitly include the cursor for portal sessions that support embedded cursor frames, without changing the selected window or monitor. By default the cursor is hidden. An older portal with no CursorModes property stays compatible with the default. A requested embedded cursor is checked again before CreateSession and never changes to a different capture source or silently ignores the selection.

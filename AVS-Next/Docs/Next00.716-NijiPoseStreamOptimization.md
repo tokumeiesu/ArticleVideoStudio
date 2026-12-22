@@ -1,0 +1,6 @@
+# Next00.716 — Niji Pose Stream Optimization
+
+Cumulative exact-base 00.676; incremental source base 00.715.
+
+- GPU draw uses reusable XY/opacity word scratch storage instead of a new key vector on every draw; after raster the retained scratch capacity is limited to 128 Ki words (512 KiB). Oversized scratch is released. The 848-word deformation uniform is prepared as a fixed-size array rather than a per-draw heap vector. These streams are borrowed during exact cache lookup. Only admitted misses copy the key into immutable boxed words. Budget remains 8 MiB for posed and 2 MiB for uniform, accounting for key plus GPU payload. Mask thresholds, modes 4/7, signed zero, uniform layout, existing GPU upload and draw ABI, and CPU validation remain unchanged. No hash-only identity or reuse of mutable GPU buffers.
+- Independent reference 4,096 draws, 16,179,200 bytes compared, 7,820 hits, 372 misses out of 8,192 lookups. This is a fixture accounting comparison, not measured Rust allocations or FPS. Scratch growth and miss/eviction/upload allocations still exist. Four native unit tests added; no native compilation/GPU execution available. Existing static checks for the moved functions are updated to check both caller and actual helper, preserving numeric reference checks. Flutter SDK not available; no changes to GUI, physics or Apple integration. Full suite not run.

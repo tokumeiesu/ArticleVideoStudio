@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "target": "android",
+  "hosts": [
+    "windows",
+    "linux",
+    "macos"
+  ],
+  "abi": 1,
+  "native": "libavs_ffi.so",
+  "runtimeVerified": false
+}

@@ -1,0 +1,7 @@
+# Next00.616 — Niji Spline Path
+
+Fixed cumulative base 00.607. Source references: nijiexpose bundled nicxlive `core/nodes/curve.cpp`, `path_deformer.cpp`, `path_deformer.hpp`; nijigenerate `panels/inspector/pathdeform.d`.
+
+- Static Catmull–Rom Spline evaluation and normalized tangent, including two-point linear interpolation. Both the viewport curve and child Part pose use the selected curve type. The endpoint at t=1 is intentionally continuous (upstream snapshot computes local t=0 after clamping segment index, which returns the penultimate control point). Closest point still uses bounded sampling/refinement rather than upstream Brent; numerical parity is not claimed.
+- Resources and Tool Settings can wrap an unrigged leaf Part with an identity PathDeformer, 2–8 controls along the longer bounding-box axis, using native `vertices`, `curve_type`, `physics_only`, `dynamic_deformation`. Original child transform, UUID, texture and extension bytes unchanged. Curve dropdown is enabled before the target is bound, not for existing rig bindings. Arm-based key edits, preview and Undo/Redo follow the existing route. No custom on-disk format.
+- Direct child Part only; no multi-deformer or physics, dynamic mode, INP2, depth/weld, live Path support, or arbitrary existing rig wrapping. `translateChildren=false` rejected instead of pretending support. No Flutter SDK/real app or interchange test available. Python independent math/source checks and manager packaging verification, Flutter tests supplied but not executed.

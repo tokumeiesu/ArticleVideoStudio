@@ -1,0 +1,38 @@
+import 'dart:io';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'aivmx_inspection826.dart';
+
+Future<String?> _pick826() async => (await openFile(acceptedTypeGroups: const [
+  XTypeGroup(label:'AIVMX',extensions:['aivmx']),
+]))?.path;
+
+Future<void> showAivmxInspection826(BuildContext context,
+    {Future<String?> Function()? pick}) async {
+  String? path;
+  try {path=await (pick??_pick826)();}
+  catch(_){
+    if(context.mounted)ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content:Text('AIVMXファイルを開けませんでした。')));
+    return;
+  }
+  if(path==null||!context.mounted)return;
+  final job=inspectAivmx826(File(path));
+  await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+    title:const Text('AIVMX 音源情報'),
+    content:SizedBox(width:480,child:FutureBuilder<AivmxInfo826>(
+      future:job,builder:(context,snapshot) {
+       if(snapshot.hasError)return const Text(
+         'AIVMXの形式を確認できませんでした。音源は登録・実行されていません。');
+       if(!snapshot.hasData)return const LinearProgressIndicator();
+       final i=snapshot.data!;
+       return SingleChildScrollView(child:SelectableText([
+         i.name, '形式: '+i.architecture, if(i.sampleRate!=null) i.sampleRate.toString()+' Hz',
+         'サイズ: '+(i.bytes/1048576).toStringAsFixed(1)+' MiB',
+         'SHA-256: '+i.digest,'','利用条件: '+
+         (i.license.trim().isEmpty?'記載なし。配布元で確認してください。':i.license),
+         '', '情報の確認のみです。音源はまだ登録・実行されていません。',
+       ].join('\n')));
+      })),
+    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]));
+}

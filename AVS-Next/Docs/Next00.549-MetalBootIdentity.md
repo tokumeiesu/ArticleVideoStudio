@@ -1,0 +1,9 @@
+# Next00.549 — Metal Boot Identity
+
+Exact base: Next00.548-VulkanPhysicalIdentity. Manager 3.61 unchanged.
+
+- Desktop macOS Diffusion only: a Metal registryID is paired with kern.bootsessionuuid. This is **not a hardware UUID** and does not persist across OS reboot. The user can restore the selection after an AVS process restart within the same boot; after a reboot or changed identity the old selection fails closed until explicit reselection/reset.
+- Only a unique native Metal device and unique eligible GGML Metal device are joined. No ordinal/description/memory-size joins. Multiple native or GGML devices, missing boot-session information or zero registryID do not advertise a saveable identity. Existing session-local selection is retained.
+- A separate Metal identity field, request field, setting file and runtime revision avoid interpreting this token as a Vulkan or CUDA UUID. Re-resolve before/after generation; failed identity checks do not publish PNG. New ObjC++ source is staged by existing desktop environment preparation. CPU, CUDA, Vulkan, mobile ABI and existing models unchanged.
+- Existing physical UUID persistence for CUDA and conditional Vulkan remain. Cross-reboot Metal identity, multiple Metal device mapping, LLM/Whisper identity persistence, distributed inference, Manager sync, Python reuse, OS split debt remain open.
+- Actual regression: 5 new Python/C++ stub-backed tests and 11 existing suites (72 tests), total 77 tests. Native ABI compiled on Linux against mock GGML and a stub for the Apple registry query. Objective-C++ Metal/IORegistry/boot-session code is not compiled against actual Apple SDK; actual GPU/model inference, pinned upstream build, Flutter/Rust compile not tested. Two new Dart tests added, not run (SDK unavailable). Two existing profile assertions updated to reflect the new Metal revision. No hardware or runtime certification. Source delta verification performed separately.

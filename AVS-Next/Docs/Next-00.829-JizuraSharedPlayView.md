@@ -1,0 +1,2 @@
+# JIZURA shared Play View
+JIZURA no longer builds a raster/film viewport. The existing Play View alone renders video and shows opt-out temporary captions for the selected source of a visible JIZURA dock. The same project playhead, cue plan and style selection drive both. Rendered, already placed captions suppress the draft of their own source. Drafts do not go into project files, preview painting, or exports; normal subtitle publication still uses the existing transaction.

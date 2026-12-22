@@ -1,0 +1,3 @@
+# AVS Next 00.921: captions for a multi-source digest
+
+In AI Edit, select two or three clips with saved timed transcription, choose and order excerpts, and optionally include synchronized captions in an existing subtitle style. Review both source and output timings before committing. Captions use the stored text for each selected source excerpt and are linked to the new placement, not the original. Publication is a single undoable operation; invalid or stale receipts, or failed caption rendering, leave the project unchanged. Linked captions follow edits as in the single-source workflow and are included in isolated render and SRT. Neither new transcription nor inference is performed.

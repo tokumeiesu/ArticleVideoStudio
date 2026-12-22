@@ -1,0 +1,2 @@
+# 00.424 — Windows startup recovery
+User log: 00.421 native release build passed, Flutter assembly stopped at missing `shaders/photo_tone402.frag`; 00.423 Dart preflight failed at photocraft_styles.dart 139/156, Rust check succeeded. Fix lexical ambiguity (`? .5` expressed as `? 0.5`), also fix equivalent test literal. Full build stages and verifies Flutter/shaders. Manager 3.58 exact-base delta fixes incremental launch staging independently of source version. Use both updates. No new image tools in this hotfix. Native SDK execution remains unverified in this environment.

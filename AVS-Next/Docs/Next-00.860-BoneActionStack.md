@@ -1,0 +1,5 @@
+# AVS Next .860 – Layered bone Actions
+
+In Skinning/Pose choose Action Layers and snapshot the current bone keys. A stored action retains its own independent keys and per-strip settings. Edit the original keys in the dedicated source edit mode to capture another action without changing earlier snapshots. Open each layer to edit name, timing, repeat, speed, fades, influence and reverse. Reordering changes evaluation, and layers can be muted or removed. The stored stack evaluates in the same model clip on the shared timeline; no extra lane and no separate editor timeline. Zero active layer influence leaves the static pose, and an empty stack restores the previous direct-key or single-strip workflow.
+
+Blender 5.4 Alpha reference: makesrna/intern/rna_nla.cc REPLACE (34-38), NOTHING (66), blend_in / blend_out (940-951) and influence (1084). This AVS implementation blends local Euler transform components in list order, supports up to eight layers, preserves Basis / shape-key time, and uses explicit fade times and influence. It is not Blender's full NLA graph, Action bank across rigs, additive/quaternion blending, or animated influence F-curves.

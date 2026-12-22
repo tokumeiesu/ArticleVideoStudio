@@ -1,0 +1,3 @@
+# AVS Next .870: Bake the final NLA Action to GLB/glTF
+
+Use the timeline clip context menu or the usual 3D GLB/glTF export. The default from/to uses the selected clip source trim. The writer uses the same layer order, source-time mapping, fade/influence and channel masks as native preview. Both rig TRS and shape weights share one relative output time accessor. Sampling uses 24, 30 or 60 fps plus keys, strip/fade boundaries, overlap peaks and tightly spaced samples around discontinuities. This is a sampled single Action, not a transfer of the editable NLA stack. Source projects and keys are unchanged. Scene-wide animation, external resources, other Blender blend modes, and more than 300 seconds per bake or the ordinary sample limits are outside this path.

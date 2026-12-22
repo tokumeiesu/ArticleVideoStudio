@@ -1,0 +1,9 @@
+# Next00.683 — Niji Automatic Rig Refresh
+
+Fixed cumulative base: Next00.676. Upstream reference: nijigenerate `source/nijigenerate/commands/depth/bone.d` standardDepthBoneBindingSpecs and dirty-key workflow.
+
+- Body::Yaw-Pitch is available from the existing Depth Rig / Add Standard Parameters menu. Ten channels across six bones, with all 42 authored upstream values retained at -1/0/+1. AVS's dense three-point axis remains an approximation: zero-only sparse channels are zero-filled, sparse translation channels extend across yaw and hold neutral toward positive pitch. Native sparse interpolation and five-point axes are not ported.
+- Depth Bone Inspector Rest Head/Tail, Rest Roll, Hinge Axis and existing lock/inheritance settings now initiate transactional automatic regeneration on commit. The existing solver does not implement all hinge constraints. Only parameters with complete authored bone drivers and complete baked linked target keys are eligible. A CPU reference recomputation must match the old key grid within the existing GPU/CPU tolerance (1e-5 + abs(reference)*1e-6); otherwise reject the whole edit rather than overwrite manual/sparse keys. The explicit armed Force Depth Bone Refresh remains available. Unbaked rigs without target keys or drivers remain editable. Limit 32 affected parameters and 1,000,000 coordinate samples in total, plus prior refresh limits. Work is isolated; revision, selection, model and editing guards are checked before a single save. No background live refresh or automatic Fit Z on baked rigs.
+- Existing GPU path, VMC and tracking settings unchanged. No additional dock.
+
+Validation: upstream constant comparison, independent tolerance reference, source wiring and narrow Dart source gate. Three Flutter tests are supplied but not executed (SDK unavailable). Real GPU and GUI behavior unverified.

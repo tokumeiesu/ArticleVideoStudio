@@ -1,0 +1,10 @@
+# Next 00.840 — Common Japanese typography for JIZURA
+
+JIZURA uses the same upstream Noto Sans JP and Noto Serif JP on every OS. AVS first fetches each unchanged TrueType font from a specific Google Fonts repository revision, verifies the exact length and SHA-256, and publishes it into the app's own font cache. Subsequent reads verify the cache and work offline. The release ZIP follows Manager's existing font/signing asset rule; only the loader, source references and the OFL notices are distributed in the delta. The WebView remains offline and receives font bytes locally, not a URL or lyric text. It waits for both FontFace registrations before the original planner/renderer uses their metrics. If a font cannot be fetched or registered, AVS retains its old fallback and reports the failure.
+
+- Noto Sans JP, 9,589,900 bytes, official Google Fonts revision 66a36c8c94b1a5d992ee4e7f392fccfe4945767c, SHA-256 c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f.
+- Noto Serif JP, 13,574,352 bytes, official Google Fonts revision 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5, SHA-256 2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc.
+
+Both licensed faces already appear in the original JIZURA registry. The styles, independent docks, single shared AVS preview/timeline and movie route, and non-Japanese language mappings are otherwise unchanged. Physical OS/device app execution and bit-identical rasterization are not implied.
+
+Real loader QA downloaded both pinned files into an empty sandbox, then successfully loaded them again with all HTTP calls blocked. Windows Chromium and Linux WSL WebKitGTK reported both TTF faces ready. Four 120 px lyric font roles had advance-width differences of 450.607, 482.625, 478.537 and 485.137 px before versus at most 0.0016 px after. Same-cut reference PNGs at 0.500, 0.667 and 0.875 seconds were decoded for comparison; their mean RGB difference (0–255) fell from 12.59, 30.38, 23.94 to approximately 1.52, 8.21, 8.80. In both render engines the plan and total 292 frames remained unchanged. These tests do not claim identical pixels or complete parity for all style fonts.

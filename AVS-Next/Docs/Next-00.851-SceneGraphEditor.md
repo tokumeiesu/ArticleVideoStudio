@@ -1,0 +1,9 @@
+# Scene F-curves on the common AVS timeline
+
+Reference: Blender 5.4 Alpha snapshot 5192fc68e7a5496bbb1892722459146870dbc61c, scripts/startup/bl_ui/space_graph.py, source/blender/editors/space_graph/graph_edit.cc and source/blender/blenkernel/intern/fcurve.cc. AVS independently implements the object transform subset.
+
+Select one AVSM scene placement and open the curve icon in the shared Timeline toolbar. Choose an independent X/Y/Z channel for location, Euler rotation or scale. Add at the playhead (I), choose interpolation (T), drag a diamond in time/value or adjust its Bézier handles; the numeric key dialog is available by screen control. Delete/X removes the selected channel key. "Revert to combined keys" removes only that channel's override. "Confirm Curves" commits all changed channels in one project undo step; cancel leaves persisted curves untouched.
+
+The graph uses existing project time and does not create a second transport. Clicking in the active source range seeks the first visible placement cycle. Saved channels are sampled by the normal 3D pose/render pipeline and appear on the existing 3D timeline key row. Ordinary placement pose key insertion/removal updates corresponding explicit curves. A curve with all of its keys removed takes the static value for that channel. Legacy poses and shortest-angle rotation segments retain their prior semantics until edited. AVS project and AVS-specific GLB snapshot metadata preserve independent keys.
+
+This does not edit relative-to-parent key spaces or add custom driver or animation modifier support, multi-object channel editing, quaternion curves, unrestricted overshoot of Bézier handles or standard glTF animation interchange. Graph preview is the staged curve; apply to preview the scene animation. Time labels use AVS seconds instead of a separate Blender frame clock.

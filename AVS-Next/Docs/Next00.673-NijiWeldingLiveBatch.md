@@ -1,0 +1,10 @@
+# Next00.673 — Niji Welding / Live Batch
+
+Reference: nijigenerate `core/math/welding.d`, `panels/inspector/part.d`, `commands/node/welding.d`; nijiexpose vendor nicxlive `core/nodes/drawable.cpp` (weldingProcessor, serialized links).
+
+- Part inspector Welding drop target, matching nodes by UUID and closest vertex within strictly 4 model units; initial weight 0.5, 0–1 slider commits on release, Focus/Delete. Reciprocal native `weldedLinks` (`targetUUID`, `weight`, `indices`, -1 for unlinked) are written transactionally. No authored mesh movement. The established model save path is used. Focus selects target (camera focus not added).
+- Supported subset: disjoint reciprocal one-to-one Part pairs, planar transforms, up to 6000 vertices per Part, existing supported direct/nested Grid or static Path parents. World-space weighted blend after cage deformation, inverse conversion to local coordinates. Unmatched points unchanged. Unsupported multi-link, dense many-to-one, malformed reciprocal, nonplanar, constrained or unknown welding data are not silently evaluated. Topology editing remains guarded. No seam refinement/remapping, chained links or GPU welding.
+- Live validation accepts this subset and supported nested static Paths via the shared pose evaluator. For welded models CPU evaluates the final seam, and pre-weld GPU grid/path candidates are intentionally discarded; final vertex stream remains renderable via the normal GPU raster path. This is not a GPU deformation speedup. Existing non-weld models unchanged.
+- DepthBone All Deform Keys now uses the same optional 00.672 GPU/CPU-agreement backend for each generated key on an isolate. Existing key preservation, preview/confirmation and revision guard maintained. GPU dispatch/readback is per key; not a single GPU batch or persistent automatic update.
+- Multi-grid complete GPU propagation remains pending, as do multi-link welding, camera tracking and INP2. No real Flutter/Rust/GPU test in this environment.
+- Tests: `python -B Tests/niji673_reference.py` independent math + source tests; `flutter test test/niji673_test.dart` included, not executed here.

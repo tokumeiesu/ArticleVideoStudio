@@ -1,0 +1,8 @@
+# 00.416 — Selected Pixel Bicubic Transform
+
+Reference: supplied PhotoCraft `crates/algo/src/transform.rs`, `bicubic` (Keys a=-0.75), premultiplied-alpha inverse mapping and overshoot normalization. This is a source-resolution selected-raster commit implementation, not a port of the entire PhotoCraft warp engine.
+
+- Ctrl/Cmd+T, existing eight handles, Enter/Esc and pointer interaction unchanged. With a raster selection, commit samples an isolated lifted RGBA image at original image resolution using a 4×4 Keys kernel. No selection means existing placement transform, unchanged.
+- Worker receives only RGBA8 bytes and inverse affine parameters. Transparent samples outside lifted raster; RGB normalized by *unclamped* alpha and restored to valid premultiplied RGBA8. Destination processing restricted to expanded transformed selection bounds. The existing clear-selection and compose step and project/revision guards are reused. Original source file not overwritten by this change.
+- Interactive preview remains bilinear, final committed image bicubic. Full edge coverage, widened kernel/pre-reduction for strong downscaling, PhotoCraft's exact edge extension, flips, warp, HDR and live adjustment mask preview are not implemented here. Final CPU processing may be slow or consume substantial memory on large images (full source-sized RGBA arrays). No performance claims.
+- Verification: Python static wiring and independent numerical references; 34 PhotoCraft reference scripts and 7 GPU reference scripts. Overall package_checks.py retains known assertion at line 878 (3D dock). Added Dart pure kernel and Flutter image integration tests; Flutter/Rust SDK unavailable, not compiled/executed. Device tests remain pending.

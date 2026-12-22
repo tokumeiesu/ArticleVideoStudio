@@ -1,0 +1,3 @@
+# X11 app playback on PipeWire-Pulse
+The shared screen/application capture dialog now supports the same selected-app playback operation on a local PipeWire-Pulse server. The helper requests a direct input monitor, then verifies the server's actual record-output identity, target object, direct routing instead of a monitor/mic source index, and no-reconnection flag before emitting PCM. Playback target identity and the route are rechecked periodically. No default or whole-desktop fallback is permitted. PulseAudio support stays unchanged. Wayland portal windows and multi-process playback are outside this update.
+Implementation references: https://github.com/PipeWire/pipewire/blob/master/src/modules/module-protocol-pulse/pulse-server.c

@@ -1,0 +1,12 @@
+# Next 00.159 — Foundation integration 2/3
+
+Reference: Foundation05.39-MobileCompilerHotfix, handoff `Source/` (not Manager bundled old source). Exact bytes compared against the handoff archive:
+- `Source/Common/StudioHierarchyFix58.cs` SHA256 `165925cf3ecbc75b40f0ed35a716b6bf908280f3ed2cc8e4396513aa503d4a81`
+- `Source/Common/WorkspaceWindow.HierarchyFix58.cs` SHA256 `1d83fbec06a39c3a55b90555a7fe6128d61b7e6fe6d9a615ad08a03bcf42cc70`
+
+- `StudioHierarchyFix58.Pose.Map/Compose/WorldPose`: uniform ancestor scale, clockwise angle, opacity multiplication. Next uses its existing normalized coordinates and a logical 16:9 canvas (legacy offsets are canvas-height units). Local leaf keys are sampled in the existing source clock before evaluating ancestor transforms. No second animation timebase. GPU requests validate evaluated transforms separately from local edit values. `set_transform` with `world_space` uses inverse ancestor pose for preview gestures; local edit operations retain existing semantics. Folder transform controls are in the existing focused hierarchy dock, matching the old role, not an additional dock. Nonidentity folder ungroup requires reset as in legacy.
+- `ProjectFocus`: project session owns all editor consumer references; clears on project replacement and prunes deleted folders; `DockServices` exposes the shared service with change notification. Timeline view scopes are presentation state and retain existing per-placement lifecycle.
+- `DockPlacementCache`: live keys use exact workspace/placement IDs, not number parsing. Legacy slot functions remain only for old profiles/registry compatibility; no new numbered docks or duplicate placement feature.
+- Native runner adapter owns desktop FFmpeg candidate list and availability; common local probe keeps its existing no-network test. All five adapters implement the same contract. Mobile encoder remains unconnected. No GUI fork.
+- Bounds: local folder scale .1..10, local coordinates existing Next range, canonical 16:9 transform math (arbitrary viewport aspect and legacy full-range conversion not addressed). No automatic key registration or animated folder pose, bone/joint attachments, 3D world transform or legacy project full import. Current leaf editing semantics on existing animated channels retained; no new auto-key mode. Read-only legacy import unchanged. Real SDK/5OS compile and runtime not performed.
+- Stage 3 still requires final API/legacy compatibility audit and validation. This is not a claim of all 51 dock ports or complete 5OS operation.

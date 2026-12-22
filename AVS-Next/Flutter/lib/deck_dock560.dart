@@ -1,0 +1,358 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'preview_geometry.dart';
+import 'vector_editor.dart' show VectorDocument, drawVectorArtwork,vectorAdjustKinds564,vectorDefaultAdjust564;
+import 'dart:io';
+import 'dart:math' as math;
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'core.dart';
+import 'deck_import560.dart';
+import 'deck_export565.dart';
+import 'deck_render560.dart';
+import 'deck_rich562.dart';
+import 'deck_design563.dart';
+import 'deck_labels583.dart';
+import 'deck_master572.dart';
+import 'deck_shapes564.dart';
+import 'deck_connector573.dart';
+import 'deck_diagram564.dart';
+import 'deck_table_handles576.dart';
+import 'dock_services.dart';
+import 'dock_transfer.dart';
+import 'platform/native_library.dart' show applicationDataRoot;
+import 'raster_preview.dart';
+import 'timeline_keys.dart';
+import 'timeline_key_editor.dart';
+
+Widget buildDeckDock560(String placement)=>DeckDock560(key:ValueKey(placement));
+String? deckRole560(Json? n){if(n==null||n['asset']!=null)return null;final meta=n['legacy'];if(meta is! Map)return null;final deck=meta['deck560'];if(deck is Map&&deck['role'] is String)return deck['role'] as String;return null;}
+Json? deckRecipe560(Json? a){final meta=a?['legacy'];if(meta is! Map)return null;final recipe=meta['deck560'];if(recipe is Map)return Map<String,dynamic>.from(recipe);return null;}
+List<Json> deckSlides560(List<Json> nodes,String deck){final out=nodes.where((n)=>n['parent']==deck&&deckRole560(n)=='slide').toList();out.sort((a,b)=>(a['start'] as int).compareTo(b['start'] as int));return out;}
+Json? deckAncestor560(List<Json> nodes,String? id,String role){final by={for(final n in nodes)n['id']:n};final seen=<String>{};while(id!=null&&seen.add(id)){final n=by[id];if(n==null)return null;if(deckRole560(n)==role)return n;id=n['parent'] as String?;}return null;}
+Json deckBlank560(int duration,String name)=>{'name':name,'duration':duration,'elements':[{'name':'背景','kind':'background','x':0.0,'y':0.0,'w':1280.0,'h':720.0,'fill':0xffffffff}],'notes':''};
+
+class DeckDock560 extends StatefulWidget {const DeckDock560({super.key});@override State<DeckDock560> createState()=>_DeckDock560State();}
+class _DeckDock560State extends State<DeckDock560>{
+ String tab='Home',error='';bool busy=false,showFormat=true,showNotes=true,sorter=false,showAnimation569=false,showMaster572=false;List<String> warnings=[];
+ String? inlineId;
+ double motionSeconds566=0.5, motionDelay571=0;
+ String? deckFocus;Object? epoch;int? thumbRevision;final thumbs=<String,List<Json>>{};
+ // Only pending UI input is local. The committed object recipe/path is always in Core.
+ Json? pendingRecipe;String? pendingId;bool editingText=false;int? textRevision;Object? textEpoch;
+ DockServices get now=>context.getInheritedWidgetOfExactType<DockServices>()!;
+ int rev(DockServices s)=>s.snapshot['revision'] as int;
+ int tick(DockServices s)=>s.snapshot['tick'] as int;
+ int rate(DockServices s)=>s.project['tick_rate'] as int;
+ Object? projectEpoch(DockServices s)=>s.raster?.controls.projectEpoch;
+ String? selected(DockServices s){final list=(s.snapshot['selection'] as List?)??const [];return list.length==1?list.single as String:null;}
+ bool get waiting=>busy||editingText;
+ bool current(DockServices s,int revision,Object? expectedEpoch)=>mounted&&s.writable&&!s.playing&&rev(s)==revision&&projectEpoch(s)==expectedEpoch;
+ void fail(Object e){if(mounted)setState(()=>error=e.toString());}
+ Future<Directory> stage()async{final root=Directory('${(await applicationDataRoot()).path}/assets');await root.create(recursive:true);return root.createTemp('deck560-');}
+ void selectSlide(DockServices s,Json slide){if(waiting||s.busy)return;inlineId=null;deckFocus=slide['parent'] as String?;s.transport.seek(math.max(0,slide['start'] as int));s.select(slide['id'] as String,false);if(mounted)setState((){});}
+ void _activateDeck(DockServices s,String deck){deckFocus=deck;final slides=deckSlides560(s.items('nodes'),deck);if(slides.isNotEmpty){s.transport.seek(math.max(0,slides.first['start'] as int));s.select(slides.first['id'] as String,false);}}
+ Future<void> publishDeck({required bool importFile})async{
+  if(waiting)return;final s=now,revision=rev(s),at=tick(s),expectedEpoch=projectEpoch(s),r=rate(s);if(!s.writable||s.playing)return;
+  setState((){busy=true;error='';warnings=[];});Directory? dir;var committed=false;
+  try{
+   var name='新しいプレゼンテーション';List<Json> slides=[deckBlank560(r*5,'スライド 1')];
+   if(importFile){final file=await openFile(acceptedTypeGroups:const [XTypeGroup(label:'PowerPoint / OpenDocument',extensions:['pptx','ppsx','potx','odp'],uniformTypeIdentifiers:['org.openxmlformats.presentationml.presentation','org.oasis-open.opendocument.presentation'])]);if(file==null)return;if(await file.length()>256*1024*1024)throw const FormatException('PPTX は256 MiB以下に対応');final bytes=await file.readAsBytes();final result=await parsePresentationOffThread565(bytes,r,file.name.split('.').last);slides=result.slides;name=file.name.replaceFirst(RegExp(r'\.[^.]+$'),'');warnings=result.warnings;if(!mounted)return;}
+   dir=await stage();var index=0;final prepared=<Json>[];
+   for(final slide in slides){final elements=<Json>[];for(final obj in (slide['elements'] as List).cast<Json>()){try{elements.add(await stageDeckObject560(dir,obj,index++));}catch(e){if(obj['kind']=='background')rethrow;warnings.add('${obj['name']}: $e');}}prepared.add({...slide,'elements':elements});}
+   if(!mounted||!current(now,revision,expectedEpoch)||tick(now)!=at)throw StateError('配置先が変更されました');
+   final result=now.execute({'op':'import_deck560','name':name,'start':at,'slides':prepared,'expected_revision':revision,'expected_tick':at});committed=true;
+   final root=(result['selection'] as List).single as String;deckFocus=root;
+   final first=deckSlides560(((result['project'] as Json)['nodes'] as List).cast<Json>(),root).first;now.transport.seek(first['start'] as int);now.select(first['id'] as String,false);
+  }catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ Future<void> addSlide(String deck)async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s);setState((){busy=true;error='';});Directory? dir;var committed=false;
+  try{final slide=deckNewSlide563(rate(s)*5,'スライド ${deckSlides560(s.items('nodes'),deck).length+1}',deckMaster563(s.transfers.node(deck)));dir=await stage();final elements=<Json>[];for(final obj in (slide['elements'] as List).cast<Json>()){elements.add(await stageDeckObject560(dir,obj,elements.length));}if(!mounted||!current(now,revision,expectedEpoch))throw StateError('編集対象が変更されました');final result=now.execute({'op':'append_deck_slide560','deck':deck,'slide':{...slide,'elements':elements},'expected_revision':revision});committed=true;final id=(result['selection'] as List).single;final n=((result['project'] as Json)['nodes'] as List).cast<Json>().firstWhere((x)=>x['id']==id);now.transport.seek(n['start'] as int);}
+  catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ Json baseObject(String kind)=>{'name':switch(kind){'text'=>'テキストボックス','shape'=>'図形','picture'=>'画像','table'=>'表','chart'=>'グラフ','smartart'=>'図解',_=>kind},'kind':kind,'x':400.0,'y':240.0,'w':480.0,'h':240.0,'fill':kind=='shape'?0xff3278cf:0x00000000,'textColor':kind=='shape'?0xffffffff:0xff202124,'fontSize':32.0,'shape':'rectangle',if(kind=='shape')'nativeVector561':true,if(kind=='text')'text':'テキスト',if(kind=='table')'rows':[['項目','値'],['A','10'],['B','20']],if(kind=='chart')'values':[10,25,18,30],if(kind=='chart')'chartType564':'column',if(kind=='smartart')'nodes564':['手順 1','手順 2','手順 3'],if(kind=='smartart')'diagramType564':'process'};
+ Future<void> addObject(String slide,String kind,{String? shape})async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s);setState((){busy=true;error='';});Directory? dir;var committed=false;
+  try{final recipe=deckThemeRecipe563(baseObject(kind),deckMaster563(deckAncestor560(s.items('nodes'),slide,'deck')));if(shape!=null)recipe['shape']=shape;if(kind=='picture'){final f=await openFile(acceptedTypeGroups:const [XTypeGroup(label:'画像',extensions:['png','jpg','jpeg','webp','gif','bmp'],uniformTypeIdentifiers:['public.image'])]);if(f==null)return;if(await f.length()>64*1024*1024)throw const FormatException('画像サイズ超過');recipe['bytes']=await f.readAsBytes();recipe['name']=f.name;}
+   dir=await stage();final obj=await stageDeckObject560(dir,recipe,0);if(!mounted||!current(now,revision,expectedEpoch))throw StateError('編集対象が変更されました');now.execute({'op':'add_deck_object560','slide':slide,'element':obj,'expected_revision':revision});committed=true;
+  }catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ Future<void> updateRecipe(String id,Json recipe)async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s);setState(()=>busy=true);Directory? dir;var committed=false;
+  try{dir=await stage();final path=await stageDeckBacking561(dir,recipe,'edit');if(!mounted||!current(now,revision,expectedEpoch))throw StateError('編集対象が変更されました');now.execute({'op':'update_deck_object560','id':id,'path':path,'recipe':recipe,'expected_revision':revision});committed=true;}
+  catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ // No Apply/OK: input is coalesced while one immutable PNG revision is staged.
+ void queueRecipe(String id,Json recipe){if(busy||!mounted)return;if(editingText&&pendingId!=id)return;pendingRecipe={...?pendingRecipe,...recipe};pendingId=id;if(editingText)return;textRevision=rev(now);textEpoch=projectEpoch(now);unawaited(flushText());}
+ Future<void> flushText()async{
+  if(!mounted)return;setState(()=>editingText=true);
+  try{while(mounted&&pendingRecipe!=null){final input=pendingRecipe!,id=pendingId!;pendingRecipe=null;final s=now;if(!current(s,textRevision!,textEpoch))throw StateError('テキスト編集中にプロジェクトが変更されました');final n=s.transfers.node(id);final asset=s.items('assets').where((a)=>a['id']==n?['asset']).firstOrNull;final recipe=deckRecipe560(asset);if(recipe==null)throw StateError('テキスト素材がありません');if(input['text'] is String&&!input.containsKey('runs562')){final updated=deckReplaceText562(recipe,input['text'] as String);recipe.addAll(updated);}recipe.addAll(input);
+    final dir=await stage();var committed=false;try{final path=await stageDeckBacking561(dir,recipe,'text');if(!mounted||!current(now,textRevision!,textEpoch))throw StateError('テキスト編集対象が変更されました');final result=now.execute({'op':'update_deck_object560','id':id,'path':path,'recipe':recipe,'expected_revision':textRevision});committed=true;textRevision=result['revision'] as int;await WidgetsBinding.instance.endOfFrame;}finally{if(!committed&&await dir.exists())await dir.delete(recursive:true);}}
+  }catch(e){pendingRecipe=null;fail(e);}finally{pendingId=null;textRevision=null;if(mounted)setState(()=>editingText=false);}
+ }
+ Future<void> changeMaster563(String deck,Json master,{bool restyle=true})async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s);if(!current(s,revision,expectedEpoch)||!s.transfers.editable(deck))return;
+  setState((){busy=true;error='';});Directory? dir;var committed=false;
+  try{final updates=<Json>[];
+   if(restyle){final slideIds=deckSlides560(s.items('nodes'),deck).map((n)=>n['id']).toSet();final assets={for(final a in s.items('assets'))a['id']:a};
+    for(final n in s.items('nodes').where((n)=>slideIds.contains(n['parent'])&&n['asset']!=null)){
+     final id=n['id'] as String,r=deckRecipe560(assets[n['asset']]);if(r==null||!['background','text','shape','chart','smartart','table'].contains(r['kind']))continue;
+     final next=deckThemeRecipe563(r,master);if(jsonEncode(next)==jsonEncode(r))continue;
+     if(!s.transfers.editable(id))throw StateError('ロックされたスライド素材: ${n['name']}');
+     if(updates.length>=4096)throw const FormatException('テーマ更新素材数の上限');
+     final staged=dir??=await stage();final path=await stageDeckBacking561(staged,next,'theme-${updates.length}');
+     if(!mounted||!current(now,revision,expectedEpoch))throw StateError('テーマ変更対象が変更されました');
+     updates.add({'id':id,'path':path,'recipe':next});
+    }
+   }
+   if(!mounted||!current(now,revision,expectedEpoch))throw StateError('マスター変更対象が変更されました');
+   now.execute({'op':'set_deck_master563','deck':deck,'master':master,'updates':updates,'expected_revision':revision});committed=true;
+  }catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ Future<void> changeLayout563(String slide,String layout,Json master)async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s),at=tick(s);if(!current(s,revision,expectedEpoch)||!s.transfers.editable(slide))return;
+  setState((){busy=true;error='';});Directory? dir;var committed=false;
+  try{final nodes=s.items('nodes').where((n)=>n['parent']==slide).toList(),assets={for(final a in s.items('assets'))a['id']:a};final steps=<Json>[];
+   for(final placeholder in deckLayoutObjects563(layout,master)){
+    final matches=nodes.where((n)=>deckRecipe560(assets[n['asset']])?['placeholder563']==placeholder['placeholder563']).toList();if(matches.length>1)throw const FormatException('同一プレースホルダーが複数あります');
+    final staged=dir??=await stage();
+    if(matches.isEmpty){steps.add({'action':'add','element':await stageDeckObject560(staged,placeholder,steps.length)});}
+    else{final n=matches.single,id=n['id'] as String,r=deckRecipe560(assets[n['asset']])!;if(!s.transfers.editable(id))throw StateError('ロックされたプレースホルダー: ${n['name']}');
+     final next={...r,for(final k in ['x','y','w','h','align','fontSize','bold']) k:placeholder[k],'rotation':0.0};final obj=await stageDeckObject560(staged,next,steps.length);steps.add({'action':'update','id':id,'path':obj['path'],'recipe':obj['recipe']});steps.add({'action':'transform','id':id,'transform':obj['transform']});}
+    if(!mounted||!current(now,revision,expectedEpoch)||tick(now)!=at)throw StateError('レイアウト変更対象が変更されました');
+   }
+   steps.add({'action':'layout563','layout':layout});
+   if(!mounted||!current(now,revision,expectedEpoch)||tick(now)!=at)throw StateError('レイアウト変更対象が変更されました');
+   now.execute({'op':'edit_deck_batch561','slide':slide,'steps':steps,'expected_revision':revision,'expected_tick':at});committed=true;
+  }catch(e){fail(e);}finally{if(!committed&&dir!=null&&await dir.exists())await dir.delete(recursive:true);if(mounted)setState(()=>busy=false);}
+ }
+ Future<void> saveDeck565(String deck)async{
+  if(waiting)return;final s=now,revision=rev(s),expectedEpoch=projectEpoch(s),name=s.transfers.node(deck)?['name']?.toString()??'presentation';final planner=s.deckPlan560;if(planner==null)return;
+  setState((){busy=true;error='';warnings=[];});
+  try{final nodes=s.items('nodes'),assets=s.items('assets'),slides=deckSlides560(nodes,deck);final plans=[for(final slide in slides)scoped(planner(slide['start'] as int),slide['id'] as String)];
+   final result=await exportDeck565(slides,plans,nodes,assets,rate(s));if(!mounted||rev(now)!=revision||projectEpoch(now)!=expectedEpoch)throw StateError('書き出し中にプロジェクトが変更されました');
+   final safe=name.replaceAll(RegExp(r'[<>:"/\\|?*]'),'_');String? path;
+   try{path=(await getSaveLocation(suggestedName:'$safe.pptx',acceptedTypeGroups:const [XTypeGroup(label:'PowerPoint',extensions:['pptx'],uniformTypeIdentifiers:['org.openxmlformats.presentationml.presentation'])]))?.path;}
+   on UnsupportedError{final dir=Directory('${(await applicationDataRoot()).path}/exports');await dir.create(recursive:true);path='${dir.path}/$safe-${DateTime.now().microsecondsSinceEpoch}.pptx';}
+   if(path==null||!mounted)return;if(rev(now)!=revision||projectEpoch(now)!=expectedEpoch)throw StateError('書き出し対象が変更されました');if(!path.toLowerCase().endsWith('.pptx'))path='$path.pptx';
+   final file=File(path),temp=File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');try{await temp.writeAsBytes(result.bytes,flush:true);if(!mounted||rev(now)!=revision||projectEpoch(now)!=expectedEpoch)throw StateError('書き出し対象が変更されました');await temp.rename(file.path);}finally{if(await temp.exists())await temp.delete();}
+   if(mounted){setState(()=>warnings=result.warnings);ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content:Text('PPTX 保存: $path')));}
+  }catch(e){fail(e);}finally{if(mounted)setState(()=>busy=false);}
+ }
+ void section565(String id,String value){final name=value;edit({'op':'set_deck_section565','id':id,'section':name.trim().isEmpty?null:name,'expected_revision':rev(now)});}
+ Widget sectionThumb565(DockServices s,List<Json> slides,int i,String? sid){final section=deckSection565(slides[i]);return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[if(i==0||section!=deckSection565(slides[i-1]))Padding(padding:const EdgeInsets.symmetric(horizontal:6,vertical:3),child:Text(section.isEmpty?'既定のセクション':section,style:Theme.of(context).textTheme.labelSmall,maxLines:1,overflow:TextOverflow.ellipsis)),sortableThumb562(s,slides,i,sid)]);}
+ void slideOrder562(String id,{int? index}){if(waiting)return;try{final s=now;if(!s.writable||s.playing)return;final result=s.execute({'op':index==null?'duplicate_deck_slide562':'move_deck_slide562','id':id,if(index!=null)'index':index,'expected_revision':rev(s)});final selectedId=(result['selection'] as List).single;final n=((result['project'] as Json)['nodes'] as List).cast<Json>().firstWhere((v)=>v['id']==selectedId);s.transport.seek(n['start'] as int);if(mounted)setState(()=>inlineId=null);}catch(e){fail(e);}}
+ void edit(Json cmd){if(waiting)return;try{now.execute(cmd);}catch(e){fail(e);}}
+ Widget tool(IconData icon,String label,VoidCallback? action)=>Padding(padding:const EdgeInsets.symmetric(horizontal:1),child:TextButton(onPressed:action,child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:21),Text(label,style:const TextStyle(fontSize:11))])));
+ List<Json> scoped(List<Json> plan,String id)=>plan.where((v)=>(v['parents'] as List?)?.contains(id)==true).toList();
+ List<Json> thumb(DockServices s,Json slide){if(thumbRevision!=rev(s)){thumbs.clear();thumbRevision=rev(s);}final id=slide['id'] as String;return thumbs.putIfAbsent(id,(){try{return scoped(s.deckPlan560?.call(math.max(0,slide['start'] as int))??const [],id);}catch(_){return [];}});}
+ Widget thumbnail(DockServices s,Json slide,bool active,int i){final colors=Theme.of(context).colorScheme;final plan=thumb(s,slide);return InkWell(onTap:waiting?null:()=>selectSlide(s,slide),child:Padding(padding:const EdgeInsets.all(5),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${i+1}  ${slide['name']}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),Container(decoration:BoxDecoration(border:Border.all(color:active?colors.primary:colors.outlineVariant,width:active?2:1),borderRadius:BorderRadius.circular(3)),child:AspectRatio(aspectRatio:16/9,child:ClipRect(child:LayoutBuilder(builder:(_,c)=>Stack(fit:StackFit.expand,children:[const ColoredBox(color:Colors.black),for(final v in plan.reversed.take(32).toList().reversed.where((v)=>['image','vector'].contains(v['kind'])&&v['path'] is String))_thumbImage(v,c.maxWidth,c.maxHeight)])))))])));}
+ Widget sortableThumb562(DockServices s,List<Json> slides,int i,String? sid){final slide=slides[i],id=slide['id'] as String;final enabled=s.writable&&!s.playing&&!waiting&&s.transfers.editable(id);final child=thumbnail(s,slide,id==sid,i);if(!enabled)return child;
+ return DragTarget<({String id,int revision,Object? epoch})>(onWillAcceptWithDetails:(d)=>!waiting&&d.data.revision==rev(now)&&d.data.epoch==projectEpoch(now)&&d.data.id!=id&&slides.any((v)=>v['id']==d.data.id),onAcceptWithDetails:(d){if(d.data.revision==rev(now)&&d.data.epoch==projectEpoch(now))slideOrder562(d.data.id,index:i);},builder:(_,c,r)=>LongPressDraggable<({String id,int revision,Object? epoch})>(data:(id:id,revision:rev(s),epoch:projectEpoch(s)),feedback:Material(child:SizedBox(width:140,child:Text(slide['name'].toString()))),child:ColoredBox(color:c.isEmpty?Colors.transparent:Theme.of(context).colorScheme.primaryContainer,child:child)));
+ }
+ Widget _thumbImage(Json v,double w,double h){final t=v['transform'] as Map;double n(String key,double fallback)=>(t[key] as num?)?.toDouble()??fallback;return Opacity(opacity:n('opacity',1).clamp(0.0,1.0).toDouble(),child:Transform.translate(offset:Offset(w*n('x',0),h*n('y',0)),child:Transform.rotate(angle:n('rotation',0)*math.pi/180,child:Transform.scale(scaleX:n('scale_x',n('scale',1)),scaleY:n('scale_y',n('scale',1)),child:v['kind']=='vector'?DeckVectorThumb561(path:v['path'] as String):Image.file(File(v['path'] as String),fit:BoxFit.contain,cacheWidth:256,errorBuilder:(_,e,st)=>const SizedBox.shrink())))));}
+ Widget animationPane569(DockServices s,List<Json> nodes,String sid,String? selection,bool enabled){
+  final visible=timelineTransformKeys(nodes);
+  final slideNode=nodes.firstWhere((n)=>n['id']==sid),slideStart=slideNode['start'] as int,span=slideNode['duration'] as int;
+  final revision=rev(s),expectedEpoch=projectEpoch(s);
+  void change(Json request){if(waiting||!current(now,revision,expectedEpoch))return;edit({...request,'expected_revision':revision});}
+  final children=nodes.where((n)=>n['parent']==sid&&n['asset']!=null&&(visible[n['id']]?.isNotEmpty??false)).toList();
+  children.sort((a,b)=>visible[a['id']]!.first.compareTo(visible[b['id']]!.first));
+  return Card(child:Column(children:[
+   Row(children:[const SizedBox(width:8),const Text('アニメーションウィンドウ'),const Spacer(),
+    IconButton(tooltip:'共通キーフレーム編集',onPressed:()=>s.openDock?.call('素材固有キーフレーム'),icon:const Icon(Icons.diamond_outlined)),
+    IconButton(tooltip:'閉じる',onPressed:()=>setState(()=>showAnimation569=false),icon:const Icon(Icons.close))]),
+   Expanded(child:children.isEmpty?const Center(child:Text('アニメーションなし')):ListView.builder(
+    itemCount:children.length,itemBuilder:(_,i){final n=children[i],id=children[i]['id'] as String;
+    final channels=timelineChannelKeys(nodes,n),editable=enabled&&s.transfers.editable(id)&&n['time_locked']!=true;
+    return ExpansionTile(key:ValueKey(id),initiallyExpanded:id==selection,title:Text(n['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(final at in visible[id]!)TextButton(onPressed:enabled?(){s.select(id,false);s.transport.seek(at);}:null,child:Text('◆ ${((at-slideStart)/rate(s)).toStringAsFixed(2)}s'))])),children:[
+     for(final field in transformChannels)if(channels[field.$1]!.isNotEmpty)Row(children:[
+      SizedBox(width:78,child:Text(field.$2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11))),
+      Expanded(child:LayoutBuilder(builder:(ctx,limits){final width=limits.maxWidth,keys=channels[field.$1]!;if(width<=0||span<=0)return const SizedBox(height:28);final modes={for(final at in keys)at:channelEaseAt(n,field.$1,at)};
+       return SizedBox(height:28,child:Stack(children:[Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:KeyCurvePainter(keys,modes,slideStart,span,Theme.of(context).colorScheme.tertiary)))),
+        for(final at in visibleTransformKeyMarkers(keys,slideStart,span,width))Positioned(left:((at-slideStart)*width/span-9).clamp(0.0,math.max(0.0,width-18)).toDouble(),top:0,width:18,height:28,child:TimelineChannelMarker(key:ValueKey((id,field.$1,at)),at:at,rate:rate(s),width:width,span:span,mode:modes[at]!,editable:editable,hasNext:keys.last>at,onSeek:(){if(enabled){s.select(id,false);s.transport.seek(at);}},onMove:(to,copy)=>change({'op':'move_transform_channel','id':id,'channel':field.$1,'from':at,'to':to,'copy':copy}),onEase:(mode)=>change({'op':'set_transform_ease','id':id,'channel':field.$1,'tick':at,'mode':mode})))
+       ]));})),
+     ])
+    ]);}))
+  ]));
+ }
+ @override Widget build(BuildContext context){
+  final s=DockServices.of(context),nodes=s.items('nodes'),assets=s.items('assets'),selection=selected(s),colors=Theme.of(context).colorScheme;
+  if(inlineId!=null&&inlineId!=selection)inlineId=null;final pe=projectEpoch(s);if(epoch!=pe){epoch=pe;inlineId=null;deckFocus=null;showMaster572=false;thumbs.clear();thumbRevision=null;}
+  final decks=nodes.where((n)=>deckRole560(n)=='deck').toList();final picked=deckAncestor560(nodes,selection,'deck');if(picked!=null)deckFocus=picked['id'] as String;final deck=picked??decks.where((n)=>n['id']==deckFocus).firstOrNull??decks.firstOrNull;
+  final slides=deck==null?<Json>[]:deckSlides560(nodes,deck['id'] as String);final at=tick(s);
+  final active=slides.where((n)=>at>=(n['start'] as int)&&at<(n['start'] as int)+(n['duration'] as int)).firstOrNull;
+  final chosen=deckAncestor560(nodes,selection,'slide');final slide=active??(chosen!=null&&slides.any((n)=>n['id']==chosen['id'])?chosen:slides.firstOrNull);
+  final sid=slide?['id'] as String?,did=deck?['id'] as String?;
+  final node=selection==null?null:s.transfers.node(selection);final object=sid!=null&&node?['parent']==sid&&node?['asset']!=null?node:null;final asset=assets.where((a)=>a['id']==object?['asset']).firstOrNull;final recipe=deckRecipe560(asset);
+  final enabled=s.writable&&!s.playing&&!waiting,canSlide=enabled&&!showMaster572&&sid!=null&&s.transfers.editable(sid),canObject=canSlide&&object!=null&&s.transfers.editable(object['id'] as String);
+  final canText=object!=null&&recipe!=null&&s.writable&&!s.playing&&!busy&&(pendingId==null||pendingId==object['id'])&&s.transfers.editable(object['id'] as String);
+  final tabs=['Home','Insert','Draw','Design','Transitions','Animations','Slide Show','Record','Review','View'];
+  final textObject=recipe?['kind']=='text'&&object!=null;
+  final master=deckMaster563(deck);final canMaster=enabled&&did!=null&&s.transfers.editable(did);
+  Widget layoutMenu({required bool defaults})=>PopupMenuButton<String>(tooltip:defaults?'既定のレイアウト':'現在のスライドのレイアウト（既存素材を保持）',enabled:defaults?canMaster:canSlide,onSelected:(v){if(defaults){changeMaster563(did!,{...master,'layout':v},restyle:false);}else{changeLayout563(sid!,v,master);}},itemBuilder:(_)=>deckLayouts563.entries.map((e)=>PopupMenuItem(value:e.key,child:Text(e.value))).toList(),child:Padding(padding:const EdgeInsets.all(8),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.dashboard_outlined),Text(defaults?'既定: ${deckLayouts563[master['layout']]}':'レイアウト ▾',style:const TextStyle(fontSize:11))])));
+  void format(Json patch){if(canObject&&recipe!=null)updateRecipe(object['id'] as String,recipe['kind']=='text'?deckWholeFormat562(recipe,patch):{...recipe,...patch});}
+  void beginInline(String id){if(!canSlide)return;final n=s.transfers.node(id);if(n?['parent']!=sid||!s.transfers.editable(id))return;final a=assets.where((a)=>a['id']==n?['asset']).firstOrNull;if(deckRecipe560(a)?['kind']!='text')return;s.select(id,false);setState(()=>inlineId=id);}
+  final motionTicks566=(motionSeconds566*rate(s)).round();
+  Widget motionMenu566()=>DropdownButton<double>(value:motionSeconds566,items:[for(final seconds in const [0.25,0.5,1.0,2.0,3.0,5.0])DropdownMenuItem(value:seconds,child:Text('$seconds 秒'))],onChanged:enabled?(v){if(v!=null)setState(()=>motionSeconds566=v);}:null);
+  final tools=<Widget>[
+   if(tab=='Home')...[
+    ribbonGroup561('クリップボード',[
+     tool(Icons.copy,'コピー',textObject?()=>Clipboard.setData(ClipboardData(text:recipe!['text']?.toString()??'')):null),
+     tool(Icons.content_paste,'貼り付け',canObject&&textObject?()async{final id=object['id'] as String,revision=rev(s),project=projectEpoch(s);final v=await Clipboard.getData(Clipboard.kTextPlain);if(mounted&&v?.text!=null&&current(now,revision,project)&&selected(now)==id)queueRecipe(id,{'text':v!.text!});}:null),
+    ]),
+    ribbonGroup561('スライド',[tool(Icons.note_add_outlined,'新しいスライド',enabled&&did!=null?()=>addSlide(did):null),layoutMenu(defaults:false),tool(Icons.copy_all,'複製',canSlide?()=>slideOrder562(sid):null),tool(Icons.arrow_upward,'上へ移動',canSlide&&slides.indexOf(slide!)>0?()=>slideOrder562(sid,index:slides.indexOf(slide)-1):null),tool(Icons.arrow_downward,'下へ移動',canSlide&&slides.indexOf(slide!)<slides.length-1?()=>slideOrder562(sid,index:slides.indexOf(slide)+1):null)]),
+    ribbonGroup561('フォント',[
+     DropdownButton<String>(value:const ['sans-serif','serif','monospace'].contains(recipe?['fontFamily'])?recipe!['fontFamily'] as String:'sans-serif',items:const [DropdownMenuItem(value:'sans-serif',child:Text('ゴシック体')),DropdownMenuItem(value:'serif',child:Text('明朝体')),DropdownMenuItem(value:'monospace',child:Text('等幅'))],onChanged:canObject&&textObject?(v){if(v!=null)format({'fontFamily':v});}:null),
+     tool(Icons.text_increase,'文字拡大',canObject&&textObject?()=>format({'fontSize':math.min(180.0,((recipe!['fontSize'] as num?)??32).toDouble()+2)}):null),tool(Icons.text_decrease,'文字縮小',canObject&&textObject?()=>format({'fontSize':math.max(6.0,((recipe!['fontSize'] as num?)??32).toDouble()-2)}):null),
+     tool(Icons.format_bold,'太字',canObject&&textObject?()=>format({'bold':recipe!['bold']!=true}):null),tool(Icons.format_italic,'斜体',canObject&&textObject?()=>format({'italic':recipe!['italic']!=true}):null),tool(Icons.format_underlined,'下線',canObject&&textObject?()=>format({'underline':recipe!['underline']!=true}):null),
+     PopupMenuButton<int>(tooltip:'文字色',enabled:canObject&&textObject,icon:const Icon(Icons.format_color_text),onSelected:(v)=>format({'textColor':v}),itemBuilder:(_)=>deckColors561.map((v)=>PopupMenuItem(value:v,child:Icon(Icons.circle,color:Color(v)))).toList()),
+    ]),
+    ribbonGroup561('段落',[
+     for(final a in const [('left',Icons.format_align_left),('center',Icons.format_align_center),('right',Icons.format_align_right),('justify',Icons.format_align_justify)])tool(a.$2,deckLabel583(a.$1),canObject&&textObject?()=>format({'align':a.$1}):null),
+     tool(Icons.format_line_spacing,'行間',canObject&&textObject?()=>format({'lineHeight':((recipe!['lineHeight'] as num?)??1.2)>=1.8?1.0:((recipe['lineHeight'] as num?)??1.2)+.2}):null),
+    ]),
+    ribbonGroup561('画像',[tool(Icons.image_outlined,'画像',canSlide?()=>addObject(sid,'picture'):null)]),
+    ribbonGroup561('描画',[shapeGallery561(canSlide?(v)=>addObject(sid,'shape',shape:v):null),tool(Icons.text_fields,'テキストボックス',canSlide?()=>addObject(sid,'text'):null),PopupMenuButton<int>(tooltip:'図形の塗り',enabled:canObject&&recipe!=null&&recipe['kind']!='picture',icon:const Icon(Icons.format_color_fill),onSelected:(v)=>format({'fill':v}),itemBuilder:(_)=>deckColors561.map((v)=>PopupMenuItem(value:v,child:Icon(Icons.circle,color:Color(v)))).toList()),tool(Icons.format_paint_outlined,'書式',()=>setState(()=>showFormat=!showFormat))]),
+    ribbonGroup561('編集',[tool(Icons.edit_outlined,'文字を編集',canObject&&textObject?()=>beginInline(object['id'] as String):null),tool(Icons.delete_outline,'削除',canObject?()=>edit({'op':'delete','ids':[object['id']]}):null)]),
+   ],
+   if(tab=='Insert')...[
+    ribbonGroup561('スライド',[tool(Icons.note_add_outlined,'新しいスライド',enabled&&did!=null?()=>addSlide(did):null)]),
+    ribbonGroup561('表',[tool(Icons.table_chart_outlined,'表',canSlide?()=>addObject(sid,'table'):null)]),
+    ribbonGroup561('画像',[tool(Icons.image_outlined,'画像',canSlide?()=>addObject(sid,'picture'):null),tool(Icons.folder_open,'素材プール',()=>s.openDock?.call('素材プール'))]),
+    ribbonGroup561('図表',[shapeGallery561(canSlide?(v)=>addObject(sid,'shape',shape:v):null),tool(Icons.bar_chart,'グラフ',canSlide?()=>addObject(sid,'chart'):null),tool(Icons.account_tree_outlined,'図解',canSlide?()=>addObject(sid,'smartart'):null)]),
+    ribbonGroup561('テキスト',[tool(Icons.text_fields,'テキストボックス',canSlide?()=>addObject(sid,'text'):null)]),
+    ribbonGroup561('メディア',[tool(Icons.video_library_outlined,'素材プール',()=>s.openDock?.call('素材プール')),tool(Icons.mic_none,'音声・会話',()=>s.openDock?.call('音声・会話'))]),
+   ],
+   if(tab=='Draw')tool(Icons.brush_outlined,'画像編集',sid!=null?(){s.changeFolderFocus('image',sid);s.openDock?.call('画像キャンバス');}:null),
+   if(tab=='Design')...[
+    ribbonGroup561('テーマ',[for(final name in deckThemes563.keys)TextButton(onPressed:canMaster?()=>changeMaster563(did,{...master,'theme':name,'variant':0,'palette572':null}):null,child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:54,height:28,decoration:BoxDecoration(color:Color(deckThemes563[name]![1]),border:Border.all(color:master['theme']==name?colors.primary:colors.outline)),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text('Aa',style:TextStyle(color:Color(deckThemes563[name]![0]),fontWeight:FontWeight.bold)),Container(width:10,height:16,color:Color(deckThemes563[name]![2]))])),Text(deckLabel583(name),style:const TextStyle(fontSize:10))]))]),
+    ribbonGroup561('配色',[for(var i=0;i<4;i++)TextButton(onPressed:canMaster?()=>changeMaster563(did,{...master,'variant':i,'palette572':null}):null,child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:42,height:23,color:Color(deckPalette563({...master,'variant':i,'palette572':null})[1]),child:Center(child:Container(width:25,height:11,color:Color(deckPalette563({...master,'variant':i,'palette572':null})[2])))),Text('${i+1}',style:const TextStyle(fontSize:10))]))]),
+    ribbonGroup561('カスタマイズ',[tool(Icons.dashboard_customize_outlined,'スライドマスター',did!=null?()=>setState((){showMaster572=true;inlineId=null;}):null),PopupMenuButton<String>(tooltip:'テーマのフォント',enabled:canMaster,icon:const Icon(Icons.font_download_outlined),onSelected:(v)=>changeMaster563(did!,{...master,'font':v}),itemBuilder:(_)=>deckFonts563.map((v)=>PopupMenuItem(value:v,child:Text(deckLabel583(v)))).toList()),layoutMenu(defaults:true),tool(Icons.palette_outlined,'背景の書式',()=>setState(()=>showFormat=true))]),
+   ],
+   if(tab=='Transitions')...[
+    ribbonGroup561('画面切り替え効果',[
+     tool(Icons.block,'なし',canSlide?()=>edit({'op':'set_deck_push566','id':sid,'push':null,'expected_revision':rev(s)}):null),
+     for(final direction in const [('left',Icons.arrow_back,'左へプッシュ'),('right',Icons.arrow_forward,'右へプッシュ'),('up',Icons.arrow_upward,'上へプッシュ'),('down',Icons.arrow_downward,'下へプッシュ'),('crossfade',Icons.gradient,'クロスフェード'),('wipe_left',Icons.arrow_back,'左ワイプ'),('wipe_right',Icons.arrow_forward,'右ワイプ'),('wipe_up',Icons.arrow_upward,'上ワイプ'),('wipe_down',Icons.arrow_downward,'下ワイプ')])
+      tool(direction.$2,direction.$3,canSlide&&slides.indexOf(slide!)>0&&motionTicks566>0?()=>edit({'op':'set_deck_push566','id':sid,'push':{'direction':direction.$1,'ticks':motionTicks566},'expected_revision':rev(s)}):null),
+     tool(Icons.auto_awesome_motion,'モーフ（形状）',canSlide&&slides.indexOf(slide!)>0&&motionTicks566>0?()=>edit({'op':'morph_deck566','id':sid,'ticks':motionTicks566,'expected_revision':rev(s)}):null),
+    ]),
+    ribbonGroup561('タイミング',[motionMenu566(),tool(Icons.play_arrow,'試し再生',canSlide?(){s.transport.seek(slide!['start'] as int);unawaited(s.transport.toggle());}:null)]),
+   ],
+   if(tab=='Animations')...[
+    ribbonGroup561('アニメーション',[for(final anim in const [('fade_in',Icons.visibility,'フェードイン'),('fade_out',Icons.visibility_off,'フェードアウト'),('fly_in',Icons.arrow_forward,'フライイン'),('fly_out',Icons.arrow_forward_ios,'フライアウト'),('zoom_in',Icons.zoom_in,'ズームイン')])
+     tool(anim.$2,anim.$3,canObject&&motionTicks566>0?()=>edit(motionDelay571==0?{'op':'animate_deck_object566','id':object['id'],'animation':anim.$1,'ticks':motionTicks566,'expected_revision':rev(s)}:{'op':'animate_deck_sequence571','id':object['id'],'effects':[{'animation':anim.$1,'delay':(motionDelay571*rate(s)).round(),'ticks':motionTicks566}],'expected_revision':rev(s)}):null)]),
+    ribbonGroup561('組み合わせ',[for(final combo in const [('fade_in','fly_in','フェード＋フライ'),('fade_in','zoom_in','フェード＋ズーム')]) tool(Icons.auto_awesome,combo.$3,canObject&&motionTicks566>0?()=>edit({'op':'animate_deck_sequence571','id':object['id'],'effects':[for(final e in [combo.$1,combo.$2]){'animation':e,'delay':(motionDelay571*rate(s)).round(),'ticks':motionTicks566}],'expected_revision':rev(s)}):null)]),
+    ribbonGroup561('タイミング',[motionMenu566(),DropdownButton<double>(value:motionDelay571,items:[for(final seconds in const [0.0,0.25,0.5,1.0,2.0,3.0,5.0])DropdownMenuItem(value:seconds,child:Text('遅延 $seconds 秒'))],onChanged:enabled?(v){if(v!=null)setState(()=>motionDelay571=v);}:null),tool(Icons.view_sidebar_outlined,'アニメーションウィンドウ' ,()=>setState(()=>showAnimation569=!showAnimation569)),tool(Icons.diamond_outlined,'キーフレーム',()=>s.openDock?.call('素材固有キーフレーム')),tool(Icons.timeline,'タイムライン',()=>s.openDock?.call('タイムライン'))]),
+   ],
+   if(tab=='Slide Show')...[tool(Icons.play_arrow,'開始',sid!=null&&!waiting?(){s.transport.seek(slide!['start'] as int);unawaited(s.transport.toggle());}:null),tool(Icons.stop,'停止',s.playing?()=>s.transport.stop():null)],
+   if(tab=='Record')tool(Icons.mic_none,'音声・会話',()=>s.openDock?.call('音声・会話')),
+   if(tab=='Review')tool(Icons.notes,'ノート',()=>setState(()=>showNotes=!showNotes)),
+   if(tab=='View')...[tool(Icons.dashboard_customize_outlined,'スライドマスター',did!=null?()=>setState((){showMaster572=true;inlineId=null;}):null),tool(Icons.grid_view,'スライド一覧',()=>setState(()=>sorter=!sorter)),tool(Icons.view_sidebar_outlined,'書式',()=>setState(()=>showFormat=!showFormat)),tool(Icons.notes,'ノート',()=>setState(()=>showNotes=!showNotes)),tool(Icons.timeline,'タイムライン',()=>s.openDock?.call('タイムライン'))],
+  ];
+  final livePlan=(((s.snapshot['composite_preview']??s.snapshot['preview']) as List?) ?? const []).cast<Json>();
+  final slideMeta=slide?['legacy'];final slideDeck=slideMeta is Map?slideMeta['deck560']:null;
+  final push566=slideDeck is Map?slideDeck['push566']:null;
+  final duringPush=active!=null&&push566 is Map&&push566['ticks'] is int&&tick(s)-(active['start'] as int)<(push566['ticks'] as int);
+  final plan=sid==null?const <Json>[]:s.playing&&did!=null?scoped(livePlan,did):scoped(duringPush?(s.deckPlan560?.call(tick(s))??livePlan):livePlan,sid);
+  final linked=object?['legacy'] is Map?(object!['legacy'] as Map)['deckConnector573']:null;
+  final link=linked is Map?Map<String,dynamic>.from(linked):null;
+  final shapeKind=recipe?['shape'];
+  final adjustVisual=!(link!=null&&shapeKind=='elbow_connector')&&canObject&&active!=null&&recipe?['nativeVector561']==true&&vectorAdjustKinds564.contains(shapeKind)&&inlineId==null?plan.where((v)=>v['id']==object['id']).firstOrNull:null;
+  final tableVisual=canObject&&active!=null&&recipe?['kind']=='table'&&inlineId==null?plan.where((v)=>v['id']==object['id']).firstOrNull:null;
+  final inline=canText&&active!=null&&textObject&&inlineId==(object['id'])?plan.where((v)=>v['id']==inlineId).firstOrNull:null;
+  return Column(children:[
+   SizedBox(height:38,child:Row(children:[IconButton(tooltip:'新規プレゼン',onPressed:enabled?()=>publishDeck(importFile:false):null,icon:const Icon(Icons.add_box_outlined)),IconButton(tooltip:'PPTX / ODPを開く',onPressed:enabled?()=>publishDeck(importFile:true):null,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'PowerPoint書き出し',onPressed:enabled&&did!=null&&s.deckPlan560!=null?()=>saveDeck565(did):null,icon:const Icon(Icons.save_alt)),IconButton(tooltip:'元に戻す',onPressed:enabled&&s.snapshot['can_undo']==true?()=>edit({'op':'undo'}):null,icon:const Icon(Icons.undo)),IconButton(tooltip:'やり直す',onPressed:enabled&&s.snapshot['can_redo']==true?()=>edit({'op':'redo'}):null,icon:const Icon(Icons.redo)),Expanded(child:Text(deck?['name']?.toString()??'スライドエディター',textAlign:TextAlign.center,overflow:TextOverflow.ellipsis))])),
+   SizedBox(height:34,child:ListView(scrollDirection:Axis.horizontal,children:[for(final t in tabs)TextButton(onPressed:()=>setState((){tab=t;if(t!='View'&&t!='Design')showMaster572=false;}),style:TextButton.styleFrom(foregroundColor:t==tab?colors.primary:colors.onSurface),child:Text(deckLabel583(t)))])),
+   SizedBox(height:94,child:Stack(fit:StackFit.expand,children:[Card(margin:const EdgeInsets.symmetric(horizontal:4),child:ListView(scrollDirection:Axis.horizontal,children:tools)),if(busy||editingText)const Positioned(left:4,right:4,bottom:0,child:IgnorePointer(child:LinearProgressIndicator(minHeight:2)))])),
+   if(error.isNotEmpty||warnings.isNotEmpty)Row(children:[Expanded(child:Text(error.isNotEmpty?error:'変換警告 ${warnings.length}件: ${warnings.first}',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:colors.error,fontSize:11))),if(warnings.isNotEmpty)IconButton(tooltip:'取り込み警告の詳細',icon:const Icon(Icons.info_outline),onPressed:()=>showDialog<void>(context:context,builder:(c)=>AlertDialog(title:const Text('プレゼンテーション変換結果'),content:SingleChildScrollView(child:Text(warnings.join('\n'))),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('閉じる'))]))),IconButton(tooltip:'閉じる',onPressed:()=>setState((){error='';warnings=[];}),icon:const Icon(Icons.close))]),
+   if(decks.length>1)SizedBox(height:34,child:DropdownButton<String>(isExpanded:true,value:did,items:[for(final d in decks)DropdownMenuItem(value:d['id'] as String,child:Text(d['name'].toString()))],onChanged:waiting?null:(id){if(id!=null){_activateDeck(s,id);setState((){});}})),
+   Expanded(child:showMaster572&&did!=null?DeckMasterView572(key:ValueKey(did),master:master,enabled:canMaster,onChange:(m,restyle)=>changeMaster563(did,m,restyle:restyle),onClose:()=>setState(()=>showMaster572=false)):deck==null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.slideshow,size:40),const Text('新規プレゼンテーションまたはPowerPointを開く'),Wrap(children:[TextButton(onPressed:enabled?()=>publishDeck(importFile:false):null,child:const Text('新規作成')),TextButton(onPressed:enabled?()=>publishDeck(importFile:true):null,child:const Text('PPTX / ODP 読込'))])])):LayoutBuilder(builder:(context,c){
+    final wide=c.maxWidth>=700;final rail=wide?155.0:100.0;
+    if(sorter)return GridView.builder(gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:230,childAspectRatio:1.35),itemCount:slides.length,itemBuilder:(_,i)=>sortableThumb562(s,slides,i,sid));
+    return Row(children:[if(wide||!showFormat||slide==null)SizedBox(width:rail,child:ColoredBox(color:colors.surfaceContainerLow,child:ListView.builder(itemCount:slides.length,itemBuilder:(_,i)=>sectionThumb565(s,slides,i,sid)))),const VerticalDivider(width:1),Expanded(child:Column(children:[Expanded(child:Center(child:AspectRatio(aspectRatio:16/9,child:DragTarget<PoolAssetDrag>(onWillAcceptWithDetails:(d)=>canSlide&&d.data.validIn(s.snapshot),onAcceptWithDetails:(d){final length=math.min(slide!['duration'] as int,s.transfers.assetDuration(d.data.id));edit({'op':'place_auto','asset':d.data.id,'parent':sid,'start':slide['start'],'duration':length,'expected_revision':rev(s)});},builder:(_,a,b)=>ColoredBox(color:Colors.black,child:active==null?Center(child:TextButton(onPressed:slide==null||waiting?null:()=>selectSlide(s,slide),child:const Text('スライド位置へ移動'))):Stack(fit:StackFit.expand,children:[RasterPreview(visuals:inline==null?plan:plan.where((v)=>v['id']!=inlineId).toList(),playing:s.playing,showHints:false,showDebugControls:false,preferGpu:true,softwareSlideVectors:true,revision:rev(s),moveId:canObject&&inline==null&&link==null?object['id'] as String:null,onSelect:canSlide?(id){if(id!=null){setState(()=>inlineId=null);s.select(id,false);}}:null,onEditText561:canSlide?beginInline:null,onMove:(id,r,t)=>s.commitTransform(id,r,t,worldSpace:true)),if(tableVisual!=null)DeckTableHandles576(key:ValueKey('table-${object!['id']}'),recipe:recipe!,visual:tableVisual,revision:rev(s),epoch:projectEpoch(s),onPatch:(patch)=>updateRecipe(object['id'] as String,{...recipe,...patch})),if(adjustVisual!=null)DeckAdjustHandle573(key:ValueKey('adjust-${object!['id']}'),kind:shapeKind as String,value:(recipe!['adjust564'] as num?)?.toDouble()??vectorDefaultAdjust564(shapeKind),visual:adjustVisual,revision:rev(s),epoch:projectEpoch(s),onChange:(v)=>updateRecipe(object['id'] as String,{...recipe,'adjust564':v})),if(inline!=null&&recipe!=null)DeckInlineText561(key:ValueKey(inlineId),visual:inline,recipe:recipe,pending:editingText,onTransform:canObject?(t)=>s.commitTransform(inline['id'] as String,rev(s),t,worldSpace:true):null,revision:rev(s),onChanged:(v)=>queueRecipe(inline['id'] as String,{'text':v}),onRichChanged:(patch)=>queueRecipe(inline['id'] as String,patch),onClose:(){if(mounted)setState(()=>inlineId=null);})])))))),if(showAnimation569&&slide!=null)SizedBox(height:118,child:animationPane569(s,nodes,sid!,selection,enabled)),if(showNotes&&slide!=null)SizedBox(height:50,child:DeckLiveField560(key:ValueKey('notes-$sid'),value:(slide['legacy'] as Map)['deck560']['notes']?.toString()??'',enabled:canSlide,label:'ノート',onChanged:(v)=>edit({'op':'set_deck_notes560','id':sid,'notes':v,'expected_revision':rev(now)})))])),
+     if(showFormat&&slide!=null)...[const VerticalDivider(width:1),SizedBox(width:wide?210.0:math.min(190.0,c.maxWidth*.48),child:ListView(padding:const EdgeInsets.all(8),children:[Text('書式',style:Theme.of(context).textTheme.titleSmall),DeckLiveField560(key:ValueKey('section-$sid'),value:deckSection565(slide),enabled:canSlide,label:'セクション',onChanged:(v)=>section565(sid!,v)),Text('スライド時間 ${(slide['duration']/rate(s)).toStringAsFixed(2)} s'),Wrap(children:[IconButton(tooltip:'1秒短く',onPressed:canSlide&&(slide['duration'] as int)>rate(s)?()=>edit({'op':'set_deck_duration560','id':sid,'duration':(slide['duration'] as int)-rate(s),'expected_revision':rev(s)}):null,icon:const Icon(Icons.remove)),IconButton(tooltip:'1秒長く',onPressed:canSlide?()=>edit({'op':'set_deck_duration560','id':sid,'duration':(slide['duration'] as int)+rate(s),'expected_revision':rev(s)}):null,icon:const Icon(Icons.add))]),
+      Text('オブジェクト',style:Theme.of(context).textTheme.titleSmall),for(final n in nodes.where((n)=>n['parent']==sid).toList().reversed)ListTile(dense:true,selected:n['id']==selection,title:Text(n['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),onTap:waiting?null:()=>s.select(n['id'] as String,false)),
+      if(object!=null&&recipe!=null)...[const Divider(),Text(object['name'].toString()),if(recipe['kind']=='text'&&inline==null)DeckLiveField560(key:ValueKey('text-${object['id']}'),value:recipe['text']?.toString()??'',enabled:canText,label:'テキスト',pending:editingText,onChanged:(v)=>queueRecipe(object['id'] as String,{'text':v})),if(recipe['kind']=='text')Wrap(children:[IconButton(tooltip:'太字',isSelected:recipe['bold']==true,onPressed:canObject?()=>updateRecipe(object['id'] as String,{...recipe,'bold':recipe['bold']!=true}):null,icon:const Icon(Icons.format_bold)),IconButton(tooltip:'文字を大きく',onPressed:canObject?()=>updateRecipe(object['id'] as String,{...recipe,'fontSize':math.min(180.0,((recipe['fontSize'] as num?)??32).toDouble()+2)}):null,icon:const Icon(Icons.text_increase)),IconButton(tooltip:'文字を小さく',onPressed:canObject?()=>updateRecipe(object['id'] as String,{...recipe,'fontSize':math.max(6.0,((recipe['fontSize'] as num?)??32).toDouble()-2)}):null,icon:const Icon(Icons.text_decrease))]),if(recipe['nativeVector561']==true)DropdownButton<String>(isExpanded:true,value:recipe['shape'] as String,items:deckShapeKinds562.map((v)=>DropdownMenuItem(value:v,child:Text(deckShapeLabels564[v]??v))).toList(),onChanged:canObject&&link==null?(v){if(v!=null)format({'shape':v,'adjust564':null});}:null),if(recipe['nativeVector561']==true&&['line_connector','arrow_connector','elbow_connector'].contains(recipe['shape']))DeckConnectorPane573(key:ValueKey('connector-${object['id']}'),nodes:nodes.where((n){if(n['parent']!=sid||n['id']==object['id'])return false;final a=assets.where((a)=>a['id']==n['asset']).firstOrNull,r=deckRecipe560(a);return (a?['kind']=='vector'&&r?['kind']=='shape'&&r?['nativeVector561']==true&&!['line_connector','arrow_connector','elbow_connector'].contains(r?['shape']))||deckImageEndpoint581(n,a,r);}).toList(),link:link,enabled:canObject,onChange:(from,to)=>edit({'op':'set_deck_connector573','id':object['id'],'from':from,'to':to,'expected_revision':rev(now)})),if(!(link!=null&&recipe['shape']=='elbow_connector')&&recipe['kind']=='shape'&&vectorAdjustKinds564.contains(recipe['shape']))DropdownButton<double>(isExpanded:true,value:(recipe['adjust564'] as num?)?.toDouble()??vectorDefaultAdjust564(recipe['shape'] as String),items:[for(final v in <double>{.06,.15,.3,.5,.7,.9,if(recipe['adjust564'] is num)(recipe['adjust564'] as num).toDouble()})DropdownMenuItem(value:v,child:Text('図形の幅 ${(v*100).round()}%'))],onChanged:canObject?(v){if(v!=null)format({'adjust564':v});}:null),if(recipe['kind']!='picture')Wrap(children:[for(final color in [0xffffffff,0xff202124,0xff3278cf,0xffe47b26,0xff27976f,0x00000000])IconButton(tooltip:'塗りつぶし',onPressed:canObject?()=>updateRecipe(object['id'] as String,{...recipe,'fill':color}):null,icon:Icon(Icons.circle,color:Color(color==0?0xff9e9e9e:color)))]),if(['table','chart','smartart'].contains(recipe['kind']))DeckDataPane564(key:ValueKey('data-${object['id']}'),recipe:recipe,enabled:canText,pending:editingText,onPatch:(patch)=>queueRecipe(object['id'] as String,patch)),TextButton(onPressed:()=>s.openDock?.call('プロパティ'),child:const Text('共通プロパティ'))],
+     ]))],
+    ]); })),
+   SizedBox(height:30,child:Row(children:[const SizedBox(width:8),Text('スライド ${slide==null?0:slides.indexOf(slide)+1} / ${slides.length}',style:const TextStyle(fontSize:11)),const Spacer(),Text('${(at/rate(s)).toStringAsFixed(2)} s',style:const TextStyle(fontSize:11)),IconButton(tooltip:'タイムライン',onPressed:()=>s.openDock?.call('タイムライン'),icon:const Icon(Icons.timeline,size:17),padding:EdgeInsets.zero),IconButton(tooltip:'スライド一覧',onPressed:()=>setState(()=>sorter=!sorter),icon:const Icon(Icons.grid_view,size:17),padding:EdgeInsets.zero),IconButton(tooltip:'ノート',onPressed:()=>setState(()=>showNotes=!showNotes),icon:const Icon(Icons.notes,size:17),padding:EdgeInsets.zero)])),
+  ]);
+ }
+}
+class DeckLiveField560 extends StatefulWidget {const DeckLiveField560({super.key,required this.value,required this.enabled,required this.label,required this.onChanged,this.pending=false});final String value,label;final bool enabled,pending;final ValueChanged<String> onChanged;@override State<DeckLiveField560> createState()=>_DeckLiveField560State();}
+class _DeckLiveField560State extends State<DeckLiveField560>{late final TextEditingController controller=TextEditingController(text:widget.value);@override void didUpdateWidget(covariant DeckLiveField560 old){super.didUpdateWidget(old);if(!widget.pending&&(old.value!=widget.value||old.pending)&&controller.text!=widget.value){controller.value=TextEditingValue(text:widget.value,selection:TextSelection.collapsed(offset:widget.value.length));}}@override void dispose(){controller.dispose();super.dispose();}@override Widget build(BuildContext context)=>TextField(controller:controller,enabled:widget.enabled,maxLines:3,minLines:1,decoration:InputDecoration(labelText:widget.label,isDense:true),onChanged:widget.onChanged);}
+
+const deckColors561=[0xff202124,0xffffffff,0xff3278cf,0xffe47b26,0xff27976f,0xffc02040];
+Widget ribbonGroup561(String title,List<Widget> tools)=>Container(decoration:const BoxDecoration(border:Border(right:BorderSide(color:Colors.black26))),padding:const EdgeInsets.symmetric(horizontal:3),child:Column(children:[Expanded(child:Row(mainAxisSize:MainAxisSize.min,children:tools)),Text(title,style:const TextStyle(fontSize:10)),const SizedBox(height:3)]));
+Widget shapeGallery561(ValueChanged<String>? insert)=>deckShapeGallery564(insert);
+/// The text field is an editor for the selected ordinary asset recipe, not a separate slide object.
+class DeckInlineText561 extends StatefulWidget {
+ const DeckInlineText561({super.key,required this.visual,required this.recipe,required this.pending,required this.onChanged,required this.onClose,this.onRichChanged,this.onTransform,this.revision=0});
+ final Json visual,recipe;final bool pending;final ValueChanged<String> onChanged;final ValueChanged<Json>? onRichChanged,onTransform;final int revision;final VoidCallback onClose;
+ @override State<DeckInlineText561> createState()=>_DeckInlineText561State();
+}
+class _DeckInlineText561State extends State<DeckInlineText561>{
+ late final controller=DeckRichController562(widget.recipe,deckTextStyle561);final focus=FocusNode();
+ void publish562(Json recipe){controller.recipe=recipe;if(widget.onRichChanged!=null){widget.onRichChanged!({'text':recipe['text'],'runs562':recipe['runs562']??[],'paragraphs563':recipe['paragraphs563']??[]});}else{widget.onChanged(recipe['text']?.toString()??'');}}
+ void format562(Json patch){final sel=controller.selection;if(!sel.isValid||sel.isCollapsed)return;try{final next=deckFormatRange562(controller.recipe,sel.start,sel.end,patch);setState(()=>publish562(next));focus.requestFocus();}catch(e){ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content:Text(e.toString())));}}
+ void paragraph563(Json patch){final sel=controller.selection;if(!sel.isValid)return;try{final next=deckFormatParagraphs563(controller.recipe,sel.start,sel.end,patch);setState(()=>publish562(next));focus.requestFocus();}catch(e){ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content:Text(e.toString())));}}
+ void resize562(double delta){final sel=controller.selection;if(!sel.isValid||sel.isCollapsed)return;final r={...controller.recipe,...deckStyleAt562(controller.recipe,sel.start)};format562({'fontSize':(((r['fontSize'] as num?)??32).toDouble()+delta).clamp(6.0,180.0).toDouble()});}
+ void toggle562(String key){final sel=controller.selection;if(!sel.isValid||sel.isCollapsed)return;final value={...controller.recipe,...deckStyleAt562(controller.recipe,sel.start)}[key];format562({key:value!=true});}
+ @override void didUpdateWidget(covariant DeckInlineText561 old){super.didUpdateWidget(old);final text=widget.recipe['text']?.toString()??'';if(!widget.pending){controller.recipe=widget.recipe;if(controller.text!=text)controller.value=TextEditingValue(text:text,selection:TextSelection.collapsed(offset:text.length));}}
+ @override void dispose(){focus.dispose();controller.dispose();super.dispose();}
+ @override Widget build(BuildContext context)=>LayoutBuilder(builder:(_,c){
+  final r=widget.recipe,w=(r['w'] as num).toDouble(),h=(r['h'] as num).toDouble(),g=PreviewGeometry(Size(c.maxWidth,c.maxHeight),Size(w,h),widget.visual['transform'] as Json);
+  final sx=g.fitted.width*g.scaleX/w,sy=g.fitted.height*g.scaleY/h;
+  if(sx<=0||sy<=0)return const SizedBox.shrink();
+  // Position the editable box in the actual rotated/composited object coordinates.
+  return Stack(clipBehavior:Clip.hardEdge,children:[Positioned(left:g.center.dx-w*sx/2,top:g.center.dy-h*sy/2,width:w*sx,height:h*sy,child:Transform.rotate(angle:g.radians,child:FittedBox(fit:BoxFit.fill,child:SizedBox(width:w,height:h,child:Material(color:Color((r['fill'] as int?)??0),child:TextField(controller:controller,focusNode:focus,autofocus:true,expands:true,minLines:null,maxLines:null,textAlign:deckTextAlign561(r),textAlignVertical:TextAlignVertical.top,style:deckTextStyle561(r),decoration:InputDecoration(border:InputBorder.none,isCollapsed:true,contentPadding:EdgeInsets.all(math.min(8.0,math.min(w,h)/5))),onChanged:(v){try{publish562(deckReplaceText562(controller.recipe,v));}catch(e){controller.value=TextEditingValue(text:controller.recipe['text']?.toString()??'');ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content:Text(e.toString())));}},onTapOutside:(_){focus.unfocus();})))))),Positioned.fill(child:InlineTransformFrame583(geometry:g,revision:widget.revision,enabled:widget.onTransform!=null,onCommit:(t)=>widget.onTransform?.call(t))),Positioned(top:2,left:2,right:52,child:Align(alignment:Alignment.topLeft,child:TextFieldTapRegion(child:Material(elevation:2,borderRadius:BorderRadius.circular(8),child:Wrap(children:[IconButton(tooltip:'選択文字を太字',onPressed:()=>toggle562('bold'),icon:const Icon(Icons.format_bold)),IconButton(tooltip:'選択文字を斜体',onPressed:()=>toggle562('italic'),icon:const Icon(Icons.format_italic)),IconButton(tooltip:'選択文字に下線',onPressed:()=>toggle562('underline'),icon:const Icon(Icons.format_underlined)),IconButton(tooltip:'選択文字を大きく',onPressed:()=>resize562(2),icon:const Icon(Icons.text_increase)),IconButton(tooltip:'選択文字を小さく',onPressed:()=>resize562(-2),icon:const Icon(Icons.text_decrease)),PopupMenuButton<String>(tooltip:'選択段落の配置（描画に自動反映）',icon:const Icon(Icons.format_align_left),onSelected:(v)=>paragraph563({'align':v}),itemBuilder:(_)=>['left','center','right','justify'].map((v)=>PopupMenuItem(value:v,child:Text(deckLabel583(v)))).toList()),PopupMenuButton<double>(tooltip:'選択段落の行間',icon:const Icon(Icons.format_line_spacing),onSelected:(v)=>paragraph563({'lineHeight':v}),itemBuilder:(_)=>[1.0,1.2,1.5,2.0].map((v)=>PopupMenuItem(value:v,child:Text('$v'))).toList()),PopupMenuButton<double>(tooltip:'選択段落の後の間隔',icon:const Icon(Icons.vertical_align_bottom),onSelected:(v)=>paragraph563({'after':v}),itemBuilder:(_)=>[0.0,8.0,16.0,24.0].map((v)=>PopupMenuItem(value:v,child:Text('$v px'))).toList()),PopupMenuButton<bool>(tooltip:'選択段落の箇条書き',icon:const Icon(Icons.format_list_bulleted),onSelected:(v)=>paragraph563({'bullet':v}),itemBuilder:(_)=>const [PopupMenuItem(value:true,child:Text('箇条書き')),PopupMenuItem(value:false,child:Text('解除'))]),PopupMenuButton<int>(tooltip:'選択文字の色',icon:const Icon(Icons.format_color_text),onSelected:(v)=>format562({'textColor':v}),itemBuilder:(_)=>deckColors561.map((v)=>PopupMenuItem(value:v,child:Icon(Icons.circle,color:Color(v)))).toList())]))))),Positioned(top:2,right:2,child:IconButton.filledTonal(tooltip:'直接編集を終了（自動反映）',onPressed:widget.onClose,icon:const Icon(Icons.close,size:16)))]);
+ });
+}
+class DeckVectorThumb561 extends StatefulWidget {const DeckVectorThumb561({super.key,required this.path});final String path;@override State<DeckVectorThumb561> createState()=>_DeckVectorThumb561State();}
+class _DeckVectorThumb561State extends State<DeckVectorThumb561>{late Future<VectorDocument> doc=load();Future<VectorDocument> load()async{final file=File(widget.path);if(await file.length()>128*1024)throw const FormatException('AVSV 容量超過');return VectorDocument.parse(jsonDecode(await file.readAsString()));}@override void didUpdateWidget(covariant DeckVectorThumb561 old){super.didUpdateWidget(old);if(old.path!=widget.path)doc=load();}@override Widget build(BuildContext context)=>FutureBuilder<VectorDocument>(future:doc,builder:(_,s)=>s.hasData?CustomPaint(painter:_DeckVectorPainter561(s.data!)):const SizedBox.shrink());}
+class _DeckVectorPainter561 extends CustomPainter{_DeckVectorPainter561(this.doc);final VectorDocument doc;@override void paint(Canvas c,Size size){final fit=math.min(size.width/960,size.height/540),w=960*fit,h=540*fit;final ox=(size.width-w)/2,oy=(size.height-h)/2;c.save();c.translate(ox,oy);drawVectorArtwork(c,Size(w,h),doc.shapes);c.restore();}@override bool shouldRepaint(covariant _DeckVectorPainter561 old)=>old.doc!=doc;}
+
+/// Object-level data pane. Drafts preserve successive cell edits while the
+/// existing revision-guarded queue renders the previous edit.
+class DeckDataPane564 extends StatefulWidget{
+ const DeckDataPane564({super.key,required this.recipe,required this.enabled,required this.pending,required this.onPatch});
+ final Json recipe;final bool enabled,pending;final ValueChanged<Json> onPatch;
+ @override State<DeckDataPane564> createState()=>_DeckDataPane564State();
+}
+class _DeckDataPane564State extends State<DeckDataPane564>{
+ late Json draft={...widget.recipe};
+ int cellRow574=0,cellCol574=0;
+ @override void didUpdateWidget(covariant DeckDataPane564 old){super.didUpdateWidget(old);if(!widget.pending)draft={...widget.recipe};}
+ void patch(Json p){if(!widget.enabled)return;final next={...draft,...p};if(utf8.encode(jsonEncode(next)).length>64*1024){ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content:Text('図表の編集データが64 KiBを超えます')));return;}setState(()=>draft=next);widget.onPatch(p);}
+ Widget select(String name,String value,List<String> choices,ValueChanged<String> change)=>DropdownButton<String>(isExpanded:true,value:choices.contains(value)?value:choices.first,items:[for(final v in choices)DropdownMenuItem(value:v,child:Text('$name: ${deckLabel583(v)}'))],onChanged:widget.enabled?(v){if(v!=null)change(v);}:null);
+ Widget field(String key,String value,String label,ValueChanged<String> change)=>DeckLiveField560(key:ValueKey(key),value:value,enabled:widget.enabled,pending:widget.pending,label:label,onChanged:change);
+ @override Widget build(BuildContext context){try{return buildData(context);}catch(e){return Text('図表データを表示できません: $e');}}
+ Widget buildData(BuildContext context){
+  if(draft['kind']=='table'){
+   final rows=deckTable564(draft),nr=rows.length,nc=rows.first.length;
+   final merges=deckMerges574(draft),styles=deckCellStyles574(draft),row=cellRow574.clamp(0,nr-1).toInt(),col=cellCol574.clamp(0,nc-1).toInt(),selectedMerge=deckMergeAt574(merges,row,col),anchorRow=selectedMerge?.row??row,anchorCol=selectedMerge?.col??col,key='$anchorRow:$anchorCol',style=(styles[key] as Json?)??{};
+   List<Json> encoded(List<DeckMerge574> list)=>[for(final m in list){'row':m.row,'col':m.col,'rows':m.rows,'cols':m.cols}];
+   void resize(int r,int c)=>patch({'rows':deckResizeTable564(draft,r,c),'rowWeights575':deckResizeWeights575(deckTableWeights575(draft,'rowWeights575',nr),r),'columnWeights575':deckResizeWeights575(deckTableWeights575(draft,'columnWeights575',nc),c),'merges574':encoded(merges.where((m)=>m.row+m.rows<=r&&m.col+m.cols<=c).toList()),'cellStyles574':{for(final e in styles.entries)if(int.parse(e.key.split(':')[0])<r&&int.parse(e.key.split(':')[1])<c)e.key:e.value}});
+   bool canMerge(int h,int w)=>selectedMerge==null&&row+h<=nr&&col+w<=nc&&[for(var y=row;y<row+h;y++)for(var x=col;x<col+w;x++)deckMergeAt574(merges,y,x)].every((m)=>m==null);
+   void merge(int h,int w)=>patch({'merges574':encoded([...merges,(row:row,col:col,rows:h,cols:w)])});
+   void cellStyle(Json p)=>patch({'cellStyles574':{...styles,key:{...style,...p}}});
+   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text('表の設定 · $nr × $nc'),Row(children:[Expanded(child:DropdownButton<int>(isExpanded:true,value:row,items:[for(var i=0;i<nr;i++)DropdownMenuItem(value:i,child:Text('行 ${i+1}'))],onChanged:widget.enabled?(v)=>setState(()=>cellRow574=v!):null)),Expanded(child:DropdownButton<int>(isExpanded:true,value:col,items:[for(var i=0;i<nc;i++)DropdownMenuItem(value:i,child:Text('列 ${i+1}'))],onChanged:widget.enabled?(v)=>setState(()=>cellCol574=v!):null))]),for(final axis in [(key:'rowWeights575',index:row,count:nr,label:'行の高さ'),(key:'columnWeights575',index:col,count:nc,label:'列の幅')])field('${axis.key}-${axis.index}',deckTableWeights575(draft,axis.key,axis.count)[axis.index].toString(),axis.label+'（相対値）',(v){final n=double.tryParse(v);if(n==null||!n.isFinite||n<.01||n>10000)return;final a=deckTableWeights575(draft,axis.key,axis.count);a[axis.index]=n;patch({axis.key:a});}),field('border-width-$key',((style['borderWidth575'] as num?)??1).toString(),'罫線の太さ（0〜8 px）',(v){final n=double.tryParse(v);if(n!=null&&n.isFinite&&n>=0&&n<=8)cellStyle({'borderWidth575':n});}),Wrap(children:[for(final color in [0xff9ca6b4,0xff202124,0xff3278cf,0xffffffff])IconButton(tooltip:'セル罫線色',onPressed:widget.enabled?()=>cellStyle({'borderColor575':color}):null,icon:Icon(Icons.border_all,color:Color(color)))]),Wrap(children:[TextButton(onPressed:widget.enabled&&canMerge(1,2)?()=>merge(1,2):null,child:const Text('横に結合')),TextButton(onPressed:widget.enabled&&canMerge(2,1)?()=>merge(2,1):null,child:const Text('縦に結合')),TextButton(onPressed:widget.enabled&&canMerge(2,2)?()=>merge(2,2):null,child:const Text('2×2を結合')),TextButton(onPressed:widget.enabled&&selectedMerge!=null?()=>patch({'merges574':encoded(merges.where((m)=>m!=selectedMerge).toList())}):null,child:const Text('結合解除')),IconButton(tooltip:'セルの太字',onPressed:widget.enabled?()=>cellStyle({'bold':style['bold']!=true}):null,icon:const Icon(Icons.format_bold)),for(final a in ['left','center','right'])TextButton(onPressed:widget.enabled?()=>cellStyle({'align':a}):null,child:Text(deckLabel583(a))),for(final color in [0xffffffff,0xffdce7fa,0xffdcefdc,0xffffe6cc])IconButton(tooltip:'セルの塗り',onPressed:widget.enabled?()=>cellStyle({'fill':color}):null,icon:Icon(Icons.circle,color:Color(color))),for(final color in [0xff202124,0xff3278cf,0xffc02040])IconButton(tooltip:'セルの文字色',onPressed:widget.enabled?()=>cellStyle({'textColor':color}):null,icon:Icon(Icons.format_color_text,color:Color(color)))]),Wrap(children:[IconButton(tooltip:'行を追加',onPressed:widget.enabled&&nr<64?()=>resize(nr+1,nc):null,icon:const Icon(Icons.playlist_add)),IconButton(tooltip:'末尾の行を削除',onPressed:widget.enabled&&nr>1?()=>resize(nr-1,nc):null,icon:const Icon(Icons.remove_circle_outline)),IconButton(tooltip:'列を追加',onPressed:widget.enabled&&nc<32?()=>resize(nr,nc+1):null,icon:const Icon(Icons.view_column_outlined)),IconButton(tooltip:'末尾の列を削除',onPressed:widget.enabled&&nc>1?()=>resize(nr,nc-1):null,icon:const Icon(Icons.remove)),]),SwitchListTile(dense:true,contentPadding:EdgeInsets.zero,title:const Text('交互の行色'),value:draft['banded564']==true,onChanged:widget.enabled?(v)=>patch({'banded564':v}):null),Wrap(children:[for(final v in [0xffdce7fa,0xffdcefdc,0xffffe6cc,0xffeeeeee])IconButton(tooltip:'見出し色',onPressed:widget.enabled?()=>patch({'tableHeader564':v}):null,icon:Icon(Icons.circle,color:Color(v)))]),SingleChildScrollView(scrollDirection:Axis.horizontal,child:Table(defaultColumnWidth:const FixedColumnWidth(106),children:[for(var i=0;i<nr;i++)TableRow(children:[for(var j=0;j<nc;j++)Padding(padding:const EdgeInsets.all(2),child:deckMergeAt574(merges,i,j)!=null&&(deckMergeAt574(merges,i,j)!.row!=i||deckMergeAt574(merges,i,j)!.col!=j)?const Text('↖ 結合中'):field('cell-$i-$j',rows[i][j],'${i+1}:${j+1}',(v){if(v.length>512)return;final copy=deckTable564(draft);if(i>=copy.length||j>=copy[i].length)return;copy[i][j]=v;patch({'rows':copy});}))])]))]);
+  }
+  if(draft['kind']=='chart'){
+   final series=deckSeries574(draft),values=series.first.values,type=(draft['chartType564']??'column').toString(),labels=deckLabels564(draft,values.length);
+   bool valid(List<double> v,String t)=>t!='pie'||(series.length==1&&v.every((n)=>n>=0)&&v.any((n)=>n>0));
+   void publish(List<({String name,List<double> values})> all,List<String> ls){final xs=deckScatterX577(draft),n=all.first.values.length;patch({'values':all.first.values,'seriesName574':all.first.name,'series574':deckExtraSeries574(all),'labels564':ls,if(type=='scatter'||draft.containsKey('scatterX577'))'scatterX577':List.generate(n,(i)=>i<xs.length?xs[i]:(i+1).toDouble())});}
+   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const Text('グラフの設定'),select('グラフ種類',type,deckChartTypes564,(v){if(valid(values,v))patch({'chartType564':v});else ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content:Text('円グラフは単一系列、非負値と正の合計が必要です')));}),field('chart-title',draft['chartTitle564']?.toString()??'','グラフタイトル',(v){if(v.length<=256)patch({'chartTitle564':v});}),const Text('データ編集'),if(type=='combo')const Text('先頭系列は縦棒、後続系列は折れ線（共通Y軸）'),if(type=='scatter')... [SwitchListTile(dense:true,title:const Text('直線近似'),value:deckTrendEnabled579(draft),onChanged:widget.enabled?(v)=>patch({'trendLinear579':v}):null),const Text('全系列共通のX座標'),for(var i=0;i<values.length;i++)field('scatter-x-$i',deckScatterX577(draft)[i].toString(),'X ${i+1}',(v){final n=double.tryParse(v);if(n==null||!n.isFinite||n.abs()>1e100)return;final xs=deckScatterX577(draft);if(i>=xs.length)return;xs[i]=n;patch({'scatterX577':xs});})],for(var i=0;i<labels.length;i++)field('label-$i',labels[i],'項目 ${i+1}',(v){if(v.length>128)return;final all=deckSeries574(draft),ls=deckLabels564(draft,all.first.values.length);if(i>=ls.length)return;ls[i]=v;patch({'labels564':ls});}),for(var j=0;j<series.length;j++)...[
+   field('series-name-$j',series[j].name,'系列 ${j+1}',(v){if(v.length>128)return;final all=deckSeries574(draft);if(j>=all.length)return;all[j]=(name:v,values:all[j].values);publish(all,deckLabels564(draft,all.first.values.length));}),for(var i=0;i<values.length;i++)field('value-$j-$i',series[j].values[i].toString(),labels[i],(v){final n=double.tryParse(v);if(n==null||!n.isFinite||n.abs()>1e100)return;final all=deckSeries574(draft);if(j>=all.length||i>=all[j].values.length)return;all[j].values[i]=n;if(valid(all.first.values,type))publish(all,deckLabels564(draft,all.first.values.length));})],Wrap(children:[TextButton(onPressed:widget.enabled&&values.length<64?()=>publish([for(final a in series)(name:a.name,values:[...a.values,0.0])],[...labels,'${values.length+1}']):null,child:const Text('項目を追加')),TextButton(onPressed:widget.enabled&&values.length>1&&valid(values.sublist(0,values.length-1),type)?()=>publish([for(final a in series)(name:a.name,values:a.values.sublist(0,a.values.length-1))],labels.sublist(0,labels.length-1)):null,child:const Text('項目を削除')),TextButton(onPressed:widget.enabled&&type!='pie'&&series.length<8?()=>publish([...series,(name:'系列 ${series.length+1}',values:List<double>.filled(values.length,0))],labels):null,child:const Text('系列を追加')),TextButton(onPressed:widget.enabled&&series.length>1?()=>publish(series.sublist(0,series.length-1),labels):null,child:const Text('系列を削除'))])]);
+  }
+  final nodes=deckDiagramNodes564(draft),parents=deckParents574(draft),type=(draft['diagramType564']??'process').toString();
+  void delete(int i){final next=nodes.toList()..removeAt(i);if(i==0){patch({'nodes564':next,'parents574':[-1,...List<int>.filled(next.length-1,0)]});return;}final nextParents=[for(var j=0;j<parents.length;j++)if(j!=i)parents[j]>i?parents[j]-1:parents[j]];patch({'nodes564':next,'parents574':nextParents});}
+  return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const Text('図解の設定'),select('レイアウト',type,deckDiagramTypes564,(v)=>patch({'diagramType564':v})),const Text('テキストウィンドウ'),for(var i=0;i<nodes.length;i++)...[
+    Row(children:[Expanded(child:field('diagram-$i',nodes[i],'${i+1}',(v){if(v.length>256)return;final a=deckDiagramNodes564(draft).toList();if(i>=a.length)return;a[i]=v;patch({'nodes564':a});})),IconButton(tooltip:'上へ移動',onPressed:widget.enabled&&i>0&&type!='hierarchy'&&parents.skip(1).every((p)=>p==0)?(){final a=nodes.toList();final v=a.removeAt(i);a.insert(i-1,v);patch({'nodes564':a});}:null,icon:const Icon(Icons.arrow_upward)),IconButton(tooltip:'末端ノードを削除',onPressed:widget.enabled&&nodes.length>1&&((i>0&&!parents.contains(i))||(type!='hierarchy'&&parents.skip(1).every((p)=>p==0)))?()=>delete(i):null,icon:const Icon(Icons.remove_circle_outline))]),
+    if(type=='hierarchy'&&i>0)DropdownButton<int>(isExpanded:true,value:parents[i],items:[for(var j=0;j<i;j++)DropdownMenuItem(value:j,child:Text('親: ${j+1} ${nodes[j]}',overflow:TextOverflow.ellipsis))],onChanged:widget.enabled?(v){if(v!=null){final p=deckParents574(draft);if(i<p.length&&v<i){p[i]=v;patch({'parents574':p});}}}:null),
+  ],TextButton.icon(onPressed:widget.enabled&&nodes.length<12?()=>patch({'nodes564':[...nodes,'新しい項目'],'parents574':[...parents,0]}):null,icon:const Icon(Icons.add),label:const Text('図形を追加'))]);
+ }
+}

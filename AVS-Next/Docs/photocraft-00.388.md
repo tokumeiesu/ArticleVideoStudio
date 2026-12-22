@@ -1,0 +1,10 @@
+# Next00.388 — PhotoCraftClassicGradientBucket
+
+Exact-base 387→388. Reference: supplied PhotoCraft `crates/ui-egui/src/panels/toolbar.rs` (Gradient/PaintBucket group), `tools/gradient_ui/tool.rs` (classic paint drag, 4-point threshold, 45° snap). Implement the classic raster mode, not the default live gradient fill layer. No third-party source copied verbatim.
+
+- G recalls last group tool, Shift+G toggles, secondary click or long press opens its flyout. D resets foreground/background to black/white; X exchanges them. Background color configurable.
+- Classic linear/radial gradient: drag previews the pixels, Shift snaps to 45°, release commits to the active native-resolution image, selection is respected; zero-length or <4 logical screen pixels does nothing. Foreground/background or foreground/transparent, reverse and opacity. No live fill layer, arbitrary stops, angular/reflected/diamond mode, or on-canvas handle re-editing yet.
+- Bucket: active-layer RGBA seed comparison per channel, four-connected or global, tolerance 0–255, opacity and binary selection mask. Runs on isolate, uses existing image-save transaction and source/revision checks. Does not sample merged layers or support pattern fill; large images can require substantial temporary RAM (queue, visited, source, output, mask). No native file overwrite. No new timeline clip. Canvas-only; not applied to play-view direct painting.
+- Existing direct material painting retained. Move/free transform/crop not implemented in this revision; avoid enabling placeholder tools as paint. Existing non-destructive effects must be flattened/disabled before pixel edit per 387 contract.
+
+Validation: 15 static source connection checks, 1,000 independent Python reference fixtures (not Dart execution), previous PhotoCraft 383–387 Python tests. Added actual Dart unit/widget tests, unexecuted because Flutter/Dart SDK unavailable. No real OS compilation or UI/runtime verification. Package validated by Manager next_series apply and exact-base rejection.

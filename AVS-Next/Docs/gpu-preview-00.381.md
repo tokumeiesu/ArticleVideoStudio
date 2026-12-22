@@ -1,0 +1,11 @@
+# Next00.381 — GPU preview and decoder connection
+
+Exact base: Next00.380-NativeSharedTexture. Manager 3.57+; unchanged ABI version, additive entry point. Common timeline/GUI remains authoritative.
+
+- Apple: Flutter external texture receives a retained BGRA CVPixelBuffer from a bounded IOSurface pool. The core renders RGBA into it on Metal, waits for completion, then publishes via stage/commit. AVFoundation native sequential decode retains IOSurface-backed BGRA buffers; the core imports and converts to the existing GPU storage buffer without CPU pixel mapping. Unsupported or seek paths use the previous exact-ordinal decoder. This is GPU conversion/copy, not end-to-end zero-copy; hardware decoding itself is not certified.
+- Android: API 26+ AHardwareBuffer export is sampled by an EGL/GLES consumer and rendered to Flutter SurfaceProducer, with synchronous GPU completion and owner release. Existing RGBA display is the fallback. No native decoder input in this release.
+- Windows: experimental D3D12 NT handle to D3D11 texture consumer using Flutter external texture, opt-in only (`AVS_NEXT_WINDOWS_GPU_TEXTURE=1`). No guarantee that all drivers or Flutter engines accept it. No native decoder input in this release.
+- Linux: existing CPU-readback preview remains. Opaque Vulkan FD is not a DMA-BUF import contract; do not claim Flutter direct display until format/modifier and synchronization are implemented. No native decoder input in this release.
+- Common: stage/commit/discard protects against stale requests; native registration and renderer work use the existing serialized GPU queue; existing CPU preview is retained. Independent lookahead jobs now execute concurrently within existing two-job/16 MiB bounds. GPU shared output requests carry the existing lookahead flag.
+
+Verification: host Python reference/source checks, existing GPU and video references (including real FFmpeg AVI ordinal comparisons), and actual Manager exact-base materialization and activation. These checks are not Rust/Dart/ObjC/Kotlin/C++ target compilation or GPU execution. SDKs/toolchains are unavailable on the host; build and actual rendering remain unverified. Preview throughput and colors must be checked on actual devices. Remaining: Linux direct display, non-Apple decoder import, encoder import, true zero-copy and 4K/8K production paths.

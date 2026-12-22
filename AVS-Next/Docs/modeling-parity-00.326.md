@@ -1,0 +1,10 @@
+# Next 00.326 — Blender workbench parity batch
+
+References: provided Blender 5.2 beginner transcript (chapters 2–13), Foundation05.39 `StudioModelingCamera453.cs`, `StudioModelingScene448.cs`, existing AVS scene pose / render pipeline; Blender official Camera View, Viewport Gizmos and Properties Editor manuals.
+
+- Named folder-owned camera bank (up to 32), lazy migration of original camera, add at 3D cursor, select/edit inactive independently, explicit activate, rename, delete (one camera always retained). Existing canonical SceneRender remains the active camera; lighting remains unchanged on camera switches. Undo uses the project command transaction; no new external media files. Saved inactive settings live in folder legacy metadata. GLB multiple-camera interchange and fully independent timeline objects are not implemented.
+- All camera guides in local/empty modeling view; selection highlight follows selected camera. These are overlay guides without GPU depth occlusion.
+- Existing local mesh modal G/R/S transaction exposed through three draggable local-axis handles; move arrows, rotate endpoint circles, scale boxes, cancel and undo through same history. Not full Blender rings or world/placement multi-object transform gizmo.
+- Context-sensitive property navigation includes World (existing ambient/HDR/shadow controls), render, object data, modifiers, material, UV. Existing commands expanded in context and header; no placeholder buttons added. Camera right-click activation and camera view, camera data properties edit selected camera. Additional Ctrl+Numpad0 parity and camera lock to view pending.
+- Free-orbit GPU render preview receives scene direct lights and ambient. Y-up conversion, fit-scaled light position/area/power and same projection as picking. Camera render path remains unchanged; free-orbit shadows/HDR not enabled. Existing fixed 8-light capacity and camera-specific renderer restrictions remain.
+- No Flutter SDK or Rust toolchain in editing environment. Runtime tests added but not executed. Python reference and source-wiring checks and exact-base package checks are not runtime verification.

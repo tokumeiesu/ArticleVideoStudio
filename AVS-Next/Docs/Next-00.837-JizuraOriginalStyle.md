@@ -1,0 +1,7 @@
+# Next 00.837 — JIZURA upstream recommendations and style registry
+
+The right dock's recommendation themes (none + six named themes) and manual styles (27, in upstream order) come from the bundled JIZURA 0.14.0 registries. A recommendation invokes the original J.omakase to choose the complete look, including mood, style, fonts, colors, effects and allowed techniques; the result is retained in that MV folder's saved configuration. Manual style selection follows the original style key and default palette behavior. Styles unavailable to automatic picks remain manually selectable, as in upstream. The upstream picker itself uses ambient randomness; AVS supplies its seeded PRNG to make a given recommendation input reproducible.
+
+On explicit recommended/manual style runs with at most 60 cuts and a functioning WebView, the original J.Renderer produces one full picture at each cut midpoint. These pictures use the existing shared Play View and ordinary AVS timeline/export image assets. Each image remains a still across its cut. There is no original per-frame animation/export, audio-driven analysis integration, or identical cross-OS font rasterization claim. A failed frame retains the native AVS path for that cut. Film grain and paper textures in upstream use Math.random, so AVS scopes a deterministic seed around the original renderer call without editing its routines.
+
+Tests use an independent reference from the supplied upstream HTML, seven recommendation modes, and every style key. Font licensing remains in Docs/JizuraUpstream.

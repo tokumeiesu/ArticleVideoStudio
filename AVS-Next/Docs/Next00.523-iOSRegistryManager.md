@@ -1,0 +1,13 @@
+# Next00.523 — iOS Registry Manager
+
+## Changes
+- Reuses the official embedding entry point for explicitly approved iOS Registry or isolated Manager sessions. Registry and Manager together are not supported. A Registry session copies only enabled nodes with exact receipts and uses the official custom-node whitelist; a Manager session uses `--enable-manager`, its own model directory and a dedicated version API readiness check.
+- iOS closures are admitted only for the iOS target with no unresolved blockers or remaining signed-build inputs. After native dependencies are bundled and signed, resolve the closure again against the new installed distribution metadata. A Manager module must originate from the verified snapshot or app-bundled site; no ambiguous origin accepted.
+- Reuses the existing pip/Git metadata command bridge within the isolated Manager session. Deferred installation requests are disabled on iOS until their post-restart handoff is implemented. Restores the subprocess hook when the backend returns. This is not a sandbox.
+- Existing mobile frontend exposes both approved modes on iOS. The Manager session cannot park/resume because its background operations are not tracked by the inference worker. The normal and Registry sessions retain the prior park controls. All iOS sessions still seal the embedded interpreter until AVS restarts.
+- Android regular builds remain Windows-native. No Manager upgrade is required.
+
+## Verification
+`Tests/comfy_ios_modes523.py`: nine host tests; real fixture wheel staging and snapshot, iOS closure target/receipt/signed-input checks, approval/model-store policy, full concatenated source size and compilation, actual fixture node import and authenticated HTTP/WebSocket, fixture Manager import/pip metadata and missing-dependency checks, Manager-specific API readiness and park rejection, cooperative worker stop and subprocess hook restoration. The previous 308 tests were rerun successfully (including the six park tests using direct invocation to avoid the test/implementation module name collision).
+
+No upstream ComfyUI/Manager runtime or mobile GPU inference was executed. No Flutter, Xcode, IPA, Android or device signing test was performed. CPU-only, one session per process. Downloaded Python code may execute with app privileges; use only trusted code and comply with iOS distribution policies. Native wheels must be built into the signed app first; no live loading of downloaded native libraries. Native dependency lock handoff still manual. Manager actual installations, GitPython compatibility, simultaneous Manager/Registry, bidirectional store sync, iOS post-stop Python reuse and real device resource release remain incomplete. No model size limit added.

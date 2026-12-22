@@ -1,0 +1,2 @@
+# Reliable managed Aivis speech output
+The common desktop GUI uses the same AVS-managed, official AivisSpeech Engine. The macOS child now sets HOME to its own data directory (platformdirs otherwise uses the user's standalone configuration), while Linux and Windows retain their current data layout. The worker explicitly disables upstream crash telemetry. The shared installer and worker now reject truncated or unexpectedly silent PCM, while keeping an intentional volume=0 valid. This update does not bundle a voice, enable a cloud TTS endpoint, or claim GPU/NPU use.

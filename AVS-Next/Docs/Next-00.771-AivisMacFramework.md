@@ -1,0 +1,2 @@
+# Preserve the Aivis macOS framework layout
+The official AivisSpeech Engine 1.2.0 archives for Apple Silicon and Intel contain directory symlinks inside Python.framework. The previous file-only archive alias handling rejected these before AVS could run synthesis. The macOS installer retains these relative links and verifies each resolved target stays within the archive's own runtime. Link identity and type are included in the installed receipt. File-only alias handling on Windows/Linux is unchanged. OS signing and Gatekeeper rules are not bypassed.

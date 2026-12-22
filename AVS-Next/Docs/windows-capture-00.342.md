@@ -1,0 +1,7 @@
+# 00.342 Windows capture
+
+Port the HWND/PID enumeration and WGC graph from Foundation05.39 `WindowsInputDiscovery.cs` and `StudioWindowsCaptureAdapterL39u3d8.cs`. The selected HWND is checked again at launch and periodically while capturing. Unsupported WGC builds are not silently replaced with a full desktop capture. Require FFmpeg gfxcapture with dup_frames and resize_mode=scale_aspect. A stopped source is reselected explicitly; no HWND or device ID is auto-opened from project files. Desktop capture still uses gdigrab.
+
+Optional DirectShow input is selected independently of the window, using its unique alternative name, not a title or raw user command. It is not process-loopback audio. Use only an input that does not contain AVS output; system mixes can produce feedback. It feeds the same 48 kHz stereo PCM16 packets as Android, with 20 ms framing, monotonic arrival timestamps and the existing Rust ring. Device loss/timeout marks audio failed without switching inputs; stopping the source terminates both subprocesses. DirectShow capability depends on installed FFmpeg and devices. WGC frames still pass through CPU RGBA; no zero-copy claim.
+
+Remaining: WASAPI process-loopback (specific application audio and AVS output exclusion), independent monitoring while timeline is stopped, hardware timestamp A/V synchronization, Linux Wayland/PipeWire, Apple native adapters, Web sources and actual recording/streaming. This increment is not proof of Windows capture or native build. Host tests use synthetic PCM and source integration only.

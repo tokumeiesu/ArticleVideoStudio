@@ -1,0 +1,9 @@
+# Geometry Nodes | AVS Next 00.849
+
+A bounded first implementation of Blender's mesh Geometry Nodes modifier. The reference used was Blender 5.4 Alpha source snapshot 5192fc68e7a5496bbb1892722459146870dbc61c: node_geo_transform_geometry.cc, node_geo_join_geometry.cc, node_geo_mesh_primitive_cube.cc and node_geo_mesh_primitive_grid.cc. AVS independently implements native and Flutter evaluation; it does not embed Blender code.
+
+Select a native mesh in 3D Modeling, open Properties / Modifiers (wrench) and Geometry Nodes. Use the node Add menu, the green Geometry sockets and the value panel. Click an output and then an input (touch) or drag output to input. Move a node by its header. Save the group and confirm changes normally. Existing modifier stack controls toggle, reorder, remove and apply the result, and AVS undo/history and scene save retain the original mesh until explicitly applied.
+
+Supports Group Input, Group Output, Cube with size (no subdivision sockets), Grid with size and vertex counts, Transform Geometry (translation, XYZ Euler degrees, positive scale) and two-input Join Geometry. The Group Output evaluates only its dependencies. AVSM persists both connections and node positions. The evaluated geometry is passed to the normal preview, GPU renderer and baking paths; existing geometry's face material indices and UVs are retained through supported transforms/joins. New primitives use the default material slot; Grid generates UV coordinates. Cube uses zero UVs only if combined with UV-bearing geometry.
+
+Limits: 16 nodes per group; 4096 vertices / 8192 triangles; standard AVSM coordinate bounds. Cycles, unsupported UV seams, mesh weights/creases and skin stacks are refused clearly. No Blender .blend import, field sockets, instances, simulation, arbitrary Geometry Nodes graph import, or full node inventory. AVS graph metadata is additive and older AVS versions cannot evaluate it.

@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.22)
+project(AvsWhisperE10d LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+add_subdirectory("${AVS_WHISPER_SOURCE}" whisper-build)
+add_library(avs_whisper_vulkan530 SHARED AvsWhisperE10d.cpp)
+target_link_libraries(avs_whisper_vulkan530 PRIVATE whisper log)
+# Do not export GGML symbols; llama.cpp uses a different GGML revision in the same APK.
+target_link_options(avs_whisper_vulkan530 PRIVATE "-Wl,--exclude-libs,ALL" "-Wl,-Bsymbolic" "-Wl,-z,max-page-size=16384")
+# Next file-based job adapter; original C ABI remains unchanged.
+target_sources(avs_whisper_vulkan530 PRIVATE AvsWhisperJob272.cpp)
+target_link_libraries(avs_whisper_vulkan530 PRIVATE android)
+
+# CPU build stays unchanged; GPU variant uses separate CMake entry point.
+
+if(NOT TARGET ggml-vulkan OR CMAKE_SYSTEM_VERSION VERSION_LESS 29)
+  message(FATAL_ERROR "Vulkan ARM64 API 29+ required")
+endif()
+target_sources(avs_whisper_vulkan530 PRIVATE AvsWhisperGpu530.cpp)
+target_compile_definitions(avs_whisper_vulkan530 PRIVATE AVS_WHISPER_GPU530="vulkan")
+target_compile_definitions(whisper PRIVATE AVS_WHISPER_GPU530="vulkan")
+target_link_options(avs_whisper_vulkan530 PRIVATE "-Wl,--no-undefined")

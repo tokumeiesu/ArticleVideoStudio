@@ -1,0 +1,9 @@
+# Next00.504 — iOS Torch Frameworks
+
+Base: Next00.503-iOSTorchAcquisition; Manager 3.61 unchanged. Android build routing unchanged (Windows-native normal build, conditional WSL dependency fallback).
+
+During the optional iOS torch acquisition transaction, wheel-local `torch/lib/lib*.dylib` device images are converted to flat `Frameworks/avs-torch-*.framework` bundles. Only torch's own native wheel is allowed to contribute these support images. They do not get Python import markers. The existing extension framework and `.fwork`/`.origin` handling remains unchanged.
+
+When support dylibs are present, inspect each new image's LC_ID_DYLIB, LC_RPATH, platform and dependencies. Resolve wheel-local loader-relative paths and rpath references using known paths and exact IDs, reject ambiguity/unresolved dependencies, rewrite with Xcode `install_name_tool`, add `@loader_path/..`, and reread the load commands to validate the result. All changes happen inside the candidate staging transaction; errors preserve the original stage. Explicit native locks retain the previous extension-only policy. Existing unsigned build/attachment and downstream signing contract remains in force.
+
+Tests: 10 new relocation cases, 12 inherited acquisition tests, 14 native-probe tests and 9 embedded Python tests. Test editor changes structural Mach-O fixtures; Xcode's actual install-name tool, genuine iPhoneOS linking, signing, and device torch imports have not been verified. Host clang can compile device object files but installed ld64.lld rejects iOS linking. No real iOS torch wheel or source-built torch is supplied. Arbitrary dylib layouts, direct ctypes/dlopen paths in wheel code, native code loading on-device after installation, iOS torch source build, GPU/ComfyUI inference, and actual app signing are not completed. Large wheel limits from the previous implementation remain unchanged; no new model size limits.

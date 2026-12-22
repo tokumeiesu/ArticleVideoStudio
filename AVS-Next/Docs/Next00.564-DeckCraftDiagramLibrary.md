@@ -1,0 +1,7 @@
+# Next00.564 — DeckCraft Diagram Library
+
+Based on exact 00.563. Adds 33 named polygon presets (42 total slide presets, some simplified geometries). Category menu follows DeckCraft's gallery organization; all new shapes use the ordinary AVSV document, common compositor, hit testing and SVG export. Seven arrow/line presets have optional bounded thickness (`adjust`, default absent for backwards compatibility). Connector presets are static vector objects, not node-to-node attached connectors. No yellow handle or automatic routing yet.
+
+Tables gain live cell editing, append/remove last row/column, banding, header colors. Charts support single-series column, horizontal bar, line, pie, labels/title and data editing; negative/zero-total pie rejected. PPTX reads supported cached chart types and labels, first series only. SmartArt-like process/list/hierarchy/cycle layout uses editable text nodes inside a single ordinary raster-backed asset, not native OOXML SmartArt. 1–12 nodes. No SmartArt import/export. Table/chart/diagram still use raster backing plus metadata and shared undo/redo. The shared AI chat remains the sole AI interface; shape prompt extended, diagram commands not yet added. Existing project revision, epoch and lock guards retained.
+
+Validation: Python source and independent reference tests, manifest verification and exact-base candidate materialization. Flutter/Rust tests added but not executed: SDKs absent. No claim of live GUI or OS build verification.

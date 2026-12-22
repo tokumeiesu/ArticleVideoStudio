@@ -1,0 +1,4 @@
+# Next 00.329 — basic camera navigation
+
+Blender reference: https://docs.blender.org/manual/en/5.0/editors/3dview/navigate/camera_view.html and Sidebar > View > View Lock.
+Camera-view lock is a viewport-only setting; red dashed frame, N sidebar, lock button. Middle drag orbit, Shift+middle pan, wheel dolly (perspective) or orthographic scale; touch/primary drag supports orbit and explicit pan/zoom buttons. One drag = one Core camera-bank update; Escape or pointer cancel discards the draft. Unlocked navigation does not modify the camera. Camera switches, revision/tick/folder changes invalidate drafts. F12 calls the existing GPU render result/PNG path from scene viewport. Rendering stays 960x540. No new camera/mesh persistence or independent sculpt data. Camera parents and unlocked frame zoom/pan, true multi-touch pinch, empty-scene camera navigation and native GUI verification are not included.
