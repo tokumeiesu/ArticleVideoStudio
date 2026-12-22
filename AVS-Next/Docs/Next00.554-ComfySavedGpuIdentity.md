@@ -1,0 +1,12 @@
+# AVS Next 00.554 — Comfy Saved GPU Identity
+
+Base: Next00.553-GraphicsSpeechLlmIdentity. Manager 3.61 exact-base delta.
+
+## Implemented
+- Desktop AVSNativeLlm534 and AVSNativeWhisper532 nodes have optional `use_saved_gpu` (default false). Existing node IDs, input/output names, ordinal and auto routes are retained. The option requires `device_index=-1`; LLM requires the corresponding `-proof538` backend. No automatic fallback, no download or external ComfyUI service.
+- LLM reads the normal AVS physical preference (`normal-cuda552.txt`) and uses the existing CUDA UUID, Vulkan PCI/deviceUUID join or Metal boot/registryID worker. Parent passes the expected identity to the owned subprocess; the worker checks the preference before and after inference, checks native identity using the existing proof path, and emits the physical identity in the receipt. Parent checks the current preference and receipt before accepting the output. Missing or reset preferences, invalid/ambiguous identities and backend/ordinal conflicts fail closed.
+- Whisper reads the selected CUDA UUID or Metal boot identity from the normal `model-selection.json`, forwards it to the existing native inference worker and rejects changes to the selection record during inference. No Vulkan physical identity on the older pinned Whisper API; existing Vulkan ordinal path remains. Metal boot and singleton constraints remain. No worker runtime ABI or profile change, no change to mobile, Manager or Foundation source. Existing native worker verification from 00.553 is required.
+
+## Verification
+- `Tests/comfy_saved_gpu554.py`: 17 passed (6 new, 11 inherited); actual host C++ compilation with controlled GGML/Vulkan/Metal fixtures and owned subprocesses, including complete setup-to-Comfy node paths for Vulkan and Metal, ordinal reorder, mismatch rejection, cleanup, saved preference change before execution, invalid records, receipt tampering and CUDA selector mock. No actual GPU/model inference measured.
+- Existing `comfy_native_*.py`: 35 passed. Python source and ZIP exact-base materialization checked. Flutter/Rust, full upstream GPU builds, real hardware/models, official ComfyUI integration, APK/IPA not tested. No claim of independent GPU kernel trace, distributed multi-GPU execution, mobile GPU identity or Metal persistence across reboot. Manager registry sync and mobile Python reinitialization remain outstanding.

@@ -1,0 +1,5 @@
+# AVS Next .862: explicit bone Action retargeting
+
+Copy or export an Action from a source clip. Paste or import it in another rig. If the rig is not identical, the app requests an explicit one-to-one mapping with coherent parent relationships. Use optional unique same-name suggestions, inspect the target mesh at three points, bake an independent Action, and place it with the usual Action Layer dialog and shared timeline. Source and existing target keys are not changed.
+
+Blender 5.4 Alpha reference: makesrna/intern/rna_constraint.cc LOCAL_WITH_PARENT and LOCAL_OWNER_ORIENT around lines 200-218. AVS transfers key transforms with minimal rest-vector rotation (rotation basis conjugation, with optional translation scaled by bone-length ratio; root translation uses the median of mapped child ratios). It preserves existing interpolation modes, but does not solve IK, differing hierarchy, unknown roll, opposite rest axes or non-uniform scale under an axis change. This writes AVS Actions, not .blend data.

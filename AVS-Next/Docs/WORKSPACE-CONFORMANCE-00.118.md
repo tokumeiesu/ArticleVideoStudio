@@ -1,0 +1,3 @@
+# Connected dock groups (00.118)
+
+Floating overlap components use clamped display geometry and strict rectangle intersection. The highest z-order member owns a sorted theme strip for all connected members, including indirectly connected cards. Raising a member preserves its rectangle and the ordering of the strip. Moving/resizing recomputes components; touching edges are not overlapping. Lower cards retain their single marker, avoiding duplicate strip hit targets. Fixed/floating mixed groups are not implemented. No changes to project state or OS adapters. Flutter tests added but SDK unavailable; Python reference and package verification are separate from actual widget execution.

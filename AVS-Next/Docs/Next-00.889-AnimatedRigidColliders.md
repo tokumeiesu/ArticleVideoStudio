@@ -1,0 +1,3 @@
+# AVS Next 00.889: Animated Rigid Colliders
+
+In 3D Modeling > Physics > Rigid Body for a fixed-size box or sphere, enable Passive > Animated. Existing placement translation and rotation from the shared timeline drive the collider with prescribed linear and angular motion; impacts cannot change its authored path. Select the simulated active objects (not the driver), use Preview and then Bake. The driver is not baked and retains its authored keys. New preview uses absolute placement pose including trim, not parented/relative/looped keys, animated scaling, teleportation, deforming mesh or dynamic hull. Existing collisions and fixed passive behavior are unchanged.

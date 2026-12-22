@@ -1,0 +1,7 @@
+# 00.640 Niji Live Physics
+
+- Existing live 2D generated RGBA source now accepts validated leaf SimplePhysics nodes. The existing renderer's normal Node/Part/Mask scope is unchanged; Grid/Path, bone metadata, special composites remain unsupported in the live renderer.
+- One transient 00.639 physics session per live source, after Ratio/manual input, before RGBA paint. Chained drivers use the existing dependency layers. Driven parameters override tracking/manual values and are indicated as automatic in the live controls. Input sliders cannot manually write those parameters.
+- Existing 33 ms capture poll keeps running physics even when input is unchanged; static models retain the previous frame cache. First frame/reset uses dt=0; ordinary steps are capped at 50 ms, gaps >250 ms or backwards time reset the simulation. This is real-time capture time, not timeline seek simulation. Existing generated source placement and latest-frame registry are reused for timeline composition/live output.
+- Invalid/duplicate/cyclic drivers and runtime errors stop source with a diagnostic; unassigned or disabled drivers remain inert. No model writes. Reset also clears tracking smoothing. Each source is independent.
+- Python references check timing/cache/wiring, not execution of Dart. Flutter regression tests added; Flutter SDK absent in packaging environment. No actual playback, recording, broadcasting, performance or device validation. Normal non-live 2D clips, deterministic offline export, camera tracking and live Grid/Path remain pending.

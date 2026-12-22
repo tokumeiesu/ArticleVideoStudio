@@ -1,0 +1,6 @@
+# Next00.442 — Pitch-preserving clip speed and direct index staging
+
+- Adds optional placement-local preserve_pitch to the existing speed dialog (default off for compatibility). Common mixer applies bounded stereo-linked WSOLA grains (480-frame hop, ±240-frame search) to audio and indexed video with non-unit speed, including linear ramps. Existing fades, source mapping, undo, and shared preview/export paths are retained. Reads are restricted to the clip source range. On a seek or loop wrap, the overlap history is reset and primed from the preceding grain. Audio near a seek or trim boundary may differ from continuous playback; waveform display is still source-based. 0.5–2x recommended; quality at extreme speeds and CPU performance on real devices not verified.
+- Fixes separated video audio duration metadata using the actual indexed PCM byte count, not optional duration_ms.
+- Desktop AVD import stages timestamps directly in final layout, patches the header using the same open handle, then appends PCM. Eliminates an intermediate timestamp file and its re-copy. Still performs full decoder walk and PCM indexing; not lazy import. The final file remains private until validated.
+- Host reference tests and existing regressions run separately; no Rust/Flutter SDK or GPU/device verification here.

@@ -1,0 +1,6 @@
+# Next00.445 — Generated Video Review
+
+- Preview the exact bounded silent DIB AVI returned by native generation; no external codec or second file. Loop playback uses a monotonic stopwatch, drops intermediate requests while a frame is decoding, and releases image/codec/buffer resources. Frame seeking and explicit pause are available. Preview is separate from the project transport; it does not change timeline position.
+- Keep at most two unregistered generated videos per project, rejecting a third generation instead of silently replacing a previous output. Register or discard a result to make room. Export original AVI without consuming the result; direct drag/drop remains unchanged. The existing maximum generated output size remains 64 MiB per result; no model capacity limit has been added.
+- Show image/video model admission record status separately, refresh after setup or generation and via refresh button. This is a lightweight record check, not a substitute for model integrity/inference validation.
+- Host tests compare independent reference conversion of the actual native AVI fixture against FFmpeg RGBA output, test malformed AVI and inspect UI wiring. Flutter SDK tests are provided but must be executed in the product build environment. This is not general video decoding, real-model inference validation, music/3D generation, or GPU zero-copy playback.

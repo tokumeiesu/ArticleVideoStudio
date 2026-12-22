@@ -1,0 +1,2 @@
+# Single-copy GPU preview isolate handoff
+For Linux and other platforms using the shared readback fallback, Flutter now snapshots AVS-owned native RGBA memory directly into TransferableTypedData while the backing allocation is still live. The intermediate Uint8List.fromList copy is removed; one snapshot into transfer storage remains. Main-isolate ownership, output-on-success, exported pixel format, dimensions, rendering, fallback, ABI and native texture transports are unchanged. This is not zero-copy: GPU readback and Flutter upload remain.

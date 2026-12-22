@@ -1,0 +1,3 @@
+# AVS Next 00.894: Nomad-style Controls
+
+The Nomad Sculpt-style dock uses a dark peripheral toolbar layout, a six-column expandable toolbox, and anchored controls for symmetry, stroke, view, and history. The available brushes, axes, and local viewport controls are connected to the same sculpt document and shared timeline as 00.893. Unsupported tools are unavailable; this is not a full Nomad Sculpt tool port. Reference screenshots and manuals: https://nomadsculpt.com/manual/ja/gettingstarted , https://nomadsculpt.com/manual/ja/tools , https://nomadsculpt.com/manual/ja/symmetry , https://nomadsculpt.com/manual/ja/stroke and https://nomadsculpt.com/manual/ja/camera .

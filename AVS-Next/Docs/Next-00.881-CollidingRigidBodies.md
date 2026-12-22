@@ -1,0 +1,3 @@
+# AVS Next 00.881: Colliding Rigid Bodies
+
+In 3D Modeling, select the unparented placements and open Physics → Colliding Rigid Bodies. Choose sphere or world-aligned box, size, mass, bounciness, friction and initial velocity per body, and optionally add a passive horizontal floor. Bake To Keyframes writes position curves together to the existing timeline. Active bodies exchange normal and friction impulses, not just independent falls. Existing independent baking remains available. Existing position keys are not overwritten. Rotation, arbitrary meshes, live caches, cloth and fluids are not part of this release.

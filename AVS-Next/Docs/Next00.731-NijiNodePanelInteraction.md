@@ -1,0 +1,13 @@
+# Next00.731 — Niji Node Panel Interaction
+
+Fixed cumulative baseline: Next00.730-NijiPhysicsFrameRecovery. All updates in this series must be generated against the unchanged 00.730 manifest until the user changes the baseline.
+
+Upstream comparison: https://raw.githubusercontent.com/nijigenerate/nijigenerate/main/source/nijigenerate/panels/nodes.d (retrieved 2026-12-14), `filterNodes`, `treeAddNode`, `Reverse Node Order`, `Follow Selection`, `incFocusCamera`. The existing common AVS Nodes/Resources panel is the implementation target, not a new dock. This is a Flutter adaptation, not a claim of pixel-perfect upstream parity.
+
+- Search is case-insensitive, retains ancestors of matching nodes, temporarily expands matching paths, and restores the user's collapse state when the filter is cleared. A model switch clears the search field and its filter together. Empty results are explicit.
+- Reverse Node Order reverses sibling order recursively, not the global preorder, authored tree, or z-sort. Follow Selection is off by default and scrolls a displayed selected row to the upper quarter of the list, including previously unbuilt rows. It does not force hidden branches open. These toggles are dock-view state only, not authored model fields.
+- The node row uses a type icon and tooltip, dimmed for disabled nodes. Clicking the already-selected node in ordinary model mode focuses its subtree geometry via the existing viewport matrix; the same common part selection and Inspector remain connected. Empty or invalid geometry leaves the camera alone.
+- To avoid incorrect visual-vs-canonical insertion while filtering or reversing, hierarchy D&D is disabled in those display modes; turn them off for normal reparenting. This is a deliberate AVS safety restriction, not upstream equivalence. Existing edit and save guards remain. Multi-node selection, node context menus, and exact upstream rendering are not implemented here.
+- The 00.730 Physics recovery and GPU code are unchanged. No new OS-specific GUI, asset schema, or changes to project save/undo, common folder resolution or timeline.
+
+Validation: 512 randomized hierarchies × 4 filters × 2 orderings = 4,096 comparisons against independent path-based oracle; new Python suite and Dart source gate pass. Earlier 608/671 relevant tests pass with upstream archive-dependent tests skipped. 728's upstream archive is missing (two numerical tests pass, one error); 729/730 reference suites pass. Full static package check stops at the preexisting raster_preview `requiresBlend:hasBlend` assertion. Three new Dart tests are supplied but not executed: Flutter/Rust SDK and devices unavailable. No GPU, runtime, Flutter compile, or real visual parity confirmation claimed.

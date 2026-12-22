@@ -1,0 +1,2 @@
+# Whisper source parity
+Pin the official whisper.cpp v1.8.3 commit 2eeeba56e9edd762b4b38467bab96c2517163158 across desktop CPU, newly built desktop GPU, and Android/iOS. Existing validated GPU builds from v1.7.6 can still run; recheck/setup builds the new profile alongside it. The transcript and JIZURA playhead remain unchanged. Never extend a transcript interval to match a different backend or the end of the file. Hardware and backend can still lead to different decoding results.

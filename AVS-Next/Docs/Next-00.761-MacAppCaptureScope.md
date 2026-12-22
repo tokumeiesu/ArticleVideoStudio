@@ -1,0 +1,2 @@
+# macOS app-only screen capture
+The common capture dialog now connects app, window and display selections to exactly one ScreenCaptureKit picker mode. The default for the compatible macOS runner is app-only. Selecting an app does not offer a display in the picker. Cancelling never widens scope. An earlier native runner still has the generic system picker; restricted modes cannot be requested on it. iOS ReplayKit remains AVS-only.

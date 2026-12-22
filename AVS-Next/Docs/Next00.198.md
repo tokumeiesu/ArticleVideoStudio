@@ -1,0 +1,6 @@
+# Next00.198 — DawBusRouting
+Base: Next00.197. Retain Manager 3.57 preflight and State lifecycle guard. Reference: Foundation05.39 StudioDawBus379.cs, StudioDawRouting375.cs, WorkspaceWindow.DawBus367.cs, StudioDaw357.cs.
+- Port group path gain and wet-only two-tap delay return (0.45/0.30 weights, 48 frames/ms), up to 32 groups and 32 returns, nested outputs, cycle rejection, lane send levels. Project journal, undo/redo, lane deletion cleanup. Old projects default to MAIN. Shared BlockMix for playback and export. Fixed ring only for active sends. Route edits stopped-only; existing live lane controls retained. No bus inserts, separate bus meters, seek pre-roll or automatic export tail extension.
+- Port chord voicing and four-beat chord score with rests, root/quality/bass/extensions. Creates normal MIDI at current cursor in root scope, current BPM, chord metadata, existing piano roll. Fixed four beats and initial BPM as legacy, no realtime chord follow or exhaustive chord label recognition.
+- OpenUtau and legacy Daw367 native host not connected. No new dependencies, no replacement PCM device path.
+- Rust/Flutter tests added, SDK unavailable; independent Python scheduling and static checks executed, not native tests.

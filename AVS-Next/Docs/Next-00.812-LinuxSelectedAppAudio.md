@@ -1,0 +1,3 @@
+# Linux X11 selected application audio
+The shared Screen/App Capture dialog now offers selected-application playback on X11 with an actual local PulseAudio daemon. It binds the selected window PID to exactly one playback stream, then selects the sink monitor for that stream using pa_stream_set_monitor_stream before opening the connection. It does not open a default source, desktop mix, or microphone. A missing, ambiguous, replaced, or moved stream stops audio independently of video. Current scope is same-PID audio, not child-process trees, PipeWire emulation, Wayland windows or additional devices.
+PulseAudio API: https://github.com/pulseaudio/pulseaudio/blob/master/src/pulse/stream.h

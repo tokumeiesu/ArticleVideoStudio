@@ -1,0 +1,2 @@
+# Next00.179 — BatchDiagnosticRepair
+Latest 00.178 user analyzer: 0 errors, 11 warnings, 102 informational notices; warnings fixed in six Dart files (including test). Informational deprecations not migrated wholesale. Explicit Builder collects independent Rust test/build and Flutter analysis/test failures before stopping; no failed candidate published. Launch remains a separate Manager route. Actual Flutter/Rust SDK unavailable in authoring environment; synthetic failure tests only. No new dock parity claims.

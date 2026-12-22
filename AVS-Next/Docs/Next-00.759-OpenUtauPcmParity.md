@@ -1,0 +1,2 @@
+# Adapter PCM compatibility
+The existing Vocal instrument actions now admit PCM16 mono or stereo from OpenUtau adapters at 22.05, 24, 32, 44.1 or 48 kHz. Before phrase caching, live preview and timeline composition, output is converted locally to 44.1 kHz stereo. Canonical PCM passes through unchanged. No host command is used for the resampling. Desktop bridge still records source WAV format, signal and hash; mobile uses the same Dart RIFF validator. No new voicebanks or DSP runtime are bundled.

@@ -1,0 +1,5 @@
+# Next00.629 — Niji Two Bone IK
+
+Existing `DepthBone → Deform Key (FK / IK)` dialog: select a child bone with a connected parent, enable Spatial FK and 2-Bone IK (XY), then tap/drag the target in the chain canvas. The reverse-bend toggle selects the other analytic solution. The ordinary textured preview and selected-key save path remain unchanged. Targets outside the reachable annulus are clamped without stretching. The UI displays target residual. A failed solve does not change the previous pose. Existing key replacement still requires explicit permission.
+
+The attached nijigenerate `doc/bone.md` lists IK as a later task, not a completed reference solver. This is a restricted AVS analytic implementation, not a port of nijigenerate IK. Supports connected two-link planar rest chains, Z hinges, no child translation or nonplanar poses. Unsupported constraints are refused. Existing spatial FK remains available. No new INP fields. No automatic multi-key pose bake, GPU IK, arbitrary-length chains or joint-angle limits. CPU reference tests are distinct from actual Flutter execution. Flutter test cases included but SDK unavailable.

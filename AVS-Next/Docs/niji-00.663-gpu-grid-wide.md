@@ -1,0 +1,7 @@
+# 00.663 GPU Grid Wide
+
+- Direct single GridDeformer with 2–8 controls per axis (rectangular, nonuniform), including static and dynamic sampling under the existing CPU-agreement guard. 2×2 retains PMD5; 2–4 per axis retains PMD6. Larger grids use PMD7 mode 3.
+- PMD7 = existing PMD6 header/body, per-draw 64-byte grid coefficients, per-draw 160-byte small lattice, then per-draw 576-byte wide lattice. Inactive blocks are zero. Wide lattice: 8 normalized X, 8 normalized Y, up to 64 packed XY offsets, all little-endian float32. The Rust decoder checks exact lengths, finite values, normalized axes, >=0.05 minimum normalized spacing, dimensions and zero padding. Existing FFI symbol and old formats remain.
+- GPU uniform extends the previous 256-byte structure to 832 bytes. Wide cell lookup uses binary search (at most 3 iterations per axis), then bilinear interpolation. Both normal and mask geometry use the same vertex shader. Rust frame accounting uses actual Part/Mask struct sizes rather than the old estimate.
+- No file-format changes. CPU evaluation/precision comparison is intentionally retained; nested grids and axes above 8 fall back. CPU pose comparison is not a GPU runtime test.
+- New independent Python tests: 2,000 random transformed lattices across all 40 newly supported rectangular shapes, binary vs linear cell lookup and bounds, wire/padding validation, source wiring. Flutter and Rust tests added; SDKs unavailable here, so compile, shader validation and actual GPU timing are unverified.

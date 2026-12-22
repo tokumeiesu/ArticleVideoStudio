@@ -1,0 +1,2 @@
+# Explicit Whisper source language
+The common Media Analysis dock can fix the transcription language per run, including all of its chunks. Auto remains the default. Windows/Linux/macOS CPU and GPU paths and Android/iOS CPU and GPU adapters accept the same fixed language codes. A multilingual model is required for non-English settings. Existing desktop GPU artifacts still accept auto and require a Settings recheck to install the language-aware worker; older mobile binaries still use auto but must be rebuilt for explicit language.

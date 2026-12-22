@@ -1,0 +1,5 @@
+# AVS Next .865: GLB/glTF morph target and animated weight interchange
+
+The existing 3D GLB/glTF import and export commands now preserve editable Basis-relative position targets, names, default weights and a weights animation channel. Skinned models evaluate morphs first and skin second using one asset clock. The standard timeline adopts the longer of the shape and bone motion ranges. Animation export can bake shape-only or combined tracks and does not modify the model or project.
+
+Blender source reference: io_scene_gltf2/blender/exp/animation/sampled for sampled armature transforms and shape-value channels; the fixture is generated with Blender 4.5.15 using scene animation, a mixed-weight skin and two morph targets including sparse position storage. Supported: one mesh, one combined animation, up to 16 morphs, weights in [0,1], and embedded buffers. Static morphs are also supported. Source custom normal/tangent morph deltas are not retained; AVS derives normals from deformed geometry. CUBICSPLINE, multiple animation clips, external buffer/image files, and unsupported skeletal transforms remain outside this version.

@@ -1,0 +1,2 @@
+FilmCraft, crates/project/src/caption.rs lines 55–118 (CaptionAlign, CaptionAnchor, CaptionStyle); unmodified excerpt, plus AVS module glue. Local filmcraft-main.zip SHA-256 e30a713b4b50a182937ad3a0bd429e405555f53ef58738bbef7ed06e263dc172. No FilmCraft logos, fonts or system font files redistribute with this update.
+00.945: graphic.rs lines 195–240 and 254–262, appearance types and active stroke predicate; module braces are adapter glue. Existing MIT/Apache/NOTICE apply.

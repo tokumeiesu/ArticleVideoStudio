@@ -1,0 +1,82 @@
+name: avs_next
+description: ArticleVideo Studio Next common GUI
+publish_to: none
+version: 0.1.0+200
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  ffi: ^2.1.4
+  crypto: ^3.0.6
+  xml: ^6.5.0
+  flutter_soloud: 5.5.2
+  record: 6.1.2
+  file_selector: ^1.0.3
+  path_provider: ^2.1.5
+  url_launcher: ^6.3.2
+  webview_all: 1.5.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  shaders:
+    - shaders/photo_tone402.frag
+    - shaders/photo_tone_levels429.frag
+    - shaders/photo_tone_color429.frag
+    - shaders/photo_tone_channels429.frag
+    - shaders/photo_tone_mix429.frag
+    - shaders/photo_tone_filter429.frag
+    - shaders/photo_tone_selective429.frag
+    - shaders/photo_tone_lookup429.frag
+  assets:
+    - assets/jizura/jizura836.html
+    - assets/jizura/catalog837.json
+    - assets/jizura/styles/
+    - assets/deck/blank565.pptx
+    - assets/environment/niji_tracker697_install.py
+    - assets/environment/niji_tracker697_source.zip
+    - assets/environment/niji_preview699.hpp
+    - assets/environment/inference_budget.py
+    - assets/environment/diffusion_job.py
+    - assets/environment/diffusion/
+    - assets/environment/llama_install.py
+    - assets/environment/llama_job.py
+    - assets/environment/llama_desktop538.py
+    - assets/environment/llama_proof/
+    - assets/environment/gpu_identity553/
+    - assets/environment/runtime_install.py
+    - assets/environment/whisper_job.py
+    - assets/environment/whisper_desktop531.py
+    - assets/environment/whisper/
+    - assets/environment/aivis_install.py
+    - assets/environment/aivis_run.py
+    - assets/environment/voice_worker.py
+    - assets/embedded_python/
+    - assets/ai_runtime/workflow.py
+    - assets/daw_runtime/score_bridge.py
+    - assets/daw_runtime/Daw367/plugin.py
+    - assets/daw_runtime/MidiR121/worker.py
+    - assets/daw_runtime/MidiR128/worker.py
+    - assets/daw_runtime/MidiR129a/openutau.py
+    - assets/daw_runtime/MidiR129a/expression.py
+    - assets/daw_runtime/Daw364/pitch.py
+    - assets/daw_runtime/Daw364/analysis.py
+    - assets/daw_runtime/DawMidi/record.py
+    - assets/environment/voice_run.py
+    - assets/environment/voice_pack433.py
+    - assets/daw_runtime/openutau_admission.py
+    - assets/daw_runtime/openutau_install.py
+    - assets/daw_runtime/teto_probe.py
+    - assets/daw_runtime/PythonVoiceR117/teto_speech.py
+    - assets/daw_runtime/OpenUtauR128/AvsCoreRenderR128.cs
+    - assets/daw_runtime/OpenUtauR128a/AvsHeadlessR128a.cs
+    - assets/daw_runtime/OpenUtauR128a/AvsOpenUtauHost.csproj
+    - assets/daw_runtime/OpenUtauR128a/Program.cs
+    - assets/daw_runtime/OpenUtauR128a/prepare.py
+    - assets/daw_runtime/OpenUtauR129e/manage.py
+    - assets/daw_runtime/OpenUtauR130d/gui_bridge.py
+    - assets/daw_runtime/OpenUtauR141c2/voicebanks.py

@@ -1,0 +1,2 @@
+# Windows Aivis data ownership
+Official AivisSpeech Engine 1.2.0 resolves Windows data via platformdirs known folders, not APPDATA alone. AVS now passes platformdirs 4.9.6 override values for roaming and local AppData only to its child process, pointing at the existing AVS managed data area. It does not change registry paths, Windows settings, or copy a standalone voice library. Read-only model files are not shipped in the update. The Linux/macOS routes and the shared GUI are unchanged.

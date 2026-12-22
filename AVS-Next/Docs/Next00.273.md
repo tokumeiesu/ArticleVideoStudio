@@ -1,0 +1,15 @@
+# Next00.273-iOSBundledWhisper
+
+Exact-base 00.272 -> 00.273. Common Settings remains the only environment catalogue. No external ASR server or executable downloads on iOS.
+
+## Implementation
+- Reuse Foundation05.39 `Common/OsAdapters/Apple/AvsWhisper340.c` (only change `cp.use_gpu=false` to match the CPU-only build). Legacy Apple ABI 34002. The fixed source commit is the same as Next272's E10d build, not a newly chosen moving tag.
+- Move the Android272 bounded RIFF/PCM/JSON job adapter into `Core/native_whisper/AvsWhisperJob272.cpp`, select the old Android or Apple ABI at compile time. Reuse the same job ABI 272, 300-second/4-thread limits, timestamp checks, cancellation marker, mutex and model release. No duplicated common GUI.
+- macOS host iPhoneOS CMake build: ARM64, iOS 16+, CPU, static dependency linkage and only file-job symbols exported. Validate device Mach-O, dependency allowlist, framework metadata, source/license record, exported ABI and install name. Attach the framework to the unsigned app before signing; the existing signing process must sign all nested frameworks. No simulator route or Windows Apple cross-build.
+- iOS FFI loader opens only the bundled AvsWhisper framework. Reuse common fixed tiny/base model metadata, SHA-256/Range download, silent PCM probe, model selection and time-coded media analysis/SRT. No changes to desktop 600-second route.
+- Reuse R99 cooperative interruption and retained partial data behavior. Common environment task coordinator now exposes opt-in cancel callbacks. Only mobile Whisper setup registers one in this update. Settings stop action closes active HTTP client or writes the native probe cancellation marker, waits for completion, keeps partial file and does not publish a successful selection. Once commit begins, cancellation is disabled. Existing model record stays until successful probe and atomic replacement. Other installers are not falsely advertised as cancellable.
+
+## Tests and limits
+- `Tests/environment273_ios_whisper.py`: 7/7, compile actual Apple C bridge and common C++ job with fixture Whisper API; validate Unicode PCM/times/empty result/cancellation/lease/release; simulated device Mach-O framework attach, invalid simulator/minimum OS/image type and license change rejected.
+- `Tests/environment272_android_whisper.py`: 7/7 after shared adapter move. `environment257_reference.py`: pass (fixture desktop CLI/model/mock HTTPS). `platform_adapters.py`: 6/6, `flutter_lifecycle_guard.py`: 3/3 (static). New Flutter cancellation coordinator test is source-only (no Flutter/Dart available).
+- Official source fetch/build, Xcode link, exported-symbol/install-name checks against actual iOS binary, signing, device inference, Dart cancellation/download execution, full Flutter/Rust compilation and full regression suite are NOT run. Real-model accuracy and Metal/NPU are unverified/not enabled. iOS CPU inference availability on device is not established by these tests. CMake/Git/Xcode SDK and internet are required during iOS build.

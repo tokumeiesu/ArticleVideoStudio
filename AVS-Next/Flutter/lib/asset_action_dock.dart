@@ -1,0 +1,40 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'core.dart';
+import 'dock_services.dart';
+import 'timeline_key_editor.dart';
+
+Widget buildAssetActionDock(String placement)=>const AssetActionDock();
+const actionProperties=['opacity','rotation.z','scale.x','scale.y','color.r','color.g','color.b','emission'];
+List<Json> actionList(Json asset)=>(((asset['legacy'] as Map?)?['asset_actions'] as Map?)?['actions'] as List? ??const []).cast<Json>();
+List<Json> actionTracks(Json a)=>(a['tracks'] as List).cast<Json>();
+List<Json> actionKeys(Json t)=>(t['keys'] as List).cast<Json>();
+double sampleActionTrack(Json t,int ms){final keys=actionKeys(t);if(ms<=keys.first['millisecond'])return (keys.first['value'] as num).toDouble();for(var i=1;i<keys.length;i++){final a=keys[i-1],b=keys[i];if(ms>(b['millisecond'] as int))continue;final p=keyProgress(a['ease_out'] as String? ??'linear',(ms-(a['millisecond'] as int))/((b['millisecond'] as int)-(a['millisecond'] as int)));return (a['value'] as num).toDouble()+((b['value'] as num)-(a['value'] as num))*p;}return (keys.last['value'] as num).toDouble();}
+class AssetActionDock extends StatefulWidget{
+ const AssetActionDock({super.key});
+ @override State<AssetActionDock> createState()=>_AssetActionDockState();
+}
+class _AssetActionDockState extends State<AssetActionDock>{
+ String? active;int local=0;
+ void save(DockServices s,Json asset,List<Json> actions)=>s.command({'op':'set_asset_actions','id':asset['id'],'library':{'version':1,'actions':actions},'expected_revision':s.snapshot['revision']});
+ void upsert(DockServices s,Json asset,Json a){final list=actionList(asset);save(s,asset,[for(final x in list)x['id']==a['id']?a:x,if(!list.any((x)=>x['id']==a['id']))a]);}
+ Future<void> editAction(DockServices s,Json asset,Json? old)async{
+  var name=old?['name'] as String? ??'新しい動作',event=old?['event'] as String? ??'OnEvent',duration=(old?['duration_ms']??1000).toString();
+  final result=await showDialog<Json>(context:context,builder:(ctx)=>AlertDialog(title:Text(old==null?'動作を作成':'動作の設定'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextFormField(initialValue:name,decoration:const InputDecoration(labelText:'名前'),onChanged:(v)=>name=v),TextFormField(initialValue:event,decoration:const InputDecoration(labelText:'イベント'),onChanged:(v)=>event=v),TextFormField(initialValue:duration,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'長さ（ms）'),onChanged:(v)=>duration=v)]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:(){final d=int.tryParse(duration);if(d!=null&&d>=1&&d<=600000&&name.trim().isNotEmpty&&event.trim().isNotEmpty){final random=Random.secure();Navigator.pop(ctx,{'id':old?['id']??List.generate(32,(_)=>random.nextInt(16).toRadixString(16)).join(),'name':name,'event':event,'duration_ms':d,'tracks':old?['tracks']??[]});}},child:const Text('保存'))]));
+  if(!mounted||result==null)return;upsert(s,asset,result);setState((){active=result['id'] as String;local=0;});
+ }
+ Future<void> editKey(DockServices s,Json asset,Json a,{String? oldProperty,Json? oldKey})async{
+  var property=oldProperty??actionProperties.first,ms=(oldKey?['millisecond']??local).toString(),value=(oldKey?['value']??1).toString(),mode=oldKey?['ease_out'] as String? ??'linear';
+  final result=await showDialog<Json>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('素材固有キー'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<String>(value:property,isExpanded:true,items:[for(final x in actionProperties)DropdownMenuItem(value:x,child:Text(x))],onChanged:(v){if(v!=null)update(()=>property=v);}),TextFormField(initialValue:ms,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'局所時刻（ms）'),onChanged:(v)=>ms=v),TextFormField(initialValue:value,keyboardType:const TextInputType.numberWithOptions(signed:true,decimal:true),decoration:const InputDecoration(labelText:'値'),onChanged:(v)=>value=v),DropdownButton<String>(value:mode,isExpanded:true,items:[for(final x in keyEaseLabels.entries)DropdownMenuItem(value:x.key,child:Text(x.value))],onChanged:(v){if(v!=null)update(()=>mode=v);})]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:(){final t=int.tryParse(ms),v=double.tryParse(value);if(t!=null&&v!=null&&v.isFinite&&t>=0&&t<=(a['duration_ms'] as int))Navigator.pop(ctx,{'property':property,'key':{'millisecond':t,'value':v,'ease_out':mode}});},child:const Text('保存'))])));
+  if(!mounted||result==null)return;final tracks=<String,List<Json>>{for(final t in actionTracks(a))t['property'] as String:List.of(actionKeys(t))};
+  final target=result['property'] as String,k=result['key'] as Json;
+  if(oldKey!=null&&oldProperty!=null)tracks[oldProperty]?.removeWhere((x)=>x['millisecond']==oldKey['millisecond']);
+  final keys=tracks.putIfAbsent(target,()=>[]);if(keys.any((x)=>x['millisecond']==k['millisecond'])){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('同じチャンネルにキーが存在します。')));return;}
+  keys.add(k);keys.sort((a,b)=>(a['millisecond'] as int).compareTo(b['millisecond'] as int));upsert(s,asset,{...a,'tracks':[for(final e in tracks.entries)if(e.value.isNotEmpty){'property':e.key,'keys':e.value}]});
+ }
+ void deleteKey(DockServices s,Json asset,Json a,String property,int ms){final tracks=[for(final t in actionTracks(a))if(t['property']!=property)t else {...t,'keys':actionKeys(t).where((k)=>k['millisecond']!=ms).toList()}];upsert(s,asset,{...a,'tracks':tracks.where((t)=>(t['keys'] as List).isNotEmpty).toList()});}
+ @override Widget build(BuildContext context){final s=DockServices.of(context);final assets=s.items('assets').where((a)=>a['id']==s.selectedAssetId).toList();if(assets.isEmpty)return const Center(child:Text('素材プールから対象素材を選択してください。'));final asset=assets.single,actions=actionList(asset);final selected=actions.where((a)=>a['id']==active).toList();final a=selected.isNotEmpty?selected.first:(actions.isEmpty?null:actions.first);final enabled=s.writable&&!s.playing;final duration=(a?['duration_ms'] as int?)??1;final at=local.clamp(0,duration).toInt();
+ return ListView(padding:const EdgeInsets.all(8),children:[Text(asset['name'] as String,style:Theme.of(context).textTheme.titleMedium),Row(children:[Expanded(child:DropdownButton<String>(isExpanded:true,value:a?['id'] as String?,hint:const Text('動作を選択'),items:[for(final x in actions)DropdownMenuItem(value:x['id'] as String,child:Text(x['name'] as String,overflow:TextOverflow.ellipsis))],onChanged:(v)=>setState((){active=v;local=0;}))),IconButton(tooltip:'動作を追加',onPressed:enabled&&actions.length<32?()=>editAction(s,asset,null):null,icon:const Icon(Icons.add))]),if(a!=null)...[Text('${a['event']} / ${a['duration_ms']} ms'),Row(children:[IconButton(tooltip:'動作設定',onPressed:enabled?()=>editAction(s,asset,a):null,icon:const Icon(Icons.edit)),IconButton(tooltip:'動作を削除',onPressed:enabled?()=>save(s,asset,actions.where((x)=>x['id']!=a['id']).toList()):null,icon:const Icon(Icons.delete_outline)),IconButton(tooltip:'局所キー追加',onPressed:enabled?()=>editKey(s,asset,a):null,icon:const Icon(Icons.diamond_outlined))]),Text('局所プレビュー $at ms（再生ヘッドと独立）'),Slider(value:at.toDouble(),max:duration.toDouble(),onChanged:(v)=>setState(()=>local=v.round())),for(final t in actionTracks(a))...[
+ Text('${t['property']} : ${sampleActionTrack(t,at).toStringAsFixed(4)}'),Wrap(children:[for(final k in actionKeys(t))ActionChip(label:Text('◆ ${k['millisecond']}'),onPressed:()=>setState(()=>local=k['millisecond'] as int))]),for(final k in actionKeys(t))ListTile(dense:true,title:Text('${k['millisecond']} ms  ${k['value']}'),subtitle:Text(keyEaseLabels[k['ease_out']]??'線形'),onTap:enabled?()=>editKey(s,asset,a,oldProperty:t['property'] as String,oldKey:k):null,trailing:IconButton(tooltip:'キーを削除',onPressed:enabled?()=>deleteKey(s,asset,a,t['property'] as String,k['millisecond'] as int):null,icon:const Icon(Icons.close,size:16)))],const Text('素材固有動作の定義と局所評価です。イベントからの実行・映像反映は未移植です。')]]);
+ }
+}

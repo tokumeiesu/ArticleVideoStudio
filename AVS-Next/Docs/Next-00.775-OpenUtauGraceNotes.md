@@ -1,0 +1,2 @@
+# OpenUtau short-note parity
+The shared DAW had imposed the speech engines' 39-tick (about 41 ms) minimum on OpenUtau before either native adapter saw an edited MIDI score. The OpenUtau path now retains notes of 10–38 render ticks, matching the Classic renderer on desktop and mobile. Conversion honors the DAW tempo map, and it never stretches or merges a short lyric. The lower-than-10 safety gate and the speech-provider minimum are unchanged. Voicebank and trial outputs are not bundled.

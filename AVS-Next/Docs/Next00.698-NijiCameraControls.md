@@ -1,0 +1,10 @@
+# Next00.698 — Niji Camera Controls
+
+Fixed cumulative source baseline: Next00.676. Prior target: Next00.697.
+
+- Use the supplied nijiexpose `native/tracker/embedded.h` and `embedded.cpp` synchronous `nt_devices` ABI to enumerate index/name pairs on an isolate. Copy borrowed names synchronously and release the callback and SDL subsystem reference in `finally`. No camera opened by discovery; no native preview or global keyboard hook.
+- Reuse the existing SDK/model validation before discovery, and serialize discovery against capture and installation. Select by name/index in the existing Tracking panel, show empty/error states, and require refresh/reselection after a changed device list. Recheck the selected index/name immediately before capture. Index/name is not a persistent hardware identity; identical names and hotplug races remain limitations.
+- Optional AVS-only session-local head neutral offset, explicitly enabled by the user during a fresh face sample. Subtract position and wrap Euler-angle differences. Preserve expression and gaze channels and missing samples. Reset smoothing on calibration/reset; discard the offset on stop/new session. This is not full quaternion-space calibration or an upstream calibration port.
+- Keep the existing one-tap install route. First Start with no device list discovers devices, then explicit selection/Start opens capture. No separate dock.
+
+Verification: three Python independent tests passed: 100 compiled native fixture enumeration cycles (normal/empty/error/duplicate), 2,000 angular reference comparisons and source integration checks. Narrow Dart source gate 4/4. Niji regression 357 total: 349 passed, 7 skipped, 1 existing missing `/mnt/data/inochi2d-main.zip` error. Two Flutter tests added, not executed (Flutter/Dart SDK absent). Actual SDL enumeration, camera, MediaPipe, GUI and platform permission flow unverified. No native SDK rebuild, live video preview, automatic OS dependencies, mobile/macOS adapter, or INP2 changes in this release.

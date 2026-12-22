@@ -1,0 +1,6 @@
+# Next00.561 — DeckCraft Unified AI
+
+- DeckCraft Home/Insert ribbon groups, direct canvas text editing, common text format controls and basic AVSV shapes. No separate slide project or AI chat.
+- Slide requests are routed through the existing AI editing dock and local LLM job manager. Create a deck or edit one selected slide. Validate structured edits, project/revision/selection/time, locks and cancellation before publishing one common Core command; no partial edit on invalid batch.
+- Existing text is editable via recipe and rendered PNG backing, not native rich text. New basic shapes use AVSV when supported by shared placement bounds; legacy raster shapes remain raster. Full ribbon parity, rich text runs, advanced shapes, themes and animations remain open. General vector editor replacement may remove the slide-specific shape recipe; the vector asset itself remains editable.
+- Tests: Python source wiring/reference checks and existing independent geometry checks; new Rust and Flutter tests require toolchains not available in the packaging environment. Existing generation_agent435 source wiring assertion is stale on both 00.560 and this revision. No claim of actual GUI build or LLM inference validation.

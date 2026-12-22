@@ -1,0 +1,2 @@
+# Android GPU preview context reuse
+The existing Flutter preview path (Vulkan → AHardwareBuffer → EGL/GLES → SurfaceProducer) now keeps one EGL context and linked shader per preview worker, not per frame. Window surface, shared hardware buffer and imported texture are still released after each completed draw. Context loss and failed submission reset the cached state and follow the existing ordinary preview fallback. The encoder keeps its previous isolated context behavior. This does not change copy count or claim zero-copy.

@@ -1,0 +1,3 @@
+# AVS Next 00.920: multi-source highlight digest
+
+Select two or three existing audio/video placements with saved timed transcription. Open AI Edit, ask for available saved excerpts, and choose two or three in any order, including at least one from every selected clip. Review each exact source-file span and final destination time before committing to a new timeline lane. Supported fixed speed and source trims are preserved, and originals are untouched. This branch does not generate narration, synchronized captions or styled headings; the original single-source configuration is unchanged. New digests persist for ordinary/isolated range exports; their chapter sidecar can use ordinal names.

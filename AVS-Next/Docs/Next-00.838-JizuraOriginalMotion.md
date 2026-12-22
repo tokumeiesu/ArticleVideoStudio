@@ -1,0 +1,7 @@
+# Next 00.838 — Continuous original JIZURA motion
+
+Recommended/manual upstream looks now render consecutive 24 fps frames through the actual bundled JIZURA 0.14.0 Renderer. Opening frames, transitions, holds and the tail come from the original render clock. The app writes frames incrementally into a video-only indexed MJPEG AVI at 1280×720, using the normal AVS video path for the shared Play View, timeline and exports. AVS continues to own the source audio, so the video does not add a duplicate audio layer. This is a lossy transport and not a claim of byte-identical original MP4 output.
+
+Only one encoded frame at a time is retained. A small bounded seek index is kept, motion is capped at 86,400 frames or approximately 1 GiB of clip data, and an interrupted candidate is discarded without deleting the previous successful MV or user files. For a missing/incompatible WebView or an exceeded limit, the existing still/AVS path remains. The existing public project/timeline clips remain editable, and generation does not launch a second visual preview. The RNG is scoped to the source renderer session so paper textures and grain repeat with the same seed.
+
+With identical seed and no unbundled fonts, sampled JPEG frames at 0.500, 0.667 and 0.875 seconds in one scene matched the original renderer within both Windows Chromium and Linux/WSL WebKitGTK. Both predicted 292 frames in the reference film; only the selected time samples were compared. The rendered images between browsers still differ, and physical Apple/mobile execution was not verified.

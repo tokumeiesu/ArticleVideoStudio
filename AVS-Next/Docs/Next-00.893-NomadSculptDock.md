@@ -1,0 +1,3 @@
+# AVS Next 00.893: Nomad-style Sculpt Dock
+
+The 3D workspace has a new Nomad Sculpt-style dock grouped with Blender-style 3D Modeling. Choose either tab; both use the same focused scene, selection, model asset revision and shared timeline. Existing custom layouts are kept; the new dock can be added in the dock catalog. The Nomad-style first pass focuses on direct sculpt strokes with brush controls and camera gestures. Each accepted stroke uses AVS shared transaction history and does not add another timeline placement. The existing Blender workflow remains available. This is an initial implementation, not a full recreation of Nomad Sculpt. Reference: https://nomadsculpt.com/manual/ja/tools and https://nomadsculpt.com/manual/ja/camera .

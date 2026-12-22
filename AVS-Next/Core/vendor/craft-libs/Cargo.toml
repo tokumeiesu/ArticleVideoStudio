@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["crates/cms", "crates/color", "crates/color-transform", "crates/crop-geom", "crates/crw", "crates/develop", "crates/develop-model", "crates/metadata", "crates/raw", "crates/tiff", "crates/tracked", "crates/ui-macros", "crates/xml"]
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+[workspace.lints]
+[workspace.dependencies]
+craft-ui-macros = { path = "crates/ui-macros" }
+rayon = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+md5 = { package = "md-5", version = "0.10", default-features = false }
+thiserror = "2"
+craft-cms = { path = "crates/cms" }
+craft-color = { path = "crates/color" }
+craft-color-transform = { path = "crates/color-transform" }
+craft-crop-geom = { path = "crates/crop-geom" }
+craft-develop-model = { path = "crates/develop-model" }
+craft-metadata = { path = "crates/metadata" }
+craft-tiff = { path = "crates/tiff" }
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+serde_json = "1"
+craft-raw = { path = "crates/raw" }
+craft-crw = { path = "crates/crw" }

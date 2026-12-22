@@ -1,0 +1,2 @@
+# Android live recording hardware GPU-input preflight
+The normal recording route now sends the first video graph to the Android adapter before opening output. If its GPU resource can be prepared, the native encoder consumes that same resource in slot zero. If preparation is unsupported, the adapter opens the hardware codec in flexible YUV input mode and records the first slot through the existing RGBA path instead. It does not quietly select a software encoder, and a failure after submission is not retried as a duplicate frame. No zero-copy claim is made for RGBA fallback.

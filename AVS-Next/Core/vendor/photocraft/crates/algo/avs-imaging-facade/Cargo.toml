@@ -1,0 +1,9 @@
+[package]
+name="avs-photocraft-imaging-facade"
+version="0.1.0"
+edition="2024"
+[features]
+imaging=[]
+[dependencies]
+serde={version="1",features=["derive"]}
+[workspace]

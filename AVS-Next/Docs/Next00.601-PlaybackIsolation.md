@@ -1,0 +1,2 @@
+# 00.601 Playback isolation
+Fix Dart duplicate local live declaration in 00.599. Missing/corrupt clip audio and MIDI decode failures are isolated during preview. No changes to the editing project or verified audio hashes. Strict offline export remains separate. Logs include render binding recovery reasons. A fatal audio backend error falls back to visual clock, not sound. A missing vocal render detected only in the detached snapshot is not automatically removed from the editing project; reopening triggers existing recovery. Flutter/Rust runtime not verified here.

@@ -1,0 +1,13 @@
+# Next00.508 — Mobile Backend Session
+
+Base: Next00.507, Manager 3.61. No new SDK/tool requirements. Android app build continues on Windows/PowerShell; no change to WSL or Apple build routes.
+
+## Changes
+- Android's existing non-exported, separate same-UID CPython service has an explicitly approved `runSession` mode. The 120-second startup watchdog stays active until Flutter validates the atomic readiness receipt and sends `sessionReady`; the startup timer is then cancelled. `stopSession` sends a stop message to the bound service and awaits channel completion; a timeout unbinds the service. Service teardown kills its disposable process rather than attempting to finalize Python with upstream worker threads still running.
+- The existing source/GUI/pure-dependency snapshots, APK Torch origin checks and CPU tensor preflight remain mandatory. `mobile_backend_session508` runs the same official `main.py`, not a substitute API. It stays running after successful HTTP/WS/HTML checks. The short-lived 507 probe remains available.
+- A per-session random capability guards the aiohttp application's routes (including WebSocket) before startup. Initial loopback navigation exchanges the capability for an HttpOnly SameSite=Strict cookie via redirect. Exact Host and Origin checks reject unrelated requests. This is not a security sandbox or general-purpose authentication for network exposure; HTTP is loopback only, and cookies are not port-isolated. Do not navigate this WebView to other servers or expose it publicly.
+- The existing ComfyUI dock opens the verified origin in its existing WebView. Source updates and other backend sessions are blocked while running. Closing/disposing the dock or pausing the Android app requests process termination. Session files and outputs remain on disk; automatic cleanup/recovery or AVS timeline import are not implemented. Abrupt termination can interrupt writes and jobs.
+
+## Verification and limits
+- Six new host tests run a real aiohttp fixture subprocess: authenticated persistent queue/history, unauthorized API rejection, exact host/origin, token header, WebSocket cookie exchange, actual process termination and connection refusal. Queue/history are fixtures, not ComfyUI inference. 507's 10 probe tests and 51 existing related tests were rerun successfully. Kotlin syntax compiled against temporary host stubs, not Android SDK.
+- Actual Android SDK/Flutter build, binder lifecycle on device, Android WebView cookie behavior, official PyTorch wheel/backend and real workflows remain unverified. CPU only, no custom nodes/Manager, isolated model directory, no shared AVS model store, no iOS changes. `runtime_ready` and `model_inference` remain false in readiness receipts. No new model size limit.

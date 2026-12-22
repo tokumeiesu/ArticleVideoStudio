@@ -1,0 +1,15 @@
+# Next00.534 — Comfy Native LLM
+
+Exact base: Next00.533-ComfyNativeDiffusion. Manager 3.61 unchanged.
+
+- Desktop official ComfyUI normal / approved Registry sessions expose `AVSNativeLlm534` (`AVS / Native GPU`) on Windows x64 (CUDA, Vulkan) and macOS arm64 (Metal). Existing fixed b12708 runtime and selected GGUF are reused. No caller-provided paths, executables, endpoint or download. Unsupported platforms do not register this node; Linux GPU llama.cpp and mobile Comfy node integration remain open. Manager mode is unchanged.
+- Node accepts system/user text, explicit backend and 1–4096 max tokens within the existing 16384-token context. Returns text and JSON execution receipt (`gpu_kernel_proof:false`). Device enumeration, explicit GPU layer/device flags and completed output are not evidence of actual GPU kernel execution; no intentional CPU retry. No new model-size/available-memory admission limit in the node; existing legacy app admission remains separate.
+- Model/runtime SHA-256 validation before and after inference; selected model and runtime unchanged; same installer lock order as the existing model import (model then runtime). Owned loopback llama-server, per-job key, no proxy. Comfy model unload/cache request before native launch. Worker stdin EOF, heartbeat and session cancellation; POSIX worker and server share a process group for escalation, Windows owned process-tree cleanup. Driver/hard crash recovery not certified.
+- Explicit legacy generate-vulkan no longer falls through to CPU when the reserved GPU route is unavailable; GPU device/backend mismatch rejected. No change to the legacy normal CPU route.
+- Move Android/iOS recording capability flags to each native_library adapter; preserve shared recording dock and behavior. Existing iOS reference test checks the updated path and all five adapter flags instead of requiring the removed Platform.isIOS branch.
+
+## Test evidence (2026-12-13)
+
+12 new fake llama-server tests using real child processes and HTTP loopback on Linux: CUDA/Vulkan/Metal device flags, tiny reported free memory (not an actual memory test), completed output, model/runtime modification, incomplete output, installer contention, cancellation, EOF cleanup, old result retention, node registration and shared lifecycle. No real model or GPU.
+
+87 related previous tests passed (environment304_llm_admission, vision457_loopback, vision458_batch, vision_gpu460, vision_metal461, comfy_native_whisper532, comfy_native_diffusion533, comfy_backend483, comfy_gpu527, comfy_gpu528, environment529_mobile_gpu_llama). 15 recording reference tests passed (live_recording350_reference, live_recording351_reference, android_live_record358_reference, ios_live_record365_reference, live_record_settings355_reference). Total 114 passing, excluding OS adapter suite. OS adapter suite 5/6; old common-OS branches in media_source_dock.dart remain after live_recording.dart removal. No weakening of global OS isolation test. Full SDK/build, actual upstream GPU runtime, official ComfyUI execution, Windows lock/process behavior and five-OS runtime unverified. No GPU available in this environment.

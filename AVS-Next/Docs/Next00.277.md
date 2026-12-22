@@ -1,0 +1,14 @@
+# Next00.277 — MobileAivisFrontendBert
+
+Exact base: 00.276. Shared Settings remains the only environment catalogue.
+
+## Implementation
+- `avs_japanese_frontend343.py` is byte-identical to Foundation05.39. Move it from Android adapter to canonical Flutter assets; Android Python archive and iOS Python resources include it from the same source.
+- `mobile_aivis_frontend.py` dispatches only fixed JP-Extra analysis operations and ports the old WordLevel vocabulary, BERT character IDs, attention mask, token type IDs and repeats validation. No arbitrary Python or inference. Use the existing isolated CPython bridge and asset paths.
+- Bundled VOICEVOX `query` mode obtains real CORE AudioQuery accent phrases, using the existing verified VVM and dictionary. Free the query and session before Python processing. A missing verified VOICEVOX installation invokes its existing setup first. The frontend check uses both add_blank modes. The old bounded reading fallback is used; original-span dispatcher is available but not connected to production analysis. This is approximate JP-Extra analysis, not full Style-Bert-VITS2 G2P.
+- Separate Settings entry prepares the fixed BERT FP32 ONNX and tokenizer from Foundation `StudioAivisOnnx343.Frontend.cs`, revision `5e5cc2b628d083d0a815c4d4a4c3fe84a414f8ed`, model SHA-256 `c5c880ef4bd0d3308ec6503a8728efae920bc5c5a984de4f76fc3d0ad518a2ec`. Model <=1400 MiB; tokenizer <=1 MiB, 22012 unique WordLevel IDs and special tokens checked. Tokenizer first use is pinned-revision HTTPS with locally recorded hash, not an independent published SHA. Tokenizer data only. Model stream uses Range validation, bounded transfers, cancellation, and integrity check before rename. Verified cache can be reused offline. No claim of ONNX execution; no ready Aivis speaker registration. Tokenizer download restarts, while model partial is kept. No disk-space preflight.
+
+## Verification scope
+Actual host CPython 3.13.5, actual native C voice adapter using fixture CORE, fixture Japanese accent phrases, actual old frontend, fixture tokenizer. 15 requests through each of Android/Linux-style isolated C bridge and iOS persistent C bridge: segmentation, blank insertion, kana, reading fallback, original-span mapping, token IDs, invalid/unsupported request rejection and repeat execution. Source checks confirm old code and BERT constants. Android Python stage/JVM/host tests, iOS Python 9/9, Android voice 8/8, iOS voice 10/10, embedded C ABI 16/16, five OS staging 6/6, static lifecycle 3/3 pass.
+
+Dart/Flutter/Rust/Android/iOS SDK unavailable: no actual Dart HTTP, FFI integration, model acquisition, official CORE or ONNX inference, SDK link/signing, full build or device testing. Full regression suite not executed. Remaining AIVMX native acoustic and BERT inference, AivisHub import/catalogue, speech/production integration and mobile OpenUtau are intentionally not marked complete. Existing desktop AivisSpeech remains unchanged.

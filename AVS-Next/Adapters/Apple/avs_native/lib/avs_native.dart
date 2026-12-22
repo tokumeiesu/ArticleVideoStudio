@@ -1,0 +1,1 @@
+library avs_native;

@@ -1,0 +1,3 @@
+# AVS Next 00.885: Angular Rigid Box Bake
+
+In 3D Modeling > Physics > Rigid Body, choose an Active box and allow angular dynamics. A contact away from the center can now make the box rotate. Positions and rotations can be previewed on the shared timeline and baked together, without overwriting existing animation channels. Angular dynamics defaults off for new and older setups; static and fixed-pose collision workflows remain. Preview uses precomputed simulation. The initial angle is the object pose; collision boxes use explicit local dimensions. This is a bounded sampled rigid-box solver, not all of Bullet, continuous collision detection, or arbitrary mesh dynamics.

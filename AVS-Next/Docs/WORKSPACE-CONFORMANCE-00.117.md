@@ -1,0 +1,2 @@
+# 00.117 FloatingOverlapTabs
+Direct positive-area overlap of clamped floating rectangles adds theme indicators to the foreground card. Selecting a hidden card raises it through existing workspace z-order without moving its rectangle or duplicating contents. Disjoint and edge-touching cards are independent. The top resize grip is separated from the strip by 12 logical pixels. This is not tab docking, and does not change serialization. Overlap groups are direct, not transitive. Flutter widget execution requires SDK; not run here.

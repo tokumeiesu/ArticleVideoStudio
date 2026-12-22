@@ -1,0 +1,7 @@
+# Next 00.330 — Blender-style scene object transforms
+
+The scene GPU view uses one native fit/center for drawing, picking, and guides. The fit stays fixed during object edits; Home reframes. Object mode G/R/S and toolbar axis handles work with selected mesh placements. The camera bank and supported light parameters use the same interaction overlay and existing edit commands. A read-only Core query evaluates group edits on a cloned project for live preview; confirm commits one edit, cancel discards the draft. Camera/light edits use existing scene settings, not duplicate object records.
+
+Scope: G/R require an axis; S can be uniform. Area light scaling changes size uniformly. Point lights use location; directional lights use rotation. Mixed mesh/camera/light selection, animated evaluated poses different from base poses, independent camera/light placement objects and depth-tested guide picking are not completed. Camera rendering retains existing limitations. This is a basic modeling increment, not full Blender parity or a Nomad editor.
+
+Validation: 19 independent Python host checks passed (scene object transform, camera navigation, navigation, timeline overlay, environment). Six Dart files passed delimiter/string inspection. Added Rust and Flutter tests are not run here because the SDK/compiler are unavailable. No claim of Flutter analysis, native build, GPU rendering or actual device verification.

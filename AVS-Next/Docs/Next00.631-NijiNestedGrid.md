@@ -1,0 +1,7 @@
+# Next00.631 — Niji Nested Grid
+
+- Static direct GridDeformer → GridDeformer / leaf Part hierarchies. The outer grid samples the inner grid's rest control positions; inherited offsets are added to its own parameter offsets, then its children are deformed. The upstream reference is nicxlive `core/nodes/grid_deformer.cpp` and `.hpp` (supplied nijiexpose vendor archive); `mustPropagate=false` stops ancestor filters at the next grid.
+- Existing Grid/Part UUIDs, authored lattice axes, textures and bindings are retained. A zero-offset outer cage can be inserted around a supported static root grid through Tool Settings; normal key editing and model preview support nested static grids. The visible lattice uses the composed preview at the selected key; numeric inputs edit that key's own offsets.
+- Transactional subtree evaluation: unsupported nested dynamic grids or mixed nodes are not partially warped. Scope limits: depth 8 (including leaves), 64 grids, one million coordinates. Existing single-cage dynamic and Path preview remain unchanged. No new format fields.
+- Not covered: nested dynamic, mixed Grid/Path, Node-interleaved cage hierarchies, welding, physics, live runtime, GPU, upstream end-to-end parity. Outer insertion validates the proposed tree and excludes opaque extensions and nonempty automation/animations.
+- Verification: independent Python math/source tests; Flutter tests included but not executed if SDK absent. Manager package validation does not imply actual compilation or runtime validation.

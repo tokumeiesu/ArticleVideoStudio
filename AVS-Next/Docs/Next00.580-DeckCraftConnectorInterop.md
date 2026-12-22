@@ -1,0 +1,10 @@
+# Next00.580 — DeckCraft Connector Interop
+
+Exact base: Next00.579. Shared Flutter/Rust changes only. No new AI chat or timeline.
+
+- PPTX native straight line / single arrow connectors (`p:cxnSp` with `line` geometry, stroke and optional tail arrow). Endpoint coordinates use the evaluated transform. Linked, axis-aligned, unrotated native rectangular endpoints are exported with slide-local IDs and connection sites. Other linked straight connectors are exported as fixed lines with a warning. Office arrowhead proportions can differ. Routed elbow connectors remain PNG fallback. Unsupported transforms/group effects retain existing fallback.
+- Import straight DrawingML line / straightConnector1 including zero extent on one axis, flipped coordinates and rotation. Very short (<64 px in normalized slide) or unsupported connectors are skipped with warnings. Double arrows are simplified. Only eligible same-slide native shape targets are rebound; source IDs are transient, duplicate or missing IDs cannot cross slide boundaries. Noneligible links remain detached. Office connection-site selection is not preserved exactly; AVS recalculates endpoints.
+- Orthogonal routing includes visible sibling images (including deck raster-backed text/diagrams) with recorded source dimensions. Fit and rotated bounds follow shared GPU aspect fitting; deck backgrounds and generated subtitle overlays are excluded. Max 24 obstacles, endpoint selection remains native vector shapes, unknown dimensions ignored, no route hides connector. Existing elbow editing no longer clears its link.
+- Not included: new shape presets, editable native routed elbow import/export, waypoint drag, exact Office arrow/style/connection-site fidelity, connector linking to image/text, or runtime verification.
+
+Tests: Python source/independent reference checks, including 3,000 line transform and 3,000 fitted-bound cases. Added two Flutter and two Rust test functions; they are not executed in this environment (SDK/compiler unavailable). Actual Office, GPU, and five-platform builds remain unverified.

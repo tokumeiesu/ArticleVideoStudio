@@ -1,0 +1,2054 @@
+{
+  "themes": [
+    {
+      "id": "",
+      "name": "テーマなし"
+    },
+    {
+      "id": "lyricpv",
+      "name": "文字PV"
+    },
+    {
+      "id": "kinetic",
+      "name": "キネティック"
+    },
+    {
+      "id": "wa",
+      "name": "和風"
+    },
+    {
+      "id": "horror",
+      "name": "ホラー"
+    },
+    {
+      "id": "pop",
+      "name": "ポップ"
+    },
+    {
+      "id": "ballad",
+      "name": "バラード"
+    }
+  ],
+  "styles": [
+    {
+      "id": "noir",
+      "name": "ノワール・クロマ",
+      "desc": "黒地・白文字・シアン/琥珀の色ズレ",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#060607",
+        "fg": "#F5EEEA",
+        "sub": "#BDB6B2",
+        "accent": "#F5A50C",
+        "accent2": "#16F4D4",
+        "ink": "#F5EEEA",
+        "dim": "#2A2A2E",
+        "ghostA": "#F5A50C",
+        "ghostB": "#16F4D4"
+      },
+      "random": true
+    },
+    {
+      "id": "crimson",
+      "name": "クリムゾン・シグナル",
+      "desc": "深紅地・白と黒の二段組み・データ破損",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#C8103F",
+        "fg": "#FFFFFF",
+        "sub": "#FFD9E2",
+        "accent": "#140509",
+        "accent2": "#39F2C8",
+        "ink": "#140509",
+        "dim": "#B00D37",
+        "ghostA": "#FFFFFF",
+        "ghostB": "#39F2C8"
+      },
+      "random": true
+    },
+    {
+      "id": "caution",
+      "name": "コーション",
+      "desc": "黄色地・赤と青のアクセント・計器UI",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#F4D21F",
+        "fg": "#141414",
+        "sub": "#3A3510",
+        "accent": "#E0231C",
+        "accent2": "#1F3FD8",
+        "ink": "#141414",
+        "dim": "#E6C413",
+        "ghostA": "#E0231C",
+        "ghostB": "#1F3FD8"
+      },
+      "random": true
+    },
+    {
+      "id": "magenta",
+      "name": "ポップ・マゼンタ",
+      "desc": "ショッキングピンク×白・太丸ゴシック・引き出し線",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#FF0A8C",
+        "fg": "#FFFFFF",
+        "sub": "#FFD2EA",
+        "accent": "#FFFFFF",
+        "accent2": "#2B2BD9",
+        "ink": "#FFFFFF",
+        "dim": "#F0077F",
+        "ghostA": "#FF8CC8",
+        "ghostB": "#2B2BD9"
+      },
+      "random": true
+    },
+    {
+      "id": "paper",
+      "name": "ペーパー・インク",
+      "desc": "紙の質感・藍とマゼンタ・明朝の残像",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#ECE9E3",
+        "fg": "#1B2350",
+        "sub": "#4D5270",
+        "accent": "#C2185B",
+        "accent2": "#111111",
+        "ink": "#111111",
+        "dim": "#DAD6CE",
+        "ghostA": "#C2185B",
+        "ghostB": "#1B2350",
+        "paper": true
+      },
+      "random": true
+    },
+    {
+      "id": "hud",
+      "name": "ダークHUD",
+      "desc": "炭色地・細線フレーム・橙の差し色・日食",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#131315",
+        "fg": "#EFEDEA",
+        "sub": "#8E8B88",
+        "accent": "#F25A2B",
+        "accent2": "#FFFFFF",
+        "ink": "#EFEDEA",
+        "dim": "#1E1E21",
+        "ghostA": "#F25A2B",
+        "ghostB": "#7FD7FF"
+      },
+      "random": true
+    },
+    {
+      "id": "mint",
+      "name": "ミント・ターミナル",
+      "desc": "黒×青緑×ライム・ラベル貼り・スリットスキャン",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#0A0E0D",
+        "fg": "#E6FFF5",
+        "sub": "#7FB9A8",
+        "accent": "#9CFF3A",
+        "accent2": "#2E8C74",
+        "ink": "#E6FFF5",
+        "dim": "#142420",
+        "ghostA": "#FF3B6B",
+        "ghostB": "#2EE6C8"
+      },
+      "random": true
+    },
+    {
+      "id": "specimen",
+      "name": "スペシメン",
+      "desc": "墨色地・明朝・辞書の注釈と引き出し線",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#1B1A1C",
+        "fg": "#F2F0EC",
+        "sub": "#A19E99",
+        "accent": "#F2F0EC",
+        "accent2": "#C8B98C",
+        "ink": "#F2F0EC",
+        "dim": "#2A292C",
+        "ghostA": "#6E6A66",
+        "ghostB": "#C8B98C"
+      },
+      "random": true
+    },
+    {
+      "id": "transit",
+      "name": "トランジット",
+      "desc": "オリーブ×黄色・矢印と標識・網点",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#5B582B",
+        "fg": "#FFFFFF",
+        "sub": "#E6E2BC",
+        "accent": "#E8C21A",
+        "accent2": "#1A1A1A",
+        "ink": "#E8C21A",
+        "dim": "#67633A",
+        "ghostA": "#E8C21A",
+        "ghostB": "#1A1A1A"
+      },
+      "random": true
+    },
+    {
+      "id": "blueprint",
+      "name": "ブループリント",
+      "desc": "鮮青×白×黒・図形コラージュ・斜め帯",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#1B1BE8",
+        "fg": "#FFFFFF",
+        "sub": "#C7C7FF",
+        "accent": "#000000",
+        "accent2": "#FFFFFF",
+        "ink": "#000000",
+        "dim": "#2323F0",
+        "ghostA": "#000000",
+        "ghostB": "#8C8CFF"
+      },
+      "random": true
+    },
+    {
+      "id": "rouge",
+      "name": "ルージュ・グラデ",
+      "desc": "明るいグレー地・赤のグラデーション・カプセル",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#E4E2E0",
+        "fg": "#141414",
+        "sub": "#6B6866",
+        "accent": "#D40F1C",
+        "accent2": "#141414",
+        "ink": "#141414",
+        "dim": "#D8D6D4",
+        "ghostA": "#D40F1C",
+        "ghostB": "#6B6866",
+        "grad": [
+          "#E3141F",
+          "#4A0005"
+        ]
+      },
+      "random": true
+    },
+    {
+      "id": "mono",
+      "name": "モノ・RGB",
+      "desc": "灰色の空間・白い明朝・強いRGB分離・座標の円",
+      "set": null,
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#3B3D41",
+        "fg": "#FFFFFF",
+        "sub": "#B9BBBF",
+        "accent": "#FFFFFF",
+        "accent2": "#FFE34D",
+        "ink": "#1A1B1D",
+        "dim": "#45474C",
+        "ghostA": "#FF2A2A",
+        "ghostB": "#2AA8FF"
+      },
+      "random": true
+    },
+    {
+      "id": "hrRuin",
+      "name": "廃墟",
+      "desc": "褪せた緑灰色・錆の赤・明朝の残響",
+      "set": "horror",
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#161B18",
+        "fg": "#D3DACF",
+        "sub": "#7D887E",
+        "accent": "#B0473A",
+        "accent2": "#6E8B6B",
+        "ink": "#D3DACF",
+        "dim": "#1F2621",
+        "ghostA": "#5E7A62",
+        "ghostB": "#8A3A30"
+      },
+      "random": false
+    },
+    {
+      "id": "hrNightRec",
+      "name": "深夜の録画",
+      "desc": "真っ黒な画面・監視映像の白と赤・砂嵐",
+      "set": "horror",
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#050505",
+        "fg": "#EDEDED",
+        "sub": "#8A8A8A",
+        "accent": "#E3261E",
+        "accent2": "#FFFFFF",
+        "ink": "#EDEDED",
+        "dim": "#121212",
+        "ghostA": "#6E6E6E",
+        "ghostB": "#E3261E"
+      },
+      "random": false
+    },
+    {
+      "id": "hrCurse",
+      "name": "呪いの手紙",
+      "desc": "黄ばんだ便箋・褪せた墨・暗い赤の書き込み",
+      "set": "horror",
+      "wa": false,
+      "extra": false,
+      "scheme": {
+        "bg": "#D8CBA4",
+        "fg": "#2A2017",
+        "sub": "#6B5B45",
+        "accent": "#7E1410",
+        "accent2": "#3F3326",
+        "ink": "#2A2017",
+        "dim": "#CDBF97",
+        "ghostA": "#9A2A20",
+        "ghostB": "#8A7A5E",
+        "paper": true
+      },
+      "random": false
+    },
+    {
+      "id": "sakura",
+      "name": "サクラ",
+      "desc": "淡い桜色・深い梅紫・夜桜・丸文字と明朝",
+      "set": null,
+      "wa": true,
+      "extra": true,
+      "scheme": {
+        "bg": "#F8E4EB",
+        "fg": "#4A1434",
+        "sub": "#8A4A69",
+        "accent": "#D93A74",
+        "accent2": "#6F8F4E",
+        "ink": "#4A1434",
+        "dim": "#F0D3DE",
+        "ghostA": "#EC6A9A",
+        "ghostB": "#9A8AE6",
+        "paper": true
+      },
+      "random": false
+    },
+    {
+      "id": "ocean",
+      "name": "深海",
+      "desc": "濃紺の深海・シアンの発光・泡と細いゴシック",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#031A2E",
+        "fg": "#E4FAFF",
+        "sub": "#7FB2C8",
+        "accent": "#1FD2E6",
+        "accent2": "#4C7DFF",
+        "ink": "#E4FAFF",
+        "dim": "#0A2842",
+        "ghostA": "#1FD2E6",
+        "ghostB": "#3B5BFF"
+      },
+      "random": false
+    },
+    {
+      "id": "sunset",
+      "name": "夕焼けグラデ",
+      "desc": "橙から菫へのグラデーション・太い明朝・逆光",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#2A0F44",
+        "fg": "#FFF0DC",
+        "sub": "#E6A98F",
+        "accent": "#FF7A30",
+        "accent2": "#FF4A86",
+        "ink": "#FFB347",
+        "dim": "#361456",
+        "ghostA": "#FF7A30",
+        "ghostB": "#B84BFF",
+        "grad": [
+          "#FFC15E",
+          "#FF4A7A"
+        ]
+      },
+      "random": false
+    },
+    {
+      "id": "forest",
+      "name": "森の手帖",
+      "desc": "苔と生成り・樹皮の茶・鉛筆の手書き文字",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#1D291B",
+        "fg": "#EFE9D6",
+        "sub": "#A8B08A",
+        "accent": "#B7C95A",
+        "accent2": "#C4833F",
+        "ink": "#EFE9D6",
+        "dim": "#263423",
+        "ghostA": "#8FB04A",
+        "ghostB": "#C4833F"
+      },
+      "random": false
+    },
+    {
+      "id": "vapor",
+      "name": "ヴェイパー",
+      "desc": "薄紫とパステルのピンク/水色・明朝・VHSのにじみ",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#3A2A6E",
+        "fg": "#FFFFFF",
+        "sub": "#D6C8FF",
+        "accent": "#FF8FD8",
+        "accent2": "#7DF9FF",
+        "ink": "#7DF9FF",
+        "dim": "#45347C",
+        "ghostA": "#FF71CE",
+        "ghostB": "#01CDFE",
+        "grad": [
+          "#FF8FD8",
+          "#7DF9FF"
+        ]
+      },
+      "random": false
+    },
+    {
+      "id": "newsprint",
+      "name": "新聞",
+      "desc": "灰色の更紙・墨と赤・見出し明朝・CMYの版ズレと網点",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#E6E5E0",
+        "fg": "#111111",
+        "sub": "#4E4E4C",
+        "accent": "#D8141B",
+        "accent2": "#0A82C8",
+        "ink": "#111111",
+        "dim": "#D8D7D1",
+        "ghostA": "#E4007F",
+        "ghostB": "#00A0E9",
+        "paper": true
+      },
+      "random": false
+    },
+    {
+      "id": "synth80",
+      "name": "シンセ80s",
+      "desc": "黒地にネオンのマゼンタ/シアン・立体文字・走査線",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#0B0414",
+        "fg": "#FF4FD8",
+        "sub": "#A98BFF",
+        "accent": "#22E6FF",
+        "accent2": "#FFE45C",
+        "ink": "#22E6FF",
+        "dim": "#1A0B2E",
+        "ghostA": "#22E6FF",
+        "ghostB": "#6A3BFF"
+      },
+      "random": false
+    },
+    {
+      "id": "kraft",
+      "name": "クラフト紙",
+      "desc": "クラフト紙と生成り・スタンプの朱と藍・マステ",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#C49A6C",
+        "fg": "#1A1410",
+        "sub": "#46301E",
+        "accent": "#B8361B",
+        "accent2": "#F3E9D2",
+        "ink": "#1A1410",
+        "dim": "#B98F62",
+        "ghostA": "#C33A1F",
+        "ghostB": "#2E5E8C",
+        "paper": true
+      },
+      "random": false
+    },
+    {
+      "id": "candy",
+      "name": "キャンディ",
+      "desc": "ミント/いちご/レモン/ぶどうのパステル・丸く弾む文字",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#BDF0E2",
+        "fg": "#3E2A8C",
+        "sub": "#5A4A9A",
+        "accent": "#EE3A88",
+        "accent2": "#FFB020",
+        "ink": "#3E2A8C",
+        "dim": "#AEE8D8",
+        "ghostA": "#FF5FA2",
+        "ghostB": "#8A6BFF"
+      },
+      "random": false
+    },
+    {
+      "id": "acid",
+      "name": "アシッド",
+      "desc": "黒×酸性グリーン×マゼンタ・荒い書体と壊れた画面",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#050505",
+        "fg": "#C6FF00",
+        "sub": "#86A800",
+        "accent": "#FF2BD6",
+        "accent2": "#FFFFFF",
+        "ink": "#C6FF00",
+        "dim": "#111A00",
+        "ghostA": "#FF2BD6",
+        "ghostB": "#3D5BFF"
+      },
+      "random": false
+    },
+    {
+      "id": "sumi",
+      "name": "墨と朱",
+      "desc": "和紙の生成り・墨の筆文字・朱の落款",
+      "set": null,
+      "wa": true,
+      "extra": true,
+      "scheme": {
+        "bg": "#EFE5CF",
+        "fg": "#16130F",
+        "sub": "#5E574C",
+        "accent": "#B83A22",
+        "accent2": "#16130F",
+        "ink": "#16130F",
+        "dim": "#E3D8BF",
+        "ghostA": "#9A9284",
+        "ghostB": "#CC4A2E",
+        "paper": true
+      },
+      "random": false
+    },
+    {
+      "id": "gold",
+      "name": "金夜",
+      "desc": "漆黒と金箔・象牙の明朝・きらめく光",
+      "set": null,
+      "wa": false,
+      "extra": true,
+      "scheme": {
+        "bg": "#0A0907",
+        "fg": "#F3E7C4",
+        "sub": "#B39A62",
+        "accent": "#D4AF37",
+        "accent2": "#F3E7C4",
+        "ink": "#D4AF37",
+        "dim": "#17140E",
+        "ghostA": "#D4AF37",
+        "ghostB": "#7A5230",
+        "grad": [
+          "#FFE9A8",
+          "#B8862B"
+        ]
+      },
+      "random": false
+    }
+  ],
+  "layouts": [
+    {
+      "id": "center",
+      "name": "中央"
+    },
+    {
+      "id": "mixed",
+      "name": "大小ミックス"
+    },
+    {
+      "id": "vcols",
+      "name": "縦書き"
+    },
+    {
+      "id": "marquee",
+      "name": "流れる帯"
+    },
+    {
+      "id": "tile",
+      "name": "敷き詰め"
+    },
+    {
+      "id": "scatter",
+      "name": "散らし"
+    },
+    {
+      "id": "ring",
+      "name": "円環"
+    },
+    {
+      "id": "wave",
+      "name": "波の軌跡"
+    },
+    {
+      "id": "huge",
+      "name": "画面突き抜け"
+    },
+    {
+      "id": "labels",
+      "name": "ラベル貼り"
+    },
+    {
+      "id": "condensed",
+      "name": "縦長圧縮"
+    },
+    {
+      "id": "gloss",
+      "name": "注釈"
+    },
+    {
+      "id": "type",
+      "name": "タイプ"
+    },
+    {
+      "id": "diag",
+      "name": "斜め帯"
+    },
+    {
+      "id": "circle",
+      "name": "円窓"
+    },
+    {
+      "id": "stack",
+      "name": "残像スタック"
+    },
+    {
+      "id": "pill",
+      "name": "カプセル"
+    },
+    {
+      "id": "hrFlashlight",
+      "name": "懐中電灯"
+    },
+    {
+      "id": "hrDoorGap",
+      "name": "扉の隙間"
+    },
+    {
+      "id": "hrWallScrawl",
+      "name": "壁の落書き"
+    },
+    {
+      "id": "hrCctv",
+      "name": "監視モニター"
+    },
+    {
+      "id": "hrOuija",
+      "name": "降霊盤"
+    },
+    {
+      "id": "hrMissing",
+      "name": "尋ね人"
+    },
+    {
+      "id": "hrWrongOne",
+      "name": "一字だけ違う"
+    },
+    {
+      "id": "hrRisingDark",
+      "name": "闇から這い出る"
+    },
+    {
+      "id": "hrRedacted",
+      "name": "黒塗り文書"
+    },
+    {
+      "id": "hrStaticTv",
+      "name": "砂嵐のテレビ"
+    },
+    {
+      "id": "hrSpiritPhoto",
+      "name": "心霊写真"
+    },
+    {
+      "id": "hrWrongShadow",
+      "name": "影が違う"
+    },
+    {
+      "id": "knSlamStack",
+      "name": "積み上げ"
+    },
+    {
+      "id": "knQuarterTurn",
+      "name": "直角ターン"
+    },
+    {
+      "id": "knSwapCenter",
+      "name": "入れ替わり"
+    },
+    {
+      "id": "knZoomDive",
+      "name": "文字へ潜る"
+    },
+    {
+      "id": "knFlowSnap",
+      "name": "流れて整列"
+    },
+    {
+      "id": "knSeesaw",
+      "name": "シーソー"
+    },
+    {
+      "id": "knTypeSlam",
+      "name": "タイプ→スラム"
+    },
+    {
+      "id": "knRhythmCuts",
+      "name": "語のカット割り"
+    },
+    {
+      "id": "knPathRide",
+      "name": "ループ軌道"
+    },
+    {
+      "id": "knGearWords",
+      "name": "歯車"
+    },
+    {
+      "id": "knCollide",
+      "name": "正面衝突"
+    },
+    {
+      "id": "knTumble",
+      "name": "箱転がし"
+    },
+    {
+      "id": "knReflow",
+      "name": "縦から横へ"
+    },
+    {
+      "id": "knPadGrid",
+      "name": "パッド"
+    },
+    {
+      "id": "lowerThird",
+      "name": "下部テロップ"
+    },
+    {
+      "id": "corners",
+      "name": "対角配置"
+    },
+    {
+      "id": "staircase",
+      "name": "階段"
+    },
+    {
+      "id": "zigzag",
+      "name": "ジグザグ"
+    },
+    {
+      "id": "arcTop",
+      "name": "虹の弧"
+    },
+    {
+      "id": "spiral",
+      "name": "螺旋"
+    },
+    {
+      "id": "gridCells",
+      "name": "升目"
+    },
+    {
+      "id": "dropCap",
+      "name": "大きな頭文字"
+    },
+    {
+      "id": "justified",
+      "name": "版面"
+    },
+    {
+      "id": "frameBox",
+      "name": "額縁"
+    },
+    {
+      "id": "bubble",
+      "name": "吹き出し"
+    },
+    {
+      "id": "subtitleBar",
+      "name": "字幕帯"
+    },
+    {
+      "id": "ticker",
+      "name": "ティッカー"
+    },
+    {
+      "id": "splitScreen",
+      "name": "二分割"
+    },
+    {
+      "id": "mirror",
+      "name": "鏡像"
+    },
+    {
+      "id": "sideways",
+      "name": "縦倒し"
+    },
+    {
+      "id": "edgeFrame",
+      "name": "外周"
+    },
+    {
+      "id": "perspective",
+      "name": "奥行き"
+    },
+    {
+      "id": "hanko",
+      "name": "落款"
+    },
+    {
+      "id": "genkou",
+      "name": "原稿用紙"
+    },
+    {
+      "id": "panels",
+      "name": "コマ割り"
+    },
+    {
+      "id": "filmstrip",
+      "name": "フィルム"
+    },
+    {
+      "id": "quote",
+      "name": "引用"
+    },
+    {
+      "id": "ruler",
+      "name": "寸法線"
+    },
+    {
+      "id": "searchBar",
+      "name": "検索窓"
+    },
+    {
+      "id": "chat",
+      "name": "チャット"
+    },
+    {
+      "id": "notification",
+      "name": "通知"
+    },
+    {
+      "id": "ticket",
+      "name": "チケット"
+    },
+    {
+      "id": "rain",
+      "name": "文字の雨"
+    },
+    {
+      "id": "hanging",
+      "name": "吊り下げ"
+    },
+    {
+      "id": "orbit",
+      "name": "周回"
+    },
+    {
+      "id": "tunnel",
+      "name": "トンネル"
+    },
+    {
+      "id": "wordCloud",
+      "name": "ワードクラウド"
+    },
+    {
+      "id": "bounceLine",
+      "name": "跳ねる"
+    },
+    {
+      "id": "elastic",
+      "name": "ゴム"
+    },
+    {
+      "id": "crossBands",
+      "name": "交差帯"
+    },
+    {
+      "id": "stickerBomb",
+      "name": "ステッカー"
+    },
+    {
+      "id": "neon",
+      "name": "ネオン"
+    },
+    {
+      "id": "keycaps",
+      "name": "キーキャップ"
+    },
+    {
+      "id": "bubbles",
+      "name": "泡"
+    },
+    {
+      "id": "slotMachine",
+      "name": "スロット"
+    },
+    {
+      "id": "flipBoard",
+      "name": "パタパタ"
+    },
+    {
+      "id": "credits",
+      "name": "エンドロール"
+    },
+    {
+      "id": "zoomRepeat",
+      "name": "連続拡大"
+    },
+    {
+      "id": "splitHalves",
+      "name": "上下割り"
+    },
+    {
+      "id": "columnsBig",
+      "name": "大小縦組"
+    },
+    {
+      "id": "circleWords",
+      "name": "同心円"
+    },
+    {
+      "id": "dotMatrix",
+      "name": "ドット表示"
+    },
+    {
+      "id": "depthStack",
+      "name": "奥行き重ね"
+    },
+    {
+      "id": "typeSpecimen",
+      "name": "書体見本"
+    },
+    {
+      "id": "kanjiFocus",
+      "name": "一字強調"
+    },
+    {
+      "id": "halfVertical",
+      "name": "縦横混植"
+    },
+    {
+      "id": "curtain",
+      "name": "幕"
+    },
+    {
+      "id": "equalizer",
+      "name": "イコライザー"
+    },
+    {
+      "id": "tape",
+      "name": "テープ"
+    },
+    {
+      "id": "magazine",
+      "name": "見開き"
+    },
+    {
+      "id": "headlineDeck",
+      "name": "見出しとリード"
+    },
+    {
+      "id": "contents",
+      "name": "目次"
+    },
+    {
+      "id": "footnote",
+      "name": "脚注"
+    },
+    {
+      "id": "proofread",
+      "name": "校正刷り"
+    },
+    {
+      "id": "numbered",
+      "name": "番号付き"
+    },
+    {
+      "id": "poster",
+      "name": "ポスター"
+    },
+    {
+      "id": "swissGrid",
+      "name": "スイスグリッド"
+    },
+    {
+      "id": "dictionary",
+      "name": "辞書"
+    },
+    {
+      "id": "ema",
+      "name": "絵馬"
+    },
+    {
+      "id": "ransom",
+      "name": "切り抜き文字"
+    },
+    {
+      "id": "newspaper",
+      "name": "新聞"
+    },
+    {
+      "id": "vinyl",
+      "name": "レコード"
+    },
+    {
+      "id": "cassette",
+      "name": "カセット"
+    },
+    {
+      "id": "bookSpine",
+      "name": "背表紙"
+    },
+    {
+      "id": "polaroid",
+      "name": "ポラロイド"
+    },
+    {
+      "id": "stampSheet",
+      "name": "切手シート"
+    },
+    {
+      "id": "postcard",
+      "name": "はがき"
+    },
+    {
+      "id": "letterPaper",
+      "name": "便箋"
+    },
+    {
+      "id": "calendar",
+      "name": "カレンダー"
+    },
+    {
+      "id": "chochin",
+      "name": "提灯"
+    },
+    {
+      "id": "routeMap",
+      "name": "路線図"
+    },
+    {
+      "id": "stationSign",
+      "name": "駅名標"
+    },
+    {
+      "id": "noren",
+      "name": "暖簾"
+    },
+    {
+      "id": "tanzaku",
+      "name": "短冊"
+    },
+    {
+      "id": "omikuji",
+      "name": "おみくじ"
+    },
+    {
+      "id": "kakejiku",
+      "name": "掛け軸"
+    },
+    {
+      "id": "shoji",
+      "name": "障子"
+    },
+    {
+      "id": "clapper",
+      "name": "カチンコ"
+    },
+    {
+      "id": "warningLabel",
+      "name": "警告ラベル"
+    },
+    {
+      "id": "priceTag",
+      "name": "値札"
+    },
+    {
+      "id": "nameTag",
+      "name": "名札"
+    },
+    {
+      "id": "stickyNotes",
+      "name": "付箋"
+    },
+    {
+      "id": "karuta",
+      "name": "かるた札"
+    },
+    {
+      "id": "cube",
+      "name": "立方体"
+    },
+    {
+      "id": "cylinder",
+      "name": "円筒"
+    },
+    {
+      "id": "flipCards",
+      "name": "カードめくり"
+    },
+    {
+      "id": "accordion",
+      "name": "蛇腹"
+    },
+    {
+      "id": "flag",
+      "name": "はためく旗"
+    },
+    {
+      "id": "ribbon",
+      "name": "リボン"
+    },
+    {
+      "id": "pendulum",
+      "name": "振り子"
+    },
+    {
+      "id": "pile",
+      "name": "文字の山"
+    },
+    {
+      "id": "blocks",
+      "name": "積み木"
+    },
+    {
+      "id": "balloons",
+      "name": "文字風船"
+    },
+    {
+      "id": "magnets",
+      "name": "マグネット"
+    },
+    {
+      "id": "tiles",
+      "name": "文字タイル"
+    },
+    {
+      "id": "bulbs",
+      "name": "電球サイン"
+    },
+    {
+      "id": "ledScroll",
+      "name": "電光掲示板"
+    },
+    {
+      "id": "billboard",
+      "name": "看板"
+    },
+    {
+      "id": "crowdBubbles",
+      "name": "吹き出しの群れ"
+    },
+    {
+      "id": "crossword",
+      "name": "クロスワード"
+    },
+    {
+      "id": "wordSearch",
+      "name": "文字探し"
+    },
+    {
+      "id": "puzzle",
+      "name": "パズル"
+    },
+    {
+      "id": "shadowPlay",
+      "name": "影絵"
+    },
+    {
+      "id": "kaleido",
+      "name": "万華鏡"
+    },
+    {
+      "id": "dominoes",
+      "name": "ドミノ"
+    },
+    {
+      "id": "burst",
+      "name": "ドカン"
+    },
+    {
+      "id": "fisheye",
+      "name": "魚眼レンズ"
+    },
+    {
+      "id": "wall",
+      "name": "壁面パース"
+    },
+    {
+      "id": "origami",
+      "name": "折り紙"
+    },
+    {
+      "id": "zipper",
+      "name": "ジッパー"
+    },
+    {
+      "id": "sliceStack",
+      "name": "スライス積層"
+    },
+    {
+      "id": "glitchGrid",
+      "name": "グリッチ格子"
+    },
+    {
+      "id": "mosaicTiles",
+      "name": "タイル画"
+    },
+    {
+      "id": "maskReveal",
+      "name": "文字窓"
+    },
+    {
+      "id": "contour",
+      "name": "等高線"
+    },
+    {
+      "id": "halftoneBig",
+      "name": "網点巨大文字"
+    },
+    {
+      "id": "stencil",
+      "name": "ステンシル"
+    },
+    {
+      "id": "tyKeySplit",
+      "name": "大字挟み"
+    },
+    {
+      "id": "tyCropGiant",
+      "name": "見切れ大文字"
+    },
+    {
+      "id": "tyCross",
+      "name": "十字組"
+    },
+    {
+      "id": "tyBandHide",
+      "name": "帯隠れ"
+    },
+    {
+      "id": "tyRuby",
+      "name": "ルビ振り"
+    },
+    {
+      "id": "tyBaseline",
+      "name": "罫線組"
+    },
+    {
+      "id": "tyScaleSteps",
+      "name": "級数上げ"
+    },
+    {
+      "id": "tyJustify",
+      "name": "幅揃え"
+    },
+    {
+      "id": "tyIndexTable",
+      "name": "一覧表"
+    },
+    {
+      "id": "tySplitType",
+      "name": "断ち割り"
+    },
+    {
+      "id": "tyErode",
+      "name": "削り反復"
+    },
+    {
+      "id": "tyVRuler",
+      "name": "縦目盛り"
+    },
+    {
+      "id": "tyFullTrack",
+      "name": "全幅字送り"
+    },
+    {
+      "id": "tyStatCount",
+      "name": "字数表示"
+    },
+    {
+      "id": "tyMargin",
+      "name": "余白"
+    },
+    {
+      "id": "tyRotBlock",
+      "name": "回転ブロック"
+    },
+    {
+      "id": "tySquare",
+      "name": "方形組"
+    },
+    {
+      "id": "tyLineFocus",
+      "name": "行中強調"
+    },
+    {
+      "id": "hzKeyhole",
+      "name": "鍵穴"
+    },
+    {
+      "id": "hzEmptyRoom",
+      "name": "広すぎる部屋"
+    },
+    {
+      "id": "hzWrongCopy",
+      "name": "一行だけ違う"
+    },
+    {
+      "id": "hzHangSign",
+      "name": "傾いた吊り看板"
+    },
+    {
+      "id": "hzElevator",
+      "name": "存在しない階"
+    },
+    {
+      "id": "hzReflection",
+      "name": "遅れる水鏡"
+    },
+    {
+      "id": "hzFogWindow",
+      "name": "曇り窓の指文字"
+    },
+    {
+      "id": "hzVoicemail",
+      "name": "非通知の留守電"
+    },
+    {
+      "id": "hzStreetLamp",
+      "name": "街灯の下"
+    },
+    {
+      "id": "hzTornNote",
+      "name": "破れた書き置き"
+    },
+    {
+      "id": "hzUnderDoor",
+      "name": "扉の下の影"
+    },
+    {
+      "id": "hzSlats",
+      "name": "鎧戸の隙間"
+    },
+    {
+      "id": "hzStoppedClock",
+      "name": "止まった時計"
+    },
+    {
+      "id": "hzCloser",
+      "name": "近づく人影"
+    },
+    {
+      "id": "hzStairs",
+      "name": "下りていく階段"
+    },
+    {
+      "id": "kzShove",
+      "name": "押し出し列"
+    },
+    {
+      "id": "kzConveyor",
+      "name": "コンベア"
+    },
+    {
+      "id": "kzSwingKnock",
+      "name": "スイング打ち"
+    },
+    {
+      "id": "kzReadLens",
+      "name": "読み点ズーム"
+    },
+    {
+      "id": "kzGateSwing",
+      "name": "ゲート開き"
+    },
+    {
+      "id": "kzHopSteps",
+      "name": "階段ホップ"
+    },
+    {
+      "id": "kzFoldOut",
+      "name": "折り出し"
+    },
+    {
+      "id": "kzSagLine",
+      "name": "たわむ線"
+    },
+    {
+      "id": "kzSlingshot",
+      "name": "ゴム発射"
+    },
+    {
+      "id": "kzWedge",
+      "name": "割り込み"
+    },
+    {
+      "id": "kzTiltTray",
+      "name": "傾く盤"
+    },
+    {
+      "id": "kzRelay",
+      "name": "主役リレー"
+    },
+    {
+      "id": "kzLineFeed",
+      "name": "行送り"
+    },
+    {
+      "id": "kzLob",
+      "name": "放物線"
+    },
+    {
+      "id": "kzInchworm",
+      "name": "尺取り歩き"
+    },
+    {
+      "id": "xaPullQuote",
+      "name": "抜き書き"
+    },
+    {
+      "id": "xaReceipt",
+      "name": "レシート"
+    },
+    {
+      "id": "xaCatalogCard",
+      "name": "図書カード"
+    },
+    {
+      "id": "xaTimetable",
+      "name": "時刻表"
+    },
+    {
+      "id": "xaThumbIndex",
+      "name": "爪見出し"
+    },
+    {
+      "id": "xaColumns",
+      "name": "段組"
+    },
+    {
+      "id": "xaInitialPlate",
+      "name": "白抜き頭文字"
+    },
+    {
+      "id": "xaSplitBaseline",
+      "name": "段違い基線"
+    },
+    {
+      "id": "xaHalfKnock",
+      "name": "版またぎ"
+    },
+    {
+      "id": "xaFormCombs",
+      "name": "記入欄"
+    },
+    {
+      "id": "xaWaybill",
+      "name": "送り状"
+    },
+    {
+      "id": "xaErrata",
+      "name": "正誤表"
+    },
+    {
+      "id": "xaTabStops",
+      "name": "タブ揃え"
+    },
+    {
+      "id": "xaTriBand",
+      "name": "三段表紙"
+    },
+    {
+      "id": "xaAirmail",
+      "name": "エアメール"
+    },
+    {
+      "id": "xaFigure",
+      "name": "図版"
+    },
+    {
+      "id": "xaLineNumbers",
+      "name": "行番号"
+    },
+    {
+      "id": "xaPunchCard",
+      "name": "パンチカード"
+    },
+    {
+      "id": "xaSpacers",
+      "name": "込め物"
+    },
+    {
+      "id": "xaCutLine",
+      "name": "切り取り線"
+    },
+    {
+      "id": "xaChecklist",
+      "name": "チェック欄"
+    },
+    {
+      "id": "xaBlockquote",
+      "name": "引用線"
+    },
+    {
+      "id": "xaScreenplay",
+      "name": "台本"
+    },
+    {
+      "id": "xaTearTabs",
+      "name": "ちぎり札"
+    },
+    {
+      "id": "xaBrace",
+      "name": "括弧まとめ"
+    },
+    {
+      "id": "xaNutrition",
+      "name": "成分表示"
+    },
+    {
+      "id": "xaDogEar",
+      "name": "折れ角"
+    },
+    {
+      "id": "xaRuleSpecimen",
+      "name": "罫線見本"
+    },
+    {
+      "id": "xaLetterhead",
+      "name": "レターヘッド"
+    },
+    {
+      "id": "xaSwatchFan",
+      "name": "色見本帳"
+    },
+    {
+      "id": "xbHalfDisc",
+      "name": "半円またぎ"
+    },
+    {
+      "id": "xbDiagSplit",
+      "name": "斜め二色"
+    },
+    {
+      "id": "xbChevronChain",
+      "name": "矢印つなぎ"
+    },
+    {
+      "id": "xbTwistFrames",
+      "name": "ねじれ枠"
+    },
+    {
+      "id": "xbDonut",
+      "name": "ドーナツ図"
+    },
+    {
+      "id": "xbIsoStack",
+      "name": "アイソメ積層"
+    },
+    {
+      "id": "xbPolyTrack",
+      "name": "多角形周回"
+    },
+    {
+      "id": "xbShapeRow",
+      "name": "図形並べ"
+    },
+    {
+      "id": "xbCompGrid",
+      "name": "分割構成"
+    },
+    {
+      "id": "xbPrimitives",
+      "name": "三原形"
+    },
+    {
+      "id": "xbArcPoster",
+      "name": "同心弧"
+    },
+    {
+      "id": "xbZiggurat",
+      "name": "段ピラミッド"
+    },
+    {
+      "id": "xbHoneycomb",
+      "name": "ハニカム"
+    },
+    {
+      "id": "xbShear",
+      "name": "平行四辺形"
+    },
+    {
+      "id": "xbPatternPanel",
+      "name": "図形タイル"
+    },
+    {
+      "id": "xbDiamond",
+      "name": "菱形組"
+    },
+    {
+      "id": "xbShapeLens",
+      "name": "図形レンズ"
+    },
+    {
+      "id": "xbConstruct",
+      "name": "斜め構成"
+    },
+    {
+      "id": "xbGolden",
+      "name": "黄金分割"
+    },
+    {
+      "id": "xbVenn",
+      "name": "ベン図"
+    },
+    {
+      "id": "xbSlitDisc",
+      "name": "割れ円"
+    },
+    {
+      "id": "xbDial",
+      "name": "文字盤"
+    },
+    {
+      "id": "xbCrosshair",
+      "name": "照準"
+    },
+    {
+      "id": "xbStripeDisc",
+      "name": "縞の円"
+    },
+    {
+      "id": "xbWedge",
+      "name": "くさび"
+    },
+    {
+      "id": "xbGradBars",
+      "name": "漸増ストライプ"
+    },
+    {
+      "id": "xbGraph",
+      "name": "折れ線グラフ"
+    },
+    {
+      "id": "xbPie",
+      "name": "円グラフ"
+    },
+    {
+      "id": "xbCircleFit",
+      "name": "円形組"
+    },
+    {
+      "id": "xbTriangleSet",
+      "name": "三角組"
+    },
+    {
+      "id": "xcBrowser",
+      "name": "ブラウザ窓"
+    },
+    {
+      "id": "xcPlayer",
+      "name": "再生画面"
+    },
+    {
+      "id": "xcLoading",
+      "name": "読み込み中"
+    },
+    {
+      "id": "xcMapPin",
+      "name": "地図ピン"
+    },
+    {
+      "id": "xcSignpost",
+      "name": "道しるべ"
+    },
+    {
+      "id": "xcVending",
+      "name": "自販機"
+    },
+    {
+      "id": "xcFolder",
+      "name": "フォルダ"
+    },
+    {
+      "id": "xcScoreboard",
+      "name": "得点板"
+    },
+    {
+      "id": "xcWeather",
+      "name": "天気予報"
+    },
+    {
+      "id": "xcBattery",
+      "name": "電池残量"
+    },
+    {
+      "id": "xcPopups",
+      "name": "重なる窓"
+    },
+    {
+      "id": "xcIncoming",
+      "name": "着信画面"
+    },
+    {
+      "id": "xcGauge",
+      "name": "速度計"
+    },
+    {
+      "id": "xcSheet",
+      "name": "表計算"
+    },
+    {
+      "id": "xcChipCard",
+      "name": "ICカード"
+    },
+    {
+      "id": "xcPaperCup",
+      "name": "紙コップ"
+    },
+    {
+      "id": "xcTshirt",
+      "name": "Tシャツ"
+    },
+    {
+      "id": "xcHandheld",
+      "name": "携帯ゲーム機"
+    },
+    {
+      "id": "xcBlackboard",
+      "name": "黒板"
+    },
+    {
+      "id": "xcTruck",
+      "name": "トラック"
+    },
+    {
+      "id": "xcPlate",
+      "name": "ナンバー"
+    },
+    {
+      "id": "xcDropdown",
+      "name": "プルダウン"
+    },
+    {
+      "id": "xcSelect",
+      "name": "範囲選択"
+    },
+    {
+      "id": "xcRadio",
+      "name": "ラジオ"
+    },
+    {
+      "id": "xcFloppy",
+      "name": "フロッピー"
+    },
+    {
+      "id": "xcMegaphone",
+      "name": "拡声器"
+    },
+    {
+      "id": "xcBunting",
+      "name": "ガーランド"
+    },
+    {
+      "id": "xcDrawers",
+      "name": "引き出し"
+    },
+    {
+      "id": "xcPoll",
+      "name": "アンケート"
+    },
+    {
+      "id": "xcAwning",
+      "name": "店先テント"
+    },
+    {
+      "id": "xdHelix",
+      "name": "二重らせん"
+    },
+    {
+      "id": "xdConstellation",
+      "name": "星座つなぎ"
+    },
+    {
+      "id": "xdBrick",
+      "name": "レンガ積み"
+    },
+    {
+      "id": "xdMirrorAxis",
+      "name": "鏡合わせ"
+    },
+    {
+      "id": "xdUpSide",
+      "name": "縦横交互"
+    },
+    {
+      "id": "xdPivotFan",
+      "name": "回転コピー"
+    },
+    {
+      "id": "xdDrum",
+      "name": "回転ドラム"
+    },
+    {
+      "id": "xdSlowSpread",
+      "name": "じわ開き"
+    },
+    {
+      "id": "xdBentRoad",
+      "name": "曲がり道"
+    },
+    {
+      "id": "xdStaff",
+      "name": "五線譜"
+    },
+    {
+      "id": "xdOverlap",
+      "name": "重なり連鎖"
+    },
+    {
+      "id": "xdCyclic",
+      "name": "巡回ずらし"
+    },
+    {
+      "id": "xdKaraoke",
+      "name": "カラオケ送り"
+    },
+    {
+      "id": "xdPassing",
+      "name": "すれ違い"
+    },
+    {
+      "id": "xdChecker",
+      "name": "チェッカー"
+    },
+    {
+      "id": "xdSquareWave",
+      "name": "矩形波"
+    },
+    {
+      "id": "xdAxisAlt",
+      "name": "軸振り分け"
+    },
+    {
+      "id": "xdPointSym",
+      "name": "回転コピー対"
+    },
+    {
+      "id": "xdWindSway",
+      "name": "なびく字"
+    },
+    {
+      "id": "xdSunShadow",
+      "name": "動く影"
+    },
+    {
+      "id": "xdSkewSweep",
+      "name": "斜体の残像"
+    },
+    {
+      "id": "xdStretchEcho",
+      "name": "縦伸びエコー"
+    },
+    {
+      "id": "xdColumnEcho",
+      "name": "縦こだま"
+    },
+    {
+      "id": "xdSkyline",
+      "name": "伸び縮み"
+    },
+    {
+      "id": "xdSpiralEcho",
+      "name": "渦巻きコピー"
+    },
+    {
+      "id": "xdRipple",
+      "name": "波紋の字"
+    },
+    {
+      "id": "xdFourUp",
+      "name": "四面刷り"
+    },
+    {
+      "id": "xdTrace",
+      "name": "なぞり書き"
+    },
+    {
+      "id": "xdTide",
+      "name": "満ち潮"
+    },
+    {
+      "id": "xdStitch",
+      "name": "縫い目"
+    },
+    {
+      "id": "tzWarichu",
+      "name": "割り書き"
+    },
+    {
+      "id": "tzHook",
+      "name": "鉤組"
+    },
+    {
+      "id": "tzDetail",
+      "name": "部分拡大"
+    },
+    {
+      "id": "tzAlignSpec",
+      "name": "揃え見本"
+    },
+    {
+      "id": "tzTrackClose",
+      "name": "詰まる字間"
+    },
+    {
+      "id": "tzAxis",
+      "name": "軸組"
+    },
+    {
+      "id": "tzSlash",
+      "name": "斜線区切り"
+    },
+    {
+      "id": "tzHorizon",
+      "name": "沈む基線"
+    },
+    {
+      "id": "tzFunnel",
+      "name": "逆三角組"
+    },
+    {
+      "id": "tzZoomBox",
+      "name": "拡大図"
+    },
+    {
+      "id": "tzWideOne",
+      "name": "平体一字"
+    },
+    {
+      "id": "tzPointSym",
+      "name": "点対称"
+    },
+    {
+      "id": "tzCanon",
+      "name": "割り出し"
+    },
+    {
+      "id": "tzMetric",
+      "name": "字面線"
+    },
+    {
+      "id": "tzPath",
+      "name": "順路"
+    },
+    {
+      "id": "wzByobu",
+      "name": "屏風"
+    },
+    {
+      "id": "wzNobori",
+      "name": "のぼり旗"
+    },
+    {
+      "id": "wzSenjafuda",
+      "name": "千社札"
+    },
+    {
+      "id": "wzAndon",
+      "name": "行灯"
+    },
+    {
+      "id": "wzShikishi",
+      "name": "色紙"
+    },
+    {
+      "id": "wzFurin",
+      "name": "風鈴"
+    },
+    {
+      "id": "wzBanzuke",
+      "name": "番付表"
+    },
+    {
+      "id": "wzTenugui",
+      "name": "手ぬぐい"
+    },
+    {
+      "id": "wzChikkan",
+      "name": "竹簡"
+    },
+    {
+      "id": "wzShogi",
+      "name": "将棋の駒"
+    },
+    {
+      "id": "wzNoshi",
+      "name": "のし紙"
+    },
+    {
+      "id": "wzGenjiGumo",
+      "name": "源氏雲"
+    },
+    {
+      "id": "wzTorii",
+      "name": "鳥居"
+    },
+    {
+      "id": "wzUchiwa",
+      "name": "団扇"
+    },
+    {
+      "id": "wzSudare",
+      "name": "すだれ"
+    }
+  ]
+}

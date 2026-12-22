@@ -1,0 +1,3 @@
+# Next00.669 — Niji Dart Compile Hotfix
+
+User Windows Manager 3.64 log: exact-base 607→667 and 667→668 activated successfully; common Dart preflight failed for both with 48 identical unique errors. Rust workspace cargo check completed. Fix the four root sites: stray IK predicate in depth-key dialog; invalid pattern+ordinary variable declaration in IK canvas, IK solver and skin batch. Keep the IK dialog's own error guard. No feature rollback, shader changes, SDK reinstall or Manager changes. Extend the existing SDK-independent Dart source gate with the specific regression patterns. Actual Flutter analyze/build must still run on SDK-equipped host.

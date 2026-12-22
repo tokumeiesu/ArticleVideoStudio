@@ -1,0 +1,9 @@
+# Next00.267 — NativeNumpyEnvironment
+
+Base: 00.266, exact-base update. Settings remains the sole environment management entry.
+
+- Reuse the unchanged `avs_dependencies_e11c.py` numeric/tensor probes and `ImageTensorE11c4b` from Foundation, pinned NumPy 2.2.6 from `StudioSetupRecovery445`.
+- New desktop native wheel route uses vendored packaging tags for the running private CPython (3.10–3.13, standard ABI). Official PyPI fixed release only, SHA-256/size/filename/internal tag/metadata/CRC, bounded archive, no active dependencies, restricted NumPy archive paths. Native code requires approval with exact descriptor. This is not a security sandbox.
+- Retain archive and receipt only after actual import, numeric and tensor checks. Offline verification/reuse; no global pip or DAW venv changes. Each execution extracts to the parent-owned job scratch directory, and the parent removes it after process exit (Windows loaded libraries may not be removable before exit). No model stays resident. Old pure wheel route unaffected.
+- Settings → environment setup → NumPy native environment; stale private CPython receipt triggers existing rebuild path, pure-wheel cache preserved. Image generation dock optionally runs existing EmptyImage/ImageInvert/SaveImage using actual CPU float32 BHWC IMAGE data, batch=1, width/height <=128, one output. Custom nodes in tensor mode, PyTorch, native mobile wheel, diffusion inference not connected. Existing generation/preview/asset registration used.
+- Runtime tests on Linux CPython 3.13.5 compiled private host, local installed NumPy 2.3.5 repackaged as fixture wheel, fixture-only version substitution and mocked PyPI responses. Production pin remains 2.2.6. Windows/macOS source paths only; no real official network download, GPU/NPU, Flutter/Dart/Rust builds or devices verified. No full suite claim. See verification log.

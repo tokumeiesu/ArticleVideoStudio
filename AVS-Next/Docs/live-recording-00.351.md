@@ -1,0 +1,7 @@
+# 00.351 Continuous Hybrid MP4 recording
+
+The fixed 2/5/10s menu is replaced with explicit start and stop. A shared monotonic output clock latches the stop boundary once, with 250ms drain margin, at the following whole second. Both streams finish at that boundary; audio EOF precedes video tail fill and normal FFmpeg exit. Capture invalidation still fails closed and preserves any partial file. A stop control is available in the live dock and project action bar while the guarded job runs. The live PCM reader uses the existing repeat-mode mixer (one-second live-only snapshot) without reopening it on each cycle; the final packet is trimmed to the selected boundary. No unbounded frame queue is introduced.
+
+Scope: desktop, 768x432, 30 fps, HEVC/AV1 software encoding, frozen timeline position plus live PCM. No arbitrary timeline playback, regular file audio, external inserts, hardware encoding, mobile or network output. Stop requests during startup are latched for a minimal recording if initialization succeeds. Encoder backpressure, disk capacity, OS shutdown or source changes can cause failure; partial MP4 remains for recovery. Local TCP transport remains unauthenticated, bound to loopback only. Stop-to-finalization latency includes encoder flush and may exceed the 0.25–1.25s clock margin.
+
+Validation: host reference math, actual FFmpeg 12-second HEVC and AV1 synthetic mux/decode. Dart SDK/Rust/OS/GPU runtime not verified here. Flutter tests added for graceful stop and invalidation.

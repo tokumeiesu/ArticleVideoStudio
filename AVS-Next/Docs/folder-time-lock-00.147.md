@@ -1,0 +1,3 @@
+# 00.147 フォルダー時間固定
+参照: WorkspaceWindow.HierarchyFix58.cs (時間固定切替)、WorkspaceWindow.FolderTimelineFix59.cs (MoveFolderFix59, ExpandFolderParents351, ValidateFolderRootMove351)、StudioHierarchyFix58.cs (TimeLocked348)。
+新規Node.time_lockedは既定false。旧版読み込み時はTimeLocked348を継承。通常のロックとは独立。移動・レーン変更は固定フォルダーを含む枝を拒否し、固定フォルダー自体のトリムを拒否。子素材の移動は固定範囲内で可能。未固定の祖先は移動後の範囲を含むよう拡張し、固定祖先・範囲外・拡張した最上位フォルダーの他素材との衝突はトランザクション全体を拒否。名前変更等の非時間編集を禁止しない。階層管理の対象ヘッダーとフォルダーメニューから切替。保存・Undo/Redo・フォルダー素材スナップショットに同じ属性を保持。追加・トリムの自動拡張、旧版の範囲外素材クリッピング、全旧版機能の等価性は未移植。Rustテスト2件追加、SDK不在のため未実行。

@@ -1,0 +1,3 @@
+# AVS Next 00.919: isolated digest sidecar files
+
+In the digest-only range, optionally select UTF-8 SRT subtitles and UTF-8 chapters.txt. Times start from zero at the start of the exported file. A chapter TXT row is HH:MM:SS.mmm, a tab, and its title. Only linked current subtitles and the digest chapter membership are used. With an intro, its own chapter begins at zero. Names prefer linked on-screen heading text, then an actual bound marker from a digest made with this release; old unbound names are replaced by ordinal chapters, never guessed. Rendered media and selected sidecars publish in one new folder, or none are left on failure.

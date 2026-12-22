@@ -1,0 +1,3 @@
+# AVS Next 00.918: export just the selected digest
+
+In the existing range export panel, keep normal timeline composition or explicitly choose only the selected digest. The isolated mode validates its saved membership, then passes a detached project snapshot with only its excerpts, opening narration if present, synchronized text and chapter heading clips to the existing render and encoder workers. Other media in the same interval is not included, and no saved lane or project is edited. Unsupported audio effects, routing or linked scope disable isolation with a reason. The normal range and project exports remain available.

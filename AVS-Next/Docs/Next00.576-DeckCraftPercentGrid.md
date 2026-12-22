@@ -1,0 +1,10 @@
+# Next00.576 — DeckCraft Percent Grid
+
+Exact-base update from 00.575. Common Flutter/Rust source only; no new timeline or AI chat.
+
+- 82 editable AVSV gallery silhouettes (12 new). The Rust and Dart point lists are identical, including the simple approximations of curved or decorative Office shapes. Native PPTX preset export expanded from 18 to 29, with the existing contour-difference warning and image fallback for adjusted shapes. New import mappings retain existing warning/compatibility rules.
+- 100% stacked columns and bars use original series data and display signed values divided by the sum of their absolute values per category. An all-zero category displays zero. The axis is formatted as percentages; PPTX uses percentStacked with original values in the embedded workbook. Actual Office rendering of mixed signs is not verified.
+- On a selected table, cyan controls on the top/left edges change an adjacent pair of column/row weights. The total and all other weights are maintained (floating-point rounding within tolerance). Drag shows a guide, release updates the existing recipe transaction; cancellation/revision/epoch change discards the draft. Rotated tables use the preview local axes. Tiny/tightly spaced controls are omitted; use the existing numeric controls in that case. Actual pointer behavior and rendering are not yet verified.
+- Existing AI chart type schema accepts percentColumn / percentBar, and shape prompt includes the 12 new kinds; no dedicated chat.
+
+Verification: 92 DeckCraft Python source/oracle tests, 3 subtitle sync and 3 SDK-import source checks passed. New percentage and drag reference cases: 3000 each; existing 6500 folder/pose fixtures passed. Updated gallery and PPTX preset count assertions and stacked grouping assertion for the intentionally expanded behavior. Two new Flutter tests and one Rust test authored but not executed: no Flutter/Dart or Rust compiler in this container. No actual app build, Office round trip, or GPU/pointer test. Scatter chart, elbow auto-routing, obstacle avoidance, and exact 150+ preset shapes remain pending.

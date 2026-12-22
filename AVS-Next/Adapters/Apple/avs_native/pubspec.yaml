@@ -1,0 +1,16 @@
+name: avs_native
+description: AVS Next static Apple FFI library
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AvsPreview381Plugin
+      macos:
+        pluginClass: AvsPreview381Plugin

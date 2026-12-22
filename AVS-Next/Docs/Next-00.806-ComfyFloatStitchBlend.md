@@ -1,0 +1,2 @@
+# Float32 stitch and blend in the common pipeline
+ImageStitch and AVSBlendSolidImages retain float32 RGB when at least one input has an area/float intermediate. Both accept existing 8-bit input on the other branch; float32 stretches across these nodes without requiring desktop PyTorch, Python, or GPU. Output PNG is still 8-bit; preview materialization does not alter later precision. RGB-only graphs retain their integer behavior. Stitch size matching and other compositing nodes retain their previous scope.

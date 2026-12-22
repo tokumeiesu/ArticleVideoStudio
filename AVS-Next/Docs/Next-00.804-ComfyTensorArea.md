@@ -1,0 +1,2 @@
+# Area for native tensor workflows
+NumPy and PyTorch preserve float32 area resize results and use adaptive pooling bins equivalent to the portable common node. The NumPy worker uses separable prefix sums; the PyTorch worker uses its native area operator on the selected device. Approved mixed IMAGE graphs use the same bounded operator. Only area graphs request its numerical capability probe. The adapter does not switch devices or turn on Metal CPU fallback. Existing RGB8 mobile/common execution remains independent.

@@ -1,0 +1,3 @@
+# AVS Next 00.888: Passive Triangle Mesh Collision
+
+In 3D Modeling > Physics > Rigid Body, select a static native mesh placement, set Passive and select Mesh under Collision Shape. This uses the original AVSM triangles, not a volume or a convex envelope. Openings and recesses remain open. Position, rotation and scaling match the viewport. Select active boxes and spheres and use the existing multi-body Preview and Bake on the common timeline. The mesh is two-sided, limited to 4096 vertices and 8192 triangles per registered collider, with work limits for responsive validation. Dynamic or deforming meshes and continuous collision detection are not supported. Existing convex hull and primitive collision are preserved.

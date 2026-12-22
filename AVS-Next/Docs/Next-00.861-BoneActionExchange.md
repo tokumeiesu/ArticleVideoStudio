@@ -1,0 +1,5 @@
+# AVS Next .861: named Actions between compatible clips
+
+In Skinning/Pose, open Action Layers. Save keys as a named Action. Open the row menu and choose Copy Action or export the AVS Action JSON file. In another model clip, open Action Layers, paste or load the file, adjust strip placement if needed, then Apply and commit through the existing mesh-edit workflow. Assignment creates an independent snapshot. It does not alter the original keys, source action, target mesh or skin weights. No additional timeline or track is used. Bone-only assets committed in this version now register an animation clock without needing a shape key. To refresh already saved legacy assets missing animation metadata, re-apply their mesh once.
+
+Blender 5.4 Alpha reference: makesrna/intern/rna_action.cc suitable slot filtering (around 1206) and action slot assignment (around 2536). AVS uses strict full-rig identity (stable IDs, bone names, hierarchy and local rest coordinates). This is not .blend exchange, a Blender Action datablock catalog, or retargeting. Clipboard workflow has no file picker dependency.

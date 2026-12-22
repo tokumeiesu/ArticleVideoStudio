@@ -1,0 +1,2 @@
+# 00.149 フォルダー範囲外クリッピング
+旧版 StudioHierarchyFix58.cs EffectiveRange と WorkspaceWindow.FolderTimelineFix59.cs ResizeFolderFix59 / DrawFolderRowsFix59 を参照。右端縮小で子を削除・短縮せず祖先の終端でクリップ。通常・ループ素材の共通 effective_end を音声と映像・書き出しで使用。完全に範囲外の素材をプリフライトから除外。GUIは編集用の原寸を維持し範囲外を薄く表示する（旧版の有効範囲表示とは異なる）。再生の終端は最上位配置で決定。左端を子の開始後に変更する操作は相対開始位置を非負に保つ保存契約のため拒否を維持。範囲外の素材を移動すると既存の親拡張規則が働く。Rust・Flutter追加試験はSDK不在のため未実行。

@@ -1,0 +1,5 @@
+# AVS Next .863: GLB and glTF bone motion
+
+Use GLB or glTF export for the selected model. For animated skins, choose a name, asset-time range, and sampling rate (24, 30, or 60 fps). The animation is zero-based in the exported file and contains one baked result of the AVS asset evaluation: direct keys or active layers, offsets, repeats, reverse, and influence. The armature, mesh weights, inverse bind matrices, and per-bone position / rotation / scale channels are written. It does not export the editable NLA stack or whole-project timeline. Original project and assets are unchanged.
+
+Blender 5.4 Alpha reference: scripts/addons_core/io_scene_gltf2/blender/exp/animation/sampled/armature/keyframes.py (gather_bone_sampled_keyframes, matrix decomposition into TRS), sampler.py. AVS evaluates its own pose clock and emits quaternion samples with stable sign for LINEAR glTF interpolation. Between-sample motion is an approximation. Morph/shape keys, scene-wide animated export, and importing skinned animations into AVS remain out of scope. Unsupported geometry/materials and invalid ranges are rejected.

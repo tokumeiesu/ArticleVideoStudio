@@ -1,0 +1,2 @@
+# Verify Wayland share choices before offering them
+The existing common picker now offers only Wayland source types the real portal advertises and requires explicit source selection even if only the whole display is available. The read-only helper obtains capability bits and checks existing dependencies without creating a capture session. Missing/incompatible portals disable sharing rather than presenting phantom window support. Starting capture still checks capabilities again and uses the existing OS permission picker without broadening scope.

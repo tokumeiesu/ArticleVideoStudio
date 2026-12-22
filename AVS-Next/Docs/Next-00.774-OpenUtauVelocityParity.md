@@ -1,0 +1,2 @@
+# OpenUtau MIDI velocity parity
+The existing common DAW sends note intensity on both desktop and mobile, but the desktop USTX worker discarded it. Windows, Linux and macOS now use the same bounded MIDI-velocity to WORLDLINE phoneme-volume mapping as Android/iOS. This is dynamics, not UTAU consonant velocity. Pitch curves/vibrato stay independent. Desktop phrase-cache namespace changes so no older result can be returned for the same input in the shared app. No voicebank or generated audio is bundled.

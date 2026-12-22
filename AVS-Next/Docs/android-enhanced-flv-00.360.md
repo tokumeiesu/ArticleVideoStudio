@@ -1,0 +1,7 @@
+# Next 00.360 Android encoded packet framing
+
+The Android recording recovery dialog now offers an offline Enhanced FLV export of an existing `.mp4.avsrec` journal. It uses the same encoded video and AAC packets, not another encoder, and never opens a network connection. The original journal and recording are retained. Destination must be a new file in the same directory. An unsuccessful conversion removes only the newly created FLV.
+
+Supported video input: HEVC Annex B configuration (VPS/SPS/PPS, single SPS) plus Annex B samples, or hvcC with matching length-prefixed samples; AV1 with existing av1C configuration plus AV1 samples. Raw AV1 sequence OBU configuration is explicitly rejected. AAC-LC 48 kHz stereo is required. Assumes no frame reordering, consistent with the Android recorder's no-B-frame request; not a general remuxer. PTS is converted from microseconds to milliseconds and interleaved with bounded buffering (512 packets / 16 MiB retained). CRC failures reject the export; only a truncated final journal record may be omitted. No live socket, RTMP handshake, TLS, live mux/encoder hook, or true Hybrid MP4 yet.
+
+Host test: `python Tests/android_flv360_reference.py` compiles actual Kotlin, generates HEVC and AV1 reference FLV using FFmpeg, reconstructs journals and exports FLV (HEVC Annex B, HEVC hvcC, AV1 av1C); decoded video and audio hashes must match. Checks overwrite and CRC rejection and runner installation. Android SDK, MediaCodec runtime, Flutter and Rust compilation not verified.

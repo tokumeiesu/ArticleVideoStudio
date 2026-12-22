@@ -1,0 +1,3 @@
+# AVS Next 00.886: Rigid Box Stacking
+
+In 3D Modeling > Physics > Rigid Body, set the support to Passive (Box or Plane), and each moving box to Active / Box. Enable rotation from collisions. Face contacts use up to four clipped constraints for a supported box, while spherical hits still use one contact. At Project Timeline Preview, scrub to verify the stack, tip over an unsupported overhang, and bake position and rotation with the existing operation. Rotating bodies use the same project and key protection. No separate timeline or support for arbitrary mesh collision. The solver is sampled, not the complete Bullet engine.

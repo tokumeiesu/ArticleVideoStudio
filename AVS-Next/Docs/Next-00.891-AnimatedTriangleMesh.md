@@ -1,0 +1,3 @@
+# AVS Next 00.891: Animated Triangle Mesh
+
+In 3D Modeling > Physics > Rigid Body, select a native mesh placement and choose Passive > Mesh > Animated. Original triangles retain gaps and recesses; fixed-scale geometry is transformed along its authored world position and rotation. Active spheres and boxes respond to the prescribed movement, not to an invisible convex cap. Preview and bake only affected active bodies; keep the animated mesh curves. Geometry is limited to 4096 vertices and 8192 triangles, and excessive collision work is rejected. No dynamic response of the mesh itself, deformation, time-varying scale, or continuous collision detection. Existing fixed mesh and animated primitive/hull paths remain.

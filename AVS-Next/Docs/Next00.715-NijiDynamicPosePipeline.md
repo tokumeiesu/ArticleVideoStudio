@@ -1,0 +1,7 @@
+# Next00.715 — Niji Dynamic Pose Pipeline
+
+Cumulative exact-base 00.676; incremental source base 00.714.
+
+- PMB2 topology registration retains immutable UV words, indices and draw/mask metadata, rather than retaining the redundant five-float template vertex arrays. The logical topology byte budget remains unchanged. A registered topology with N vertices no longer retains the extra 20*N-byte template vertex payload (not counting vector capacity or metadata).
+- PMD3 and PMD4–PMDD directly reconstruct final five-component vertices from incoming XY/opacity and the shared UV bit stream. The old 20-byte-per-vertex template copy followed by 12-byte-per-vertex overwrite is replaced with a single final 20-byte-per-vertex write in the logical payload model. Signed zero, texture/mask metadata, empty mask ordering, affine bounds, per-frame texture validation, geometry/index budgets and packet length checks remain intact. PMB1/PMB2/JSON and GPU draw ABI remain unchanged. Final per-frame vertex allocation, GPU posed-key extraction, CPU pose evaluation and GPU transfer remain.
+- Independent Python reference: 1,000 randomized fixture frames, 240,000 vertex bytes identical, signed zero/empty/truncation/affine-order checks, 4/4. Selected GPU/packet reference regression: 71/71 (includes these four). Limited Dart source gate: 4/4. Two additional Rust unit tests cover actual direct decoding and malformed-pose rejection; not executed because Rust/Flutter SDKs are unavailable. No GPU execution or measured FPS. No changes to GUI, physics or iOS integration this release.

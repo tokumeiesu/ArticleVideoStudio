@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "target": "ios",
+  "hosts": [
+    "macos"
+  ],
+  "abi": 1,
+  "native": "libavs_ffi.a",
+  "runtimeVerified": false
+}

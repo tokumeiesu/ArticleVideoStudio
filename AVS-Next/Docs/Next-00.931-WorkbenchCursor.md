@@ -1,0 +1,7 @@
+# AVS Next 00.931 — stable Blender workbench 3D cursor
+
+The regular workbench cursor icon previously ran the shared scene-tool switch, setting both MeshEditor's workspaceScene and ModelingDock's scene-active state. That replaced the full workbench with the compact Scene GPU canvas and its different viewport/projection/overlays. The geometry (and earlier orange-selection fix) was not the cause. Cursor selection now stays entirely in the source viewport and toggles only its input mode.
+
+Click sets the real scene-folder cursor using the visible mesh's projected triangle with the frontmost depth, or the current workbench grid on an empty pixel. Axis-front/side views use the displayed grid plane. Screen-space projection, pan, zoom, overlay switch, workbench layout, and selection-face shading are unchanged. Persisted cursor coordinates use the existing Blender Z-up conversion and undoable scene-folder command. Escape exits the tool; Shift+right click can set the cursor without switching tools. Explicit Camera / Scene GPU navigation is not removed. The current workbench displays and picks the active mesh; the separate Scene GPU view retains scene-wide snapping.
+
+Automated tests compare the before/after Plane and Cube viewport size and unaffected pixels, verify neutral face and grid pixels, and place the cursor through the real shelf control. Revision/folder/tick and read-only checks guard commits.

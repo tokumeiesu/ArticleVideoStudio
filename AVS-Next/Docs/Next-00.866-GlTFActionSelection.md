@@ -1,0 +1,3 @@
+# AVS Next .866: choosing Blender Actions at import
+
+Export a GLB or embedded glTF from Blender with multiple named animations. In the existing AVS 3D Scene workflow, select one Action. Import the same source again to add another independently named pool asset. They can coexist at separate positions on the standard timeline. Bone and shape channels are both decoded from the same selected animation, not mixed across Actions. The normal GLB/export remains one selected clip and its baked motion; it does not reproduce the source Action library or blend shape Actions as NLA strips. The maximum number of candidate Actions is 32, and previous skin/morph/accessor limitations still apply.

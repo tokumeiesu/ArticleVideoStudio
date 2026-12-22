@@ -1,0 +1,6 @@
+# Next 00.666 — Niji Path Affine
+
+- Reuse immutable authored Path rest frames (closest parameter, rest point, tangent), keyed by exact curve type/controls, authored child geometry and both authored matrices. LRU: 16 entries and 16,000 vertices per isolate. Posed keys do not invalidate authored rest frames; changing any key component does.
+- For a uniformly translated Bezier/Spline, or a nondegenerate equal-length two-control-point Path, the tangent-frame transport is representable by an affine map. Compose the path-local map with the current path and Part transforms, submit pre-Path local vertices through the existing PMD4 affine vertex shader, and compare projected Float32 results to the retained CPU pose. This avoids introducing a new ABI. Non-affine paths and precision mismatches use the prior posed-vertex route.
+- Existing ordered masks and special blending use the same geometry planner. No INP1 format change, no new dock. CPU pose evaluation is retained; arbitrary curve transport, changing length and hierarchy propagation have not moved to GPU. No claim of measured speedup.
+- New independent Python reference: `Tests/niji666_reference.py` (4 passed). Related Python suites (24 files, 99 tests including new tests) passed. New Flutter tests `Flutter/test/niji666_test.dart` (4 cases) written but not executed; SDK unavailable. Runtime/GPU not verified.

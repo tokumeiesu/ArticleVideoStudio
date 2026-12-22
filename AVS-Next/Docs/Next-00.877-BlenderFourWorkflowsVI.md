@@ -1,0 +1,7 @@
+# AVS Next 00.877: Four Blender-style workflows VI
+
+- Geometry Nodes: Join Geometry multi-input sockets, ordered add/reorder/remove, 1-8 inputs, meshes and point clouds with existing transform/instancing. Legacy two-input graphs remain valid. Mixed geometry-component bundles and unrestricted fields are not silently coerced.
+- Sculpt: Face Sets from Masked, colored overlay, single-set isolate and Show All, plus a boundary mask between Face Sets. The topology and AVSM schema stay unchanged; face sets remain per-session.
+- Materials: RGB to BW with Blender default scene-linear luma coefficients; Combine Color in RGB mode, independently connectable R/G/B sockets. These are usable in live GPU and in the image bake. No multi-output Separate Color or HSV/HSL Combine mode.
+- Physics: use the standard Bake to Keyframes operation for 1-16 selected placements. Objects simulate independently against the same selected passive surface; this is neither body-body collision nor a complete Blender rigid body world. Each shares the preview time but uses its own source trim. The entire group is a single checked engine command with one Undo/Redo. Existing authored rotation/scale curves are preserved; position curves touched by a bake cannot be overwritten. Form field identity preserves the duration across floor changes.
+- References examined locally: Blender Join Geometry node, Sculpt Face Sets and boundary auto-mask, shader RGB to BW/Combine Color, rigidbody Bake To Keyframes operator.

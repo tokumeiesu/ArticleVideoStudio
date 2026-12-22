@@ -1,0 +1,2 @@
+# 00.128 WorkspaceDragOrder
+Long press a workspace icon and drag horizontally onto another icon to move the source to the target's previous index. Selection and profile values stay unchanged. The existing menu remains available on compact screens. Drop targets highlight during drag; add button is not a target. No Core commands are issued. Flutter SDK unavailable here: widget test and compilation pending.

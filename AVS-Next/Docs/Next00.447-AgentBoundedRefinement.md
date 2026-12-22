@@ -1,0 +1,7 @@
+# 00.447 — Bounded agent refinement
+
+- Optional, default off: in AI editing video mode enable automatic apply, frame review, then "映像評価から1回再計画".
+- Prior frame review runs unchanged. The next text LLM response must be strict JSON keep/revise/stop. A revised plan is a complete replacement against the original snapshot, never an append to or execution of the first plan. It must pass the original allowlist/parser and Rust dry run. It is rendered again and a final keep/stop decision is required; no further replan.
+- Only the exact approved plan may be automatically applied. Cancel, malformed output, failed validation/render, stale selection/revision/tick, disabled permissions or stop do not auto-apply. Manual inspection/apply remains available. A completed replacement's measurements and changes are published together. Existing one-transaction apply and undo retained.
+- The extra decision requires one LLM call for keep/stop, at most two for revision, beyond the original planning and review. Mobile context/output limits may prevent complex proposals; fail closed. The model receives numerical measurements, not pixels; the samples may differ in timing and are not a semantic or full-video quality assessment. No additional media format or GPU decode changes in this release.
+- Host reference and wiring tests, plus SDK tests (not run here); exact-base package verified independently. No runtime inference/build claim.

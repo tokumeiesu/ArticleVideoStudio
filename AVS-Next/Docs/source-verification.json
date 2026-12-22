@@ -1,0 +1,8 @@
+{
+  "manifest_entries": 944,
+  "verified": 943,
+  "missing": [
+    "Adapters/Android/Assets/Fonts/NotoSansCJKjp-Regular.otf"
+  ],
+  "mismatches": []
+}

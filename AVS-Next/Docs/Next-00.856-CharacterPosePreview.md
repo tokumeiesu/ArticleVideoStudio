@@ -1,0 +1,2 @@
+# .856 Character pose preview
+While verifying character deformation in the Windows runner, the pose preview's painter was found to receive an under-constrained layout. The pose canvas now fills the modal width and fixed responsive height. The post-stack toggle shows evaluated shaded surfaces and retains safe non-selection of generated vertices. This release includes .855 character deformation; .855 was only a verification revision.

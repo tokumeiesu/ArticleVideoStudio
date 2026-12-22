@@ -1,0 +1,2 @@
+# Desktop and mobile standalone MIDI phrase parity
+The desktop DAW command now applies the same tempo-aware phrase boundaries as mobile. It uses verified OpenUtau batch rendering with cancellation, validates the individual receipts, and only publishes a length-checked continuous WAV after success. Custom voicebank selection and shared GUI are unchanged. Backend remains desktop OpenUtau and therefore need not produce sample-identical sound to the mobile WORLDLINE adapter.

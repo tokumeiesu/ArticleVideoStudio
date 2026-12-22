@@ -1,0 +1,2 @@
+# ComfyUI portable resize
+From the same graph dock and existing resize template, the built-in RGB CPU path now runs ImageScale and ImageScaleBy on all platform targets without a model, external service, Python or PyTorch. Supports nearest-exact and bilinear, center/disabled crop, and aspect inference when one dimension is zero. Output is bounded to the existing 1024-pixel side and shared pixel budgets. This is not AI super-resolution; other interpolation methods and custom/tensor runs use the existing compatible backends.
