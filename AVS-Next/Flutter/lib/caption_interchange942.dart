@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'caption_appearance945.dart';
 
 import 'dart:io';
@@ -154,13 +155,13 @@ Future<void> retimeCaption942(BuildContext context,String id,int start,int durat
   final result=await showDialog<(int,int)>(context:context,builder:(cx)=>StatefulBuilder(builder:(ctx,update){
     (int,int)? range;
     try{final from=(parseCaptionTime942(a)*rate/1000).round(),to=(parseCaptionTime942(b)*rate/1000).round();if(to>from)range=(from,to-from);}catch(_){}
-    return AlertDialog(title:const Text('字幕の開始・終了時刻'),
+    return AlertDialog(title: Text(avsMessage822(context,'gui.3933b1467c786fba')),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextFormField(initialValue:a,onChanged:(v)=>update(()=>a=v),decoration:const InputDecoration(labelText:'開始（時:分:秒.ミリ秒）')),
-        TextFormField(initialValue:b,onChanged:(v)=>update(()=>b=v),decoration:const InputDecoration(labelText:'終了（時:分:秒.ミリ秒）')),
+        TextFormField(initialValue:a,onChanged:(v)=>update(()=>a=v),decoration: InputDecoration(labelText:avsMessage822(context,'gui.bcdaca915c752780'))),
+        TextFormField(initialValue:b,onChanged:(v)=>update(()=>b=v),decoration: InputDecoration(labelText:avsMessage822(context,'gui.3559a6f15711dc8f'))),
       ]),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
-        FilledButton(onPressed:range==null?null:()=>Navigator.pop(ctx,range),child:const Text('適用'))]);
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+        FilledButton(onPressed:range==null?null:()=>Navigator.pop(ctx,range),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }));
   if(result==null||!context.mounted)return;
   final now=DockServices.of(context);

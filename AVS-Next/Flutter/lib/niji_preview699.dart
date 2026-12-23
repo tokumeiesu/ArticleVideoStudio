@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -82,7 +83,7 @@ class _NijiPreview699State extends State<NijiPreview699> {
           'Gaze L ${value('Blendshape:GazeLeftX',2)}, ${value('Blendshape:GazeLeftY',2)}',style:const TextStyle(color:Colors.redAccent,fontSize:10))))),
       ])))),
       if(_blend700)SizedBox(height:148,child:blend.isEmpty?const Center(child:Text('No face signals')):ListView.builder(primary:false,itemCount:blend.length,itemBuilder:(context,i){final e=blend[i];return Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Row(children:[Expanded(child:Text(e.key.substring(11),style:const TextStyle(fontSize:10),overflow:TextOverflow.ellipsis)),SizedBox(width:60,child:LinearProgressIndicator(value:e.value.clamp(0.0,1.0).toDouble(),color:Colors.amber)),const SizedBox(width:6),Text(e.value.toStringAsFixed(2),style:const TextStyle(fontSize:10))]));})),
-      if(!t.previewControls700)Text('旧SDK: Video/Wireの個別切替には環境を一括導入・検証してください。'),
+      if(!t.previewControls700)Text(avsMessage822(context,'gui.0e119483187b4574')),
       const Text('Click preview for V / W / T / B shortcuts • local preview'),
     ]));
   }

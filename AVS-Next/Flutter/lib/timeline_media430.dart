@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'strip_cache_budget435.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -112,7 +113,7 @@ class TimelineFadeOverlay extends StatefulWidget {
 class _TimelineFadeOverlayState extends State<TimelineFadeOverlay>{
  int? a,b;double pixels=0;int initial=0;
  @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,box){final w=box.maxWidth,h=box.maxHeight;final i=(a??widget.fadeIn).clamp(0,widget.duration).toInt(),o=(b??widget.fadeOut).clamp(0,widget.duration).toInt();
- Widget handle(bool left){final x=left?i*widget.scale:w-o*widget.scale;return Positioned(left:(x-6).clamp(0.0,math.max(0.0,w-12)).toDouble(),top:0,width:12,height:math.min(12.0,h),child:Tooltip(message:left?'フェードイン':'フェードアウト',child:GestureDetector(behavior:HitTestBehavior.opaque,onHorizontalDragStart:(_){pixels=0;initial=left?i:o;setState((){a=i;b=o;});},onHorizontalDragUpdate:(d){if(widget.scale<=0)return;pixels+=d.delta.dx;final v=(initial+(left?pixels:-pixels)/widget.scale).round().clamp(0,widget.duration).toInt();setState((){if(left){a=v;}else{b=v;}});},onHorizontalDragEnd:(_){final fi=a??i,fo=b??o;setState((){a=null;b=null;});widget.onChange(fi,fo);},onHorizontalDragCancel:()=>setState((){a=null;b=null;}),child:const Center(child:CircleAvatar(radius:3.5,backgroundColor:Colors.white)))));}
+ Widget handle(bool left){final x=left?i*widget.scale:w-o*widget.scale;return Positioned(left:(x-6).clamp(0.0,math.max(0.0,w-12)).toDouble(),top:0,width:12,height:math.min(12.0,h),child:Tooltip(message:left?avsMessage822(context,'gui.ffcf6f4414babd5f'):avsMessage822(context,'gui.1c162c32a8737687'),child:GestureDetector(behavior:HitTestBehavior.opaque,onHorizontalDragStart:(_){pixels=0;initial=left?i:o;setState((){a=i;b=o;});},onHorizontalDragUpdate:(d){if(widget.scale<=0)return;pixels+=d.delta.dx;final v=(initial+(left?pixels:-pixels)/widget.scale).round().clamp(0,widget.duration).toInt();setState((){if(left){a=v;}else{b=v;}});},onHorizontalDragEnd:(_){final fi=a??i,fo=b??o;setState((){a=null;b=null;});widget.onChange(fi,fo);},onHorizontalDragCancel:()=>setState((){a=null;b=null;}),child:const Center(child:CircleAvatar(radius:3.5,backgroundColor:Colors.white)))));}
  return Stack(clipBehavior:Clip.hardEdge,children:[Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:_Fade(i*widget.scale,o*widget.scale)))),if(widget.enabled&&w>=36&&h>=18)...[handle(true),handle(false)]]);
  });
 }

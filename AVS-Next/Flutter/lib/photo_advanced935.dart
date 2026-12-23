@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:ffi' hide Size;
 import 'dart:io';
@@ -119,14 +120,14 @@ class _PhotoAdvanced935State extends State<_PhotoAdvanced935>{
   @override Widget build(BuildContext context){
     final op=widget.op;final isFilter=op=='filter';
     final w=widget.source.w,h=widget.source.h;
-    return AlertDialog(title:Text(switch(op){'mesh'=>'PhotoCraft メッシュワープ','puppet'=>'PhotoCraft パペットワープ',_=>'PhotoCraft 高度なフィルター'}),
+    return AlertDialog(title:Text(switch(op){'mesh'=>avsMessage822(context,'gui.48d3315671541bda'),'puppet'=>avsMessage822(context,'gui.bc54c0cf15930cef'),_=>avsMessage822(context,'gui.d53648017e0a8c8f')}),
       content:SizedBox(width:560,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         if(isFilter) ...[
           DropdownButton<String>(value:filter,items:[for(final v in filters.entries)DropdownMenuItem(value:v.key,child:Text(v.value))],onChanged:busy?null:(v)=>modify(()=>filter=v!)),
           if(!['findEdges','desaturate','average','addNoise'].contains(filter))
             Slider(value:radius,min:1,max:40,divisions:39,label:radius.round().toString(),onChanged:busy?null:(v)=>modify(()=>radius=v)),
-          if(filter=='addNoise') const Text('量100％・一様分布'),
-        ]else Text(op=='mesh'?'16点の制御点をドラッグ後、プレビュー。':'画像をタップしてピンを2つ以上置き、動かしたいピンをドラッグ。'),
+          if(filter=='addNoise')  Text(avsMessage822(context,'gui.cca47a7979c40187')),
+        ]else Text(op=='mesh'?avsMessage822(context,'gui.9aa1e9b61233b0b3'):avsMessage822(context,'gui.060adeec26b89589')),
         const SizedBox(height:8),
         ConstrainedBox(constraints:const BoxConstraints(maxHeight:290,maxWidth:520),child:AspectRatio(aspectRatio:w/h,child:LayoutBuilder(builder:(ctx,c){
           final size=Size(c.maxWidth,c.maxHeight);
@@ -144,13 +145,13 @@ class _PhotoAdvanced935State extends State<_PhotoAdvanced935>{
               if(!isFilter)CustomPaint(painter:_MeshGuide935(List.of(points),op=='mesh')),
             ]));
         }))),
-        if(!isFilter)Text('画像の外に出る部分は切り取られます。',style:Theme.of(context).textTheme.bodySmall),
+        if(!isFilter)Text(avsMessage822(context,'gui.d0e878735114d49e'),style:Theme.of(context).textTheme.bodySmall),
         if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
       ]))),
-      actions:[if(!isFilter)TextButton(onPressed:busy?null:()=>modify((){controls=grid();pinSource.clear();pinDest.clear();}),child:const Text('リセット')),
-        TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:const Text('キャンセル')),
-        OutlinedButton(onPressed:busy||op=='puppet'&&pinDest.length<2?null:render,child:Text(busy?'処理中…':'プレビュー')),
-        FilledButton(onPressed:busy||current==null?null:()=>Navigator.pop(context,current),child:const Text('適用'))]);
+      actions:[if(!isFilter)TextButton(onPressed:busy?null:()=>modify((){controls=grid();pinSource.clear();pinDest.clear();}),child: Text(avsMessage822(context,'gui.c6fcc13426833034'))),
+        TextButton(onPressed:busy?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+        OutlinedButton(onPressed:busy||op=='puppet'&&pinDest.length<2?null:render,child:Text(busy?avsMessage822(context,'gui.af2adab5ae1645ca'):avsMessage822(context,'gui.17ad9a8e497528aa'))),
+        FilledButton(onPressed:busy||current==null?null:()=>Navigator.pop(context,current),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }
 }
 Future<Uint8List> _encodeInitial(PhotoSource935 source)=>Isolate.run(()=>_initialPng(source));

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:ui' as ui;
 import 'photo_native_brush934.dart';
 import 'dart:math' as math;
@@ -25,7 +26,7 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
    builder:(context,menu,_)=>TextButton.icon(key:const ValueKey('photo-brush-picker-927'),
      onPressed:enabled?(){if(menu.isOpen){menu.close();}else{menu.open();}}:null,
      icon:CustomPaint(size:const Size.square(22),painter:_Tip927(controls.brush927)),
-     label:Row(mainAxisSize:MainAxisSize.min,children:[Flexible(child:Text(widget.showName933?controls.brushPreset933:'ブラシ先端 · '+controls.brushPreset933,maxLines:1,overflow:TextOverflow.ellipsis)),const Icon(Icons.arrow_drop_down,size:17)])),
+     label:Row(mainAxisSize:MainAxisSize.min,children:[Flexible(child:Text(widget.showName933?controls.brushPreset933:avsMessage822(context,'gui.994032242c4ed7ae')+controls.brushPreset933,maxLines:1,overflow:TextOverflow.ellipsis)),const Icon(Icons.arrow_drop_down,size:17)])),
    menuChildren:[SizedBox(width:370,height:math.min(660,MediaQuery.sizeOf(context).height*.86),child:ListenableBuilder(listenable:controls,builder:(context,_){
      final v=controls.brush927;
      Widget field(String label,double value,double low,double high,String suffix,ValueChanged<double> set)=>SizedBox(height:37,child:Row(children:[
@@ -36,13 +37,13 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
      void use(PhotoBrush927 b)=>controls.change(()=>controls.brush927=b);
      return SizedBox.expand(child:Column(children:[
       if(settings) Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Row(children:[
-       Expanded(child:Text(settings?'ブラシ設定':'ブラシ',style:Theme.of(context).textTheme.titleMedium)),
-       IconButton(isSelected:settings,tooltip:'ブラシ設定',onPressed:()=>setState(()=>settings=!settings),
+       Expanded(child:Text(settings?avsMessage822(context,'gui.734490ac0a69f823'):avsMessage822(context,'gui.fbb83a209932e6ac'),style:Theme.of(context).textTheme.titleMedium)),
+       IconButton(isSelected:settings,tooltip:avsMessage822(context,'gui.734490ac0a69f823'),onPressed:()=>setState(()=>settings=!settings),
          icon:const Icon(Icons.tune),key:const ValueKey('brush-928-back')),
       ])),
       Expanded(child:settings ? SingleChildScrollView(primary:false,padding:const EdgeInsets.symmetric(horizontal:8),child:Column(
        crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('ブラシ先端のシェイプ'),
+         Text(avsMessage822(context,'gui.d2f3f28ca4199ea5')),
         Center(child:CustomPaint(size:const Size(92,48),painter:_Tip927(v))),
         field('サイズ',controls.width,1,5000,' px',(x)=>controls.change(()=>controls.width=x)),
         field('硬さ',v.hardness,0,1,'%',(x)=>use(v.withSettings(hardness:x))),
@@ -50,20 +51,20 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
         field('真円率',v.roundness,.05,1,'%',(x)=>use(v.withSettings(roundness:x))),
         field('間隔',v.spacing,.02,2,'%',(x)=>use(v.withSettings(spacing:x))),
         CheckboxListTile(key:const ValueKey('brush-927-pressure-flow'),dense:true,contentPadding:EdgeInsets.zero,
-          title:const Text('筆圧で流量を変更'),value:v.pressureFlow,onChanged:enabled?(on)=>use(v.withSettings(pressureFlow:on)):null),
+          title: Text(avsMessage822(context,'gui.6bfe374074e4d185')),value:v.pressureFlow,onChanged:enabled?(on)=>use(v.withSettings(pressureFlow:on)):null),
        ])) : Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(9,4,10,6),child:Row(children:[
           CustomPaint(size:const Size.square(78),painter:_Dial928(v)),
           const SizedBox(width:10),
           Expanded(child:Column(children:[
-            Row(children:[const Expanded(child:Text('サイズ')),SizedBox(width:78,child:TextFormField(
+            Row(children:[ Expanded(child:Text(avsMessage822(context,'gui.b9f7a52a255a1aa3'))),SizedBox(width:78,child:TextFormField(
               key:ValueKey('brush-size-input-${controls.width}'),initialValue:'${controls.width.round()}',
               keyboardType:TextInputType.number,enabled:enabled,
               decoration:const InputDecoration(suffixText:'px',isDense:true,contentPadding:EdgeInsets.symmetric(vertical:3,horizontal:5),border:OutlineInputBorder()),
               onFieldSubmitted:(raw){final x=double.tryParse(raw);if(x!=null&&x.isFinite){
                 controls.change(()=>controls.width=x.clamp(1.0,5000.0).toDouble());}}))]),
             SizedBox(height:26,child:Slider(value:photoBrushTrackPosition933(controls.width),onChanged:enabled?(x)=>controls.change(()=>controls.width=photoBrushSizeAtTrack933(x)):null)),
-            Row(children:[const Expanded(child:Text('硬さ')),Text('${(100*v.hardness).round()} %')]),
+            Row(children:[ Expanded(child:Text(avsMessage822(context,'gui.3cebf0ec1b600e1c'))),Text('${(100*v.hardness).round()} %')]),
             SizedBox(height:26,child:Slider(value:v.hardness,onChanged:enabled?(x)=>use(v.withSettings(hardness:x)):null)),
           ])),
          ])),
@@ -71,18 +72,18 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
          Padding(padding:const EdgeInsets.fromLTRB(9,4,6,4),child:Row(children:[
           Expanded(child:TextField(controller:filter,
            key:const ValueKey('brush-928-search'),onChanged:(_)=>setState((){}),
-           decoration:const InputDecoration(isDense:true,prefixIcon:Icon(Icons.search,size:16),prefixIconConstraints:BoxConstraints.tightFor(width:26),
-             border:OutlineInputBorder(),contentPadding:EdgeInsets.all(5),hintText:'検索'))),
+           decoration: InputDecoration(isDense:true,prefixIcon:Icon(Icons.search,size:16),prefixIconConstraints:BoxConstraints.tightFor(width:26),
+             border:OutlineInputBorder(),contentPadding:EdgeInsets.all(5),hintText:avsMessage822(context,'gui.3c2220c03a030f40')))),
           const SizedBox(width:15),
-          IconButton(tooltip:'ブラシ設定',onPressed:()=>setState(()=>settings=true),icon:const Icon(Icons.tune,size:18),key:const ValueKey('brush-928-settings')),
+          IconButton(tooltip:avsMessage822(context,'gui.734490ac0a69f823'),onPressed:()=>setState(()=>settings=true),icon:const Icon(Icons.tune,size:18),key:const ValueKey('brush-928-settings')),
          ])),
          Expanded(child:_catalog(context)),
          const Divider(height:1),
          SizedBox(height:39,child:Row(children:[
-          IconButton(isSelected:grid,tooltip:grid?'リスト表示':'グリッド表示',
+          IconButton(isSelected:grid,tooltip:grid?avsMessage822(context,'gui.87da835bc87bd559'):avsMessage822(context,'gui.973d93fed0b51e7f'),
             onPressed:()=>setState(()=>grid=!grid),icon:Icon(grid?Icons.view_list:Icons.grid_view,size:17)),
           Expanded(child:Slider(min:.65,max:1.55,value:cardScale,onChanged:(x)=>setState(()=>cardScale=x))),
-          Text('${controls.brushLibrary934.length}個のプリセット',style:const TextStyle(fontSize:11)),
+          Text(avsFormat822(context,'format.cce327bb04bece30',{'v1': (controls.brushLibrary934.length).toString()}),style:const TextStyle(fontSize:11)),
           const SizedBox(width:12),
          ])),
       ])),
@@ -99,7 +100,7 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
  Widget _catalog(BuildContext context){
   final q=filter.text.toLowerCase().trim();
   final defs=controls.brushLibrary934.where((p)=>p.name.toLowerCase().contains(q)||p.group.toLowerCase().contains(q)).toList();
-  if(defs.isEmpty)return Center(child:Text(controls.nativeBrushError934??'該当するブラシなし'));
+  if(defs.isEmpty)return Center(child:Text(controls.nativeBrushError934??avsMessage822(context,'gui.9b3d484a72ed786d')));
   Widget card(BrushPreset928 p){
    final current=p.name==controls.brushPreset933;
    return Semantics(button:true,selected:current,label:p.name,child:InkWell(
@@ -128,7 +129,7 @@ class _PhotoBrushPicker928State extends State<PhotoBrushPicker927> {
         Icon(open.contains(group)||q.isNotEmpty?Icons.expand_more:Icons.chevron_right,size:16),
         const Icon(Icons.folder_outlined,size:16),const SizedBox(width:5),
         Text(group,style:const TextStyle(fontSize:12)),const Spacer(),
-        Text('${defs.where((p)=>p.group==group).length}個のプリセット',style:const TextStyle(fontSize:10)),const SizedBox(width:10),
+        Text(avsFormat822(context,'format.cce327bb04bece30',{'v1': (defs.where((p) => p.group == group).length).toString()}),style:const TextStyle(fontSize:10)),const SizedBox(width:10),
        ]))),
       if(open.contains(group)||q.isNotEmpty)
         if(grid) Wrap(children:[for(final p in defs.where((p)=>p.group==group))SizedBox(width:47*cardScale,child:card(p))])

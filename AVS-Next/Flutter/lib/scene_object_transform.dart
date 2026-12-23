@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,7 +144,7 @@ class SceneObjectTransformOverlayState extends State<SceneObjectTransformOverlay
    (numeric.isEmpty?amount:double.tryParse(numeric))!=neutral;
  void finish(){
    final cmd=draftCommand();
-   if(cmd==null&&changed){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('軸または変形値が無効です')));if(dragging)cancel();return;}
+   if(cmd==null&&changed){ScaffoldMessenger.of(context).showSnackBar( SnackBar(content:Text(avsMessage822(context,'gui.c71cee8c0cb182f2'))));if(dragging)cancel();return;}
    setState(reset);widget.onPreview(null,null);widget.requestFocus();if(cmd!=null)widget.onCommit(cmd);
  }
  void constrain(int? a,{bool? localAxis}){
@@ -272,21 +273,21 @@ class SceneObjectTransformOverlayState extends State<SceneObjectTransformOverlay
          bindings:{const SingleActivator(LogicalKeyboardKey.escape):cancel},
          child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
         Wrap(spacing:6,crossAxisAlignment:WrapCrossAlignment.center,children:[
-          Text('${operation=='move'?'移動':operation=='rotate'?'回転':'拡縮'} $tag: $shape',style:const TextStyle(fontSize:11)),
-          if(!panel&&!dragging)TextButton(key:const ValueKey('transform-numeric-resume847'),onPressed:numericPanel,child:const Text('数値・軸')),
-          if(!dragging)TextButton(key:const ValueKey('transform-commit847'),onPressed:finish,child:const Text('確定')),
-          TextButton(key:const ValueKey('transform-cancel847'),onPressed:cancel,child:const Text('取消')),
+          Text('${operation=='move'?avsMessage822(context,'gui.38c6a301de332de0'):operation=='rotate'?avsMessage822(context,'gui.cef4c03cb8fd26ec'):avsMessage822(context,'gui.b6d780e2c6873ab3')} $tag: $shape',style:const TextStyle(fontSize:11)),
+          if(!panel&&!dragging)TextButton(key:const ValueKey('transform-numeric-resume847'),onPressed:numericPanel,child: Text(avsMessage822(context,'gui.5348c79b9d997eaa'))),
+          if(!dragging)TextButton(key:const ValueKey('transform-commit847'),onPressed:finish,child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4'))),
+          TextButton(key:const ValueKey('transform-cancel847'),onPressed:cancel,child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
         ]),
         if(panel)Wrap(spacing:6,crossAxisAlignment:WrapCrossAlignment.center,children:[
           for(var i=0;i<3;i++)ChoiceChip(key:ValueKey('transform-axis-$i-847'),label:Text('XYZ'[i]),selected:axis==i,
             onSelected:(_)=>constrain(i,localAxis:local)),
-          if(operation=='scale'||operation=='rotate'&&hasExtended)ChoiceChip(label:Text(operation=='scale'?'均等':'ビュー'),
+          if(operation=='scale'||operation=='rotate'&&hasExtended)ChoiceChip(label:Text(operation=='scale'?avsMessage822(context,'gui.20daf19d842fc952'):avsMessage822(context,'gui.8f76ff3391eb8568')),
             selected:axis==null,onSelected:(_)=>constrain(null,localAxis:false)),
-          if(hasExtended&&axis!=null)FilterChip(key:const ValueKey('transform-local847'),label:const Text('ローカル'),
+          if(hasExtended&&axis!=null)FilterChip(key:const ValueKey('transform-local847'),label: Text(avsMessage822(context,'gui.3fc87712ed56affa')),
             selected:local,onSelected:(value)=>constrain(axis,localAxis:value)),
           SizedBox(width:105,child:TextFormField(key:const ValueKey('transform-value847'),initialValue:numeric,
               keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true),
-              decoration:const InputDecoration(isDense:true,labelText:'変形値'),maxLength:16,
+              decoration: InputDecoration(isDense:true,labelText:avsMessage822(context,'gui.66ba5033dd080001')),maxLength:16,
               buildCounter:(_, {required currentLength,required isFocused,required maxLength})=>null,
               onChanged:(v){setState(()=>numeric=v.trim());preview();},onFieldSubmitted:(_)=>finish())),
         ]),
@@ -296,7 +297,7 @@ class SceneObjectTransformOverlayState extends State<SceneObjectTransformOverlay
          actions:{if(widget.selectCursor!=null)'cursor':widget.selectCursor!,if(widget.selectMeasure!=null)'measure':widget.selectMeasure!,if(widget.selectAnnotation!=null)'annotate':widget.selectAnnotation!,if(widget.addPrimitive!=null)'add':addMenu879, 'select':(){widget.requestFocus();widget.selectPointer?.call();setState(()=>tool=null);},
            if(t.operations.isNotEmpty)'transform':transformMenu879,for(final op in t.operations)op:(){widget.requestFocus();setState(()=>tool=tool==op?null:op);}})),
        Material(color:const Color(0xd9252525),borderRadius:BorderRadius.circular(4),child:IconButton(
-         key:const ValueKey('transform-input847'),tooltip:'変形を数値入力',onPressed:numericPanel,icon:const Icon(Icons.dialpad,color:Colors.white70,size:18))),
+         key:const ValueKey('transform-input847'),tooltip:avsMessage822(context,'gui.b2bcb3f86d61a3f2'),onPressed:numericPanel,icon:const Icon(Icons.dialpad,color:Colors.white70,size:18))),
      ])),
    ]);
  });

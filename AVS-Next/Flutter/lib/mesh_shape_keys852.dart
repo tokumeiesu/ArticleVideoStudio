@@ -63,12 +63,12 @@ extension MeshShapeEditing852 on MeshDocument {
 Widget shapeTargetDialog852(_MeshEditorState s)=>Dialog(
   child:SizedBox(width:620,height:math.min(500,MediaQuery.sizeOf(s.context).height*.84),
   child:Column(children:[
-    const ListTile(title:Text('シェイプキーを編集'),subtitle:Text('頂点を選択して G / X Y Z、または軸移動でドラッグ')),
+    ListTile(title:Text(avsText822(s.context,'シェイプキーを編集','Edit Shape Key')),subtitle:Text(avsText822(s.context,'頂点を選択して G / X Y Z、または軸移動でドラッグ','Select vertices, then press G and X, Y, or Z, or drag along an axis.'))),
     Expanded(child:s.meshViewport()),
     Wrap(children:[
-      TextButton(onPressed:()=>s.setMeshMode(MeshMode.vertex),child:const Text('頂点選択')),
-      TextButton(onPressed:()=>s.refreshShapeEditor852((){s.mode=MeshMode.vertex;s.picked={for(var i=0;i<s.doc.vertices.length;i++)i};}),child:const Text('全頂点')),
-      for(var i=0;i<3;i++)ChoiceChip(label:Text('移動 '+'XYZ'[i]),selected:s.tool.index==i+2,
+      TextButton(onPressed:()=>s.setMeshMode(MeshMode.vertex),child:Text(avsText822(s.context,'頂点選択','Vertex Selection'))),
+      TextButton(onPressed:()=>s.refreshShapeEditor852((){s.mode=MeshMode.vertex;s.picked={for(var i=0;i<s.doc.vertices.length;i++)i};}),child:Text(avsText822(s.context,'全頂点','All Vertices'))),
+      for(var i=0;i<3;i++)ChoiceChip(label:Text(_shapeAxisLabelL10n(s.context,i)),selected:s.tool.index==i+2,
         onSelected:s.picked.isEmpty?null:(_)=>s.refreshShapeEditor852(()=>s.tool=MeshDragTool.values[i+2])),
       TextButton(onPressed:()=>s.restoreGeometry(s.history,s.redo),child:const Text('Undo'))
     ]),
@@ -103,9 +103,9 @@ Widget _shapeKeysPanel852(_MeshEditorState s){
       if(next!=null&&s.mounted&&identical(s.doc,doc))s.geometryEdit(()=>doc.captureShape852(active,next));
     }on FormatException catch(e){if(s.mounted)s.refreshShapeEditor852(()=>s.editError=e.message);}
   }
-  return ExpansionTile(title:const Text('シェイプキー'),initiallyExpanded:true,children:[
-    if(!doc.canUseShapeKeys852)const Text('手続きカーブと画像ディスプレイスメントを使用していないメッシュで追加できます。'),
-    if(doc.skin!=null&&keys.isNotEmpty)const Text('頂点形状はポーズ前のBasisで編集します。結果はアーマチュアに追従します。'),
+  return ExpansionTile(title:Text(avsText822(s.context,'シェイプキー','Shape Keys')),initiallyExpanded:true,children:[
+    if(!doc.canUseShapeKeys852)Text(avsText822(s.context,'手続きカーブと画像ディスプレイスメントを使用していないメッシュで追加できます。','Available on meshes without procedural curves or image displacement.')),
+    if(doc.skin!=null&&keys.isNotEmpty)Text(avsText822(s.context,'頂点形状はポーズ前のBasisで編集します。結果はアーマチュアに追従します。','Edit vertex positions in the pre-pose Basis. The result follows the armature.')),
     if(keys.isNotEmpty)SizedBox(height:math.min(126.0,36.0*(keys.length+1)),child:ListView(children:[
       ListTile(dense:true,visualDensity:VisualDensity.compact,title:const Text('Basis'),selected:active<0,onTap:()=>s.refreshShapeEditor852(()=>s.activeShape852=-1)),
       for(var i=0;i<keys.length;i++)ListTile(dense:true,visualDensity:VisualDensity.compact,
@@ -113,19 +113,19 @@ Widget _shapeKeysPanel852(_MeshEditorState s){
         onTap:()=>s.refreshShapeEditor852(()=>s.activeShape852=i))
     ])),
     Wrap(children:[
-      IconButton(tooltip:'シェイプキーを追加',icon:const Icon(Icons.add),onPressed:ready&&doc.canUseShapeKeys852&&keys.length<16?()=>add(false):null),
-      IconButton(tooltip:'選択キーを削除',icon:const Icon(Icons.remove),onPressed:ready&&key!=null?(){s.geometryEdit(()=>doc.withShapes852([...keys.take(active),...keys.skip(active+1)]));s.refreshShapeEditor852(()=>s.activeShape852=-1);}:null),
-      IconButton(tooltip:'現在のミックスから新規',icon:const Icon(Icons.layers_outlined),onPressed:ready&&keys.isNotEmpty&&keys.length<16?()=>add(true):null)
+      IconButton(tooltip:avsText822(s.context,'シェイプキーを追加','Add Shape Key'),icon:const Icon(Icons.add),onPressed:ready&&doc.canUseShapeKeys852&&keys.length<16?()=>add(false):null),
+      IconButton(tooltip:avsText822(s.context,'選択キーを削除','Delete Selected Key'),icon:const Icon(Icons.remove),onPressed:ready&&key!=null?(){s.geometryEdit(()=>doc.withShapes852([...keys.take(active),...keys.skip(active+1)]));s.refreshShapeEditor852(()=>s.activeShape852=-1);}:null),
+      IconButton(tooltip:avsText822(s.context,'現在のミックスから新規','New from Current Mix'),icon:const Icon(Icons.layers_outlined),onPressed:ready&&keys.isNotEmpty&&keys.length<16?()=>add(true):null)
     ]),
     if(key!=null)...[
       TextFormField(key:ValueKey(('shape-name',active,key.name)),initialValue:key.name,
-        decoration:const InputDecoration(isDense:true,labelText:'名前'),onFieldSubmitted:ready?(v)=>replace(key.edit(name:v.trim())):null),
+        decoration:InputDecoration(isDense:true,labelText:avsText822(s.context,'名前','Name')),onFieldSubmitted:ready?(v)=>replace(key.edit(name:v.trim())):null),
       TextFormField(key:ValueKey(('shape-value',active,shown)),initialValue:shown.toStringAsFixed(3),keyboardType:const TextInputType.numberWithOptions(decimal:true),
-        decoration:const InputDecoration(isDense:true,labelText:'値 (0–1)'),onFieldSubmitted:ready?(v)=>changeValue(double.tryParse(v)??double.nan):null),
+        decoration:InputDecoration(isDense:true,labelText:avsText822(s.context,'値 (0–1)','Value (0–1)')),onFieldSubmitted:ready?(v)=>changeValue(double.tryParse(v)??double.nan):null),
       _ShapeValue852(key:ValueKey(('shape-slider',active,shown)),value:shown,onCommit:ready?changeValue:null),
       if(clock!=null) ShapeControls853(keyData:key,value:shown,clock:clock,enabled:ready,onChange:replace),
-      Wrap(children:[FilterChip(label:const Text('ミュート'),selected:key.muted,onSelected:ready?(v)=>replace(key.edit(muted:v)):null),
-        TextButton(onPressed:ready?editTarget:null,child:const Text('キー形状を編集'))])
+      Wrap(children:[FilterChip(label:Text(avsText822(s.context,'ミュート','Mute')),selected:key.muted,onSelected:ready?(v)=>replace(key.edit(muted:v)):null),
+        TextButton(onPressed:ready?editTarget:null,child:Text(avsText822(s.context,'キー形状を編集','Edit Key Geometry')))])
     ]
   ]);
 }
@@ -140,3 +140,5 @@ class _ShapeValueState852 extends State<_ShapeValue852>{
   @override Widget build(BuildContext context)=>Slider(value:v,onChanged:widget.onCommit==null?null:(x)=>setState(()=>v=x),
     onChangeEnd:widget.onCommit==null?null:(x){widget.onCommit!(x);if(mounted)setState(()=>v=widget.value);});
 }
+
+String _shapeAxisLabelL10n(BuildContext context,int i)=>[avsText822(context,'移動 X','Move X'),avsText822(context,'移動 Y','Move Y'),avsText822(context,'移動 Z','Move Z')][i];

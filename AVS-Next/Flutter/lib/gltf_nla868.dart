@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'gltf_action_bank867.dart';
@@ -78,20 +79,20 @@ class _ImportedNlaDialog868State extends State<ImportedNlaDialog868>{
     on FormatException catch(e){setState(()=>message=e.message);}
   }
   @override Widget build(BuildContext context)=>AlertDialog(
-    scrollable:true,title:const Text('NLA: アクションの重ね合わせ'),
+    scrollable:true,title: Text(avsMessage822(context,'gui.b1efb2a55e522411')),
     content:SizedBox(width:400,child:Column(mainAxisSize:MainAxisSize.min,children:[
-      const Text('元のアクションを残し、キーのあるチャンネルだけを混ぜます。配置先はクリップの素材内時刻です。'),
-      DropdownButtonFormField<int>(initialValue:candidates.contains(index)?index:null,decoration:const InputDecoration(labelText:'重ねるアクション'),items:[for(final i in candidates)DropdownMenuItem(value:i,child:Text(actions[i]['name'] as String))],
+       Text(avsMessage822(context,'gui.bc97adc17915dc08')),
+      DropdownButtonFormField<int>(initialValue:candidates.contains(index)?index:null,decoration: InputDecoration(labelText:avsMessage822(context,'gui.7d230679b4d4e61a')),items:[for(final i in candidates)DropdownMenuItem(value:i,child:Text(actions[i]['name'] as String))],
         onChanged:(i){if(i==null)return;final span=ImportedNla868.span(actions[i] as Map,live)!;setState((){index=i;from.text=s(span.$1);to.text=s(span.$2);message=null;});}),
       for(final row in [(from,'元範囲の開始（秒）'),(to,'元範囲の終了（秒）'),(at,'配置先の開始（秒）'),(fadeIn,'フェードイン（秒）'),(fadeOut,'フェードアウト（秒）')])
         TextField(controller:row.$1,decoration:InputDecoration(labelText:row.$2),keyboardType:const TextInputType.numberWithOptions(decimal:true)),
-      Text('影響度 ${weight.round()}%'),
+      Text(avsFormat822(context,'format.5e133a699a8da6c6',{'v1': (weight.round()).toString()})),
       Slider(value:weight,max:100,divisions:100,label:'${weight.round()}%',onChanged:(v)=>setState(()=>weight=v)),
       if(message!=null) Text(message!),
     ])),
     actions:[
-      TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),
-      FilledButton(onPressed:index==null?null:save,child:const Text('適用'))],
+      TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+      FilledButton(onPressed:index==null?null:save,child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))],
   );
 }
 
@@ -126,23 +127,23 @@ class _ImportedNlaStackDialog869State extends State<ImportedNlaStackDialog869>{
   }
   void move(int from,int to)=>setState((){final row=strips.removeAt(from);strips.insert(to,row);});
   @override Widget build(BuildContext context)=>AlertDialog(scrollable:true,
-    title:const Text('NLA: アクションの重ね合わせ'),
+    title: Text(avsMessage822(context,'gui.b1efb2a55e522411')),
     content:SizedBox(width:540,child:Column(mainAxisSize:MainAxisSize.min,children:[
-      const Text('上から順に合成し、後のストリップはキーがあるチャンネルだけに作用します。'),
+       Text(avsMessage822(context,'gui.35d23dc97c19f1b7')),
       for(var i=0;i<strips.length;i++)Card(child:ListTile(
         title:Text('${i+1}. ${strips[i]['name']}'),
-        subtitle:Text('配置 ${s(strips[i]['offset_us'])} 秒・影響度 ${strips[i]['weight']}%\nフェード ${s(strips[i]['fade_in_us'])} / ${s(strips[i]['fade_out_us'])} 秒'),
+        subtitle:Text(avsFormat822(context,'format.be68d6d228f690b4',{'v1': (s(strips[i]['offset_us'])).toString(), 'v2': (strips[i]['weight']).toString(), 'v3': (s(strips[i]['fade_in_us'])).toString(), 'v4': (s(strips[i]['fade_out_us'])).toString()})),
         onTap:()=>edit(i),
         trailing:Wrap(children:[
-          IconButton(tooltip:'上へ',onPressed:i>0?()=>move(i,i-1):null,icon:const Icon(Icons.arrow_upward)),
-          IconButton(tooltip:'下へ',onPressed:i+1<strips.length?()=>move(i,i+1):null,icon:const Icon(Icons.arrow_downward)),
-          IconButton(tooltip:'取り除く',onPressed:()=>setState(()=>strips.removeAt(i)),icon:const Icon(Icons.delete_outline)),
+          IconButton(tooltip:avsMessage822(context,'gui.5fbcf081f9f49a51'),onPressed:i>0?()=>move(i,i-1):null,icon:const Icon(Icons.arrow_upward)),
+          IconButton(tooltip:avsMessage822(context,'gui.a0dfbaae598722b4'),onPressed:i+1<strips.length?()=>move(i,i+1):null,icon:const Icon(Icons.arrow_downward)),
+          IconButton(tooltip:avsMessage822(context,'gui.e07a3c6bd562225b'),onPressed:()=>setState(()=>strips.removeAt(i)),icon:const Icon(Icons.delete_outline)),
         ]),
       )),
-      OutlinedButton.icon(onPressed:strips.length<8?()=>edit():null,icon:const Icon(Icons.add),label:const Text('ストリップを追加')),
+      OutlinedButton.icon(onPressed:strips.length<8?()=>edit():null,icon:const Icon(Icons.add),label: Text(avsMessage822(context,'gui.c72e8533e4071ed5'))),
       if(problem!=null)Text(problem!),
     ])),
-    actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),
-      FilledButton(onPressed:()=>Navigator.pop(context,strips),child:const Text('適用'))],
+    actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+      FilledButton(onPressed:()=>Navigator.pop(context,strips),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))],
   );
 }

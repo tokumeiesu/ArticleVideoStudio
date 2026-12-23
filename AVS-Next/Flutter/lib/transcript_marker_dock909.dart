@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -625,20 +626,20 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
       if(_status case final status?)SelectableText(status),
       for(final (i,cue) in _results.indexed)
         Text('#${i+1} ${time(cue.start)} ～ ${time(cue.end)}：${cue.text}'),
-      if(marker!=null)Text('追加するマーカー（未適用）：${marker.name} ／ ${time(_results.singleWhere((v)=>v.id==marker.cue).start)}'),
-      if(extract!=null)Text('新規レーン（未適用）：${time(extract.plan['start'] as int)} ／ ${time(extract.plan['duration'] as int)}'),
+      if(marker!=null)Text(avsFormat822(context,'transcript.marker.pending',{'name':marker.name,'time':time(_results.singleWhere((v)=>v.id==marker.cue).start)})),
+      if(extract!=null)Text(avsFormat822(context,'transcript.extract.pending',{'time':time(extract.plan['start'] as int),'duration':time(extract.plan['duration'] as int)})),
       if(review!=null)...[
-        Text('新規レーン（未適用）：${review.plan['lane_name']} ／ ${time(review.plan['start'] as int)} ／ 長さ ${time(review.plan['duration'] as int)}'),
+        Text(avsFormat822(context,'transcript.review.pending',{'name':review.plan['lane_name'],'time':time(review.plan['start'] as int),'duration':time(review.plan['duration'] as int)})),
         for(final (i,row) in (review.plan['clips'] as List).indexed)
           Text('${i+1}. ${_results[_batchOrder[i]].text} → ${time(row['start'] as int)} ～ ${time((row['start'] as int)+(row['duration'] as int))}'),
-        if(_addOpening)Text('冒頭ナレーション：${_openingScript.text}'),
+        if(_addOpening)Text(avsFormat822(context,'transcript.opening',{'script':_openingScript.text})),
         for(final row in (review.captionReceipt?['captions'] as List?)??const [])
-          Text('字幕 ${time(row['start'] as int)}：${row['text']}'),
+          Text(avsFormat822(context,'format.45930115976e0b5b',{'v1': (time(row['start'] as int)).toString(), 'v2': (row['text']).toString()})),
         for(final (i,row) in (_chapterReview??const <Json>[]).indexed)
-          Text('${_addChapters?'章マーカー':''}${_addHeadings?'／章見出し':''} ${time((review.plan['clips'] as List)[i]['start'] as int)}：${row['title']}'),
+          Text('${_addChapters?avsMessage822(context,'gui.29c7e3579bf21063'):''}${_addHeadings?avsMessage822(context,'gui.b9a3c5683ff59320'):''} ${time((review.plan['clips'] as List)[i]['start'] as int)}：${row['title']}'),
       ],
       if(marker!=null||extract!=null||review!=null)
-        const Text('元素材はそのままです。チャットで「見どころ案を適用」または「見どころ案を破棄」と入力してください。'),
+         Text(avsMessage822(context,'gui.44f15492ad3e2fb5')),
     ])));
  }
 
@@ -668,34 +669,34 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
    final rate=(s.project['tick_rate'] as int?)??1000;
    String secs(int t)=>(t/(rate>0?rate:1000)).toStringAsFixed(3)+' 秒';
    return ExpansionTile(key:const ValueKey('transcript-highlights-909'),
-     title:const Text('文字起こしから見どころを探す'),
-     subtitle:const Text('選んだ1素材の保存済み文字起こしだけをローカルAIで確認します。'),
+     title: Text(avsMessage822(context,'gui.94138f9032d9de7c')),
+     subtitle: Text(avsMessage822(context,'gui.c897ccf476b331e6')),
      children:[
-       const Text('外部に送信しません。AIは原文の候補を選ぶだけで、動画・字幕・マーカーは自動で変更しません。'),
+        Text(avsMessage822(context,'gui.be080a04629536e7')),
        if(media&&!saved)TextButton(
          onPressed:s.openDock==null?null:()=>s.openDock!('映像・音声解析'),
-         child:const Text('映像・音声解析で文字起こしを保存')),
-       if(media&&saved&&!a.batchLlamaAvailable903)const Text('この環境ではローカルAIを利用できません。'),
+         child: Text(avsMessage822(context,'gui.8bfd93d3444a261b'))),
+       if(media&&saved&&!a.batchLlamaAvailable903) Text(avsMessage822(context,'gui.76149532a0507932')),
        TextButton(key:const ValueKey('highlights-909-propose'),
-         onPressed:allowed?()=>_propose(context,source):null,child:const Text('ローカルAIで候補を出す')),
+         onPressed:allowed?()=>_propose(context,source):null,child: Text(avsMessage822(context,'gui.39d19672ffb990f1'))),
        if(_working)const LinearProgressIndicator(),
        if(reviewed!=null)...[
-         Text('対象：${reviewed.name} ／ 元の文字起こし $_used / $_total 件から確認'),
-         if(!valid&&!_working)const Text('選択や編集状態が変わったため、再度候補を出してください。'),
+         Text(avsFormat822(context,'format.340b311be8ec77b6',{'v1': (reviewed.name).toString(), 'v2': (_used).toString(), 'v3': (_total).toString()})),
+         if(!valid&&!_working) Text(avsMessage822(context,'gui.114dba179be8ce40')),
          for(var i=0;i<_results.length;i++)
            ListTile(key:ValueKey('highlights-909-pick-$i'),selected:_selected==i,
              leading:Icon(_selected==i?Icons.radio_button_checked:Icons.radio_button_unchecked),
              title:Text(secs(_results[i].start)+' 〜 '+secs(_results[i].end)),
-             subtitle:Text('原文：'+_results[i].text),
+             subtitle:Text(avsMessage822(context,'gui.5c9a8a4039d65fea')+_results[i].text),
              onTap:valid?()=>setState(()=>_pick(i)):null),
          if(_results.isNotEmpty)...[
            TextButton(key:const ValueKey('highlights-909-seek'),
              onPressed:valid?(){
                final now=DockServices.of(context);
                if(_valid(now,reviewed))now.transport.seek(_results[_selected].start);
-             }:null,child:const Text('選んだ候補の位置へ移動')),
+             }:null,child: Text(avsMessage822(context,'gui.786a8eda6a262c5c'))),
            TextField(key:const ValueKey('highlights-909-name'),controller:_name,enabled:valid,
-             maxLength:512,decoration:const InputDecoration(labelText:'マーカー名'),
+             maxLength:512,decoration: InputDecoration(labelText:avsMessage822(context,'gui.563db3145b0cced6')),
              onChanged:(_)=>setState((){})),
            FilledButton(key:const ValueKey('highlights-909-apply'),
              onPressed:valid&&_nameValid?(){
@@ -709,53 +710,53 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                }on ProductionCancelled{
                  setState(()=>_status='選択や編集状態が変わったため、適用しませんでした。');
                }catch(e){setState(()=>_status=e.toString());}
-             }:null,child:const Text('マーカーを追加')),
+             }:null,child: Text(avsMessage822(context,'gui.59dc716001e13302'))),
            if(s.transcriptHighlightExtractPreview910!=null)...[
              const Divider(),
              TextButton(key:const ValueKey('highlights-910-extract-review'),
                onPressed:valid?()=>_reviewExtract(context,reviewed,_results[_selected]):null,
-               child:const Text('切り出し先を確認')),
+               child: Text(avsMessage822(context,'gui.6e7c557583bbfb2e'))),
              if(_extract case final review?)...[
-               Text('元のタイムライン：${secs(_results[_selected].start)} ～ ${secs(_results[_selected].end)}',
+               Text(avsFormat822(context,'format.20329351187a9236',{'v1': (secs(_results[_selected].start)).toString(), 'v2': (secs(_results[_selected].end)).toString()}),
                  key:const ValueKey('highlights-910-original')),
-               Text('元の素材内：${secs(review.plan['source_in'] as int)} ～ ${secs(review.plan['source_end'] as int)}',
+               Text(avsFormat822(context,'format.bc4886167bdc7d6f',{'v1': (secs(review.plan['source_in'] as int)).toString(), 'v2': (secs(review.plan['source_end'] as int)).toString()}),
                  key:const ValueKey('highlights-910-source')),
-               Text('新規レーン「${review.plan['lane_name']}」：${secs(review.plan['start'] as int)} ～ ${secs((review.plan['start'] as int)+(review.plan['duration'] as int))}',
+               Text(avsFormat822(context,'format.0f18d3a0363bae17',{'v1': (review.plan['lane_name']).toString(), 'v2': (secs(review.plan['start'] as int)).toString(), 'v3': (secs((review.plan['start'] as int) + (review.plan['duration'] as int))).toString()}),
                  key:const ValueKey('highlights-910-target')),
-               const Text('現在のタイムライン末尾に追加します。既存のレーンやクリップは移動・変更しません。'),
+                Text(avsMessage822(context,'gui.b46786b7c1a8b8cb')),
                if(!valid||s.snapshot['tick']!=review.tick)
-                 const Text('確認時と編集状態または再生ヘッドが異なります。もう一度確認してください。'),
+                  Text(avsMessage822(context,'gui.6bac26756220f86d')),
                FilledButton(key:const ValueKey('highlights-910-extract-apply'),
                  onPressed:valid&&s.snapshot['tick']==review.tick?
                    ()=>_applyExtract(context,reviewed,_results[_selected],review):null,
-                 child:const Text('新規レーンに切り出しを追加')),
+                 child: Text(avsMessage822(context,'gui.81438efd5de110c4'))),
              ],
            ],
            if(_results.length>=2&&s.transcriptHighlightBatchPreview911!=null)...[
              const Divider(),
              ExpansionTile(key:const ValueKey('highlights-911-batch'),
-               title:const Text('複数の見どころをまとめる'),
-               subtitle:const Text('候補を2～3件選択し、追加する順番を確認します。'),
+               title: Text(avsMessage822(context,'gui.804a8862c3dd9011')),
+               subtitle: Text(avsMessage822(context,'gui.8ae25d8b113e9b2e')),
                children:[
-                 const Text('通常速度・一定の再生速度とトリムに対応します。速度カーブ・フェード・音響効果付きの素材は対象外です。'),
+                  Text(avsMessage822(context,'gui.3c622a0590909d31')),
                  for(var i=0;i<_results.length;i++)
                    CheckboxListTile(key:ValueKey('highlights-911-choose-$i'),
-                     title:Text(_results[i].text),subtitle:Text('元のタイムライン：${secs(_results[i].start)} ～ ${secs(_results[i].end)}'),
+                     title:Text(_results[i].text),subtitle:Text(avsFormat822(context,'format.20329351187a9236',{'v1': (secs(_results[i].start)).toString(), 'v2': (secs(_results[i].end)).toString()})),
                      value:_batchOrder.contains(i),
                      onChanged:valid?((v)=>setState(()=>_toggleBatch(i,v==true))):null),
                  for(var j=0;j<_batchOrder.length;j++)
                    ListTile(key:ValueKey('highlights-911-order-$j'),
                      title:Text('${j+1}. ${_results[_batchOrder[j]].text}'),
                      trailing:Row(mainAxisSize:MainAxisSize.min,children:[
-                       IconButton(key:ValueKey('highlights-911-up-$j'),tooltip:'上へ',icon:const Icon(Icons.arrow_upward),
+                       IconButton(key:ValueKey('highlights-911-up-$j'),tooltip:avsMessage822(context,'gui.9686a00343809616'),icon:const Icon(Icons.arrow_upward),
                          onPressed:valid&&j>0?()=>setState(()=>_shiftBatch(j,-1)):null),
-                       IconButton(key:ValueKey('highlights-911-down-$j'),tooltip:'下へ',icon:const Icon(Icons.arrow_downward),
+                       IconButton(key:ValueKey('highlights-911-down-$j'),tooltip:avsMessage822(context,'gui.2a42fdd4259db0a3'),icon:const Icon(Icons.arrow_downward),
                          onPressed:valid&&j<_batchOrder.length-1?()=>setState(()=>_shiftBatch(j,1)):null),
                      ])),
                  if(s.transcriptHighlightCaptionBatchPreview912!=null&&s.applyHighlightCaptionBatch912!=null)...[
                    SwitchListTile(key:const ValueKey('highlights-912-caption-option'),value:_addCaptions,
-                     title:const Text('保存済みの文字起こしからテロップも追加'),
-                     subtitle:const Text('確認画面で原文と配置を表示します。承認するまでテロップも素材も追加しません。'),
+                     title: Text(avsMessage822(context,'gui.f16d911784e4ab34')),
+                     subtitle: Text(avsMessage822(context,'gui.38707dd1cb7fd189')),
                      onChanged:valid?(value)=>setState((){_addCaptions=value;_invalidateBatch();}):null),
                    if(_addCaptions)DropdownButton<SubtitleStyle827>(
                      key:const ValueKey('highlights-912-caption-style'),value:_captionStyle,
@@ -764,45 +765,45 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                  ],
                  if(openingUi)...[
                    SwitchListTile(key:const ValueKey('highlights-913-opening-option'),value:_addOpening,
-                     title:const Text('冒頭にナレーションを付ける'),
-                     subtitle:const Text('下の原稿だけを使用します。音声・話者ドックの原稿は変更しません。'),
+                     title: Text(avsMessage822(context,'gui.7efcaf83907eb14b')),
+                     subtitle: Text(avsMessage822(context,'gui.b103e9cbe95c56d8')),
                      onChanged:valid?(v)=>setState((){_addOpening=v;_invalidateBatch();}):null),
                    if(_addOpening)...[
                      TextField(key:const ValueKey('highlights-913-opening-script'),controller:_openingScript,
                        enabled:!_working&&_valid(s,reviewed,allowAiBusy:_draftingOpening),
                        maxLength:240,minLines:2,maxLines:4,
-                       decoration:const InputDecoration(labelText:'冒頭ナレーションの原稿'),
+                       decoration: InputDecoration(labelText:avsMessage822(context,'gui.8a8ba7314b7f8493')),
                        onChanged:(_)=>setState(_invalidateBatch)),
                      if(s.draftDigestNarration914!=null)...[
                        TextButton(key:const ValueKey('highlights-914-opening-draft'),
                          onPressed:valid&&!_draftingOpening&&_openingScript.text.isEmpty&&_batchOrder.length>=2?
                            ()=>_draftOpening914(context,reviewed):null,
-                         child:const Text('ローカルAIで冒頭の下書きを作る')),
-                       const Text('ローカルAIが候補の保存済み原文から引用を選び、定型の冒頭文に入れます。原稿は編集できます。'),
-                       if(_draftingOpening)const Text('見どころの保存済み文字起こしから下書きを作成中です。合成や配置は行いません。'),
+                         child: Text(avsMessage822(context,'gui.9144435460df2459'))),
+                        Text(avsMessage822(context,'gui.f460733df9113202')),
+                       if(_draftingOpening) Text(avsMessage822(context,'gui.8bbc72c628b9a3d2')),
                        if(!_draftingOpening&&_openingScript.text.isNotEmpty)
-                         const Text('今の原稿は上書きしません。別の下書きが必要なときは、原稿欄を空にしてください。'),
+                          Text(avsMessage822(context,'gui.f8198721f658a039')),
                      ],
-                     if(configured.isEmpty)const Text('音声・話者ドックで話者を設定してください。'),
+                     if(configured.isEmpty) Text(avsMessage822(context,'gui.682ed5623e4f80d5')),
                      if(configured.isNotEmpty)DropdownButton<int>(key:const ValueKey('highlights-913-opening-voice'),
-                       value:configured.contains(_openingSlot)?_openingSlot:null,hint:const Text('既存の話者を選択'),
+                       value:configured.contains(_openingSlot)?_openingSlot:null,hint: Text(avsMessage822(context,'gui.e428e1f080c26560')),
                        items:[for(final i in configured)DropdownMenuItem(value:i,child:Text('${i+1}. ${cast[i]!.name}'))],
                        onChanged:valid?(slot)=>setState((){_openingSlot=slot;_invalidateBatch();}):null),
                    ],
                  ],
                  if(chapterUi)...[
                    SwitchListTile(key:const ValueKey('highlights-915-chapters'),value:_addChapters,
-                     title:const Text('チャプターマーカーを追加'),
-                     subtitle:const Text('承認した見どころの先頭にだけマーカーを置き、既存マーカーは変更しません。'),
+                     title: Text(avsMessage822(context,'gui.86c0b70f911df64b')),
+                     subtitle: Text(avsMessage822(context,'gui.fa6a661a33c01ff7')),
                      onChanged:valid?(v)=>setState((){_addChapters=v;_invalidateBatch();}):null),
-                   if(_addChapters)const Text('タイムラインの「マーカー」を表示すると確認できます。'),
+                   if(_addChapters) Text(avsMessage822(context,'gui.da8fc7b27e4149ae')),
                  ],
                  if(headingUi)...[
                    SwitchListTile(key:const ValueKey('highlights-916-headings'),value:_addHeadings,
-                     title:const Text('画面に章見出しを追加'),
-                     subtitle:const Text('各見どころの先頭から最大2秒、画面上部に表示します。文字起こしテロップは下部のままです。'),
+                     title: Text(avsMessage822(context,'gui.a8051e8844226dc7')),
+                     subtitle: Text(avsMessage822(context,'gui.ac745fa95239481e')),
                      onChanged:valid?(v)=>setState((){_addHeadings=v;_invalidateBatch();}):null),
-                   if(_addHeadings)const Text('章見出しのスタイル'),
+                   if(_addHeadings) Text(avsMessage822(context,'gui.c2c9573858e3988b')),
                    if(_addHeadings)DropdownButton<SubtitleStyle827>(
                      key:const ValueKey('highlights-916-heading-style'),value:_headingStyle,
                      items:[for(final v in SubtitleStyle827.values)DropdownMenuItem(value:v,child:Text(v.label))],
@@ -812,53 +813,53 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                      for(final i in _batchOrder)TextFormField(
                        key:ValueKey('highlights-915-title-${_results[i].id}'),
                        initialValue:_chapterTitle(_results[i]),enabled:valid,maxLength:120,
-                       decoration:InputDecoration(labelText:'${_batchOrder.indexOf(i)+1}章の名前',
-                         errorText:validChapterTitle915(_chapterTitle(_results[i]))?null:'1行で名前を入力してください。'),
+                       decoration:InputDecoration(labelText:avsFormat822(context,'format.bd1bd8021dd71f5a',{'v1': (_batchOrder.indexOf(i) + 1).toString()}),
+                         errorText:validChapterTitle915(_chapterTitle(_results[i]))?null:avsMessage822(context,'gui.5eb8f6c16ce64456')),
                        onChanged:(value)=>setState((){_chapterEdits[_results[i].id]=value;_invalidateBatch();})),
                  ],
                  if(!_addOpening)TextButton(key:const ValueKey('highlights-911-review'),
                    onPressed:valid&&_batchOrder.length>=2&&_chaptersValid&&(!_addChapters||chapterUi)&&(!_addHeadings||headingUi)?()=>_reviewBatch(context,reviewed):null,
-                   child:const Text('まとめの切り出し先を確認')),
+                   child: Text(avsMessage822(context,'gui.b4a2f9027d12c9fc'))),
                  if(_addOpening)TextButton(key:const ValueKey('highlights-913-opening-prepare'),
                    onPressed:valid&&!_draftingOpening&&_batchOrder.length>=2&&configured.contains(_openingSlot)&&_openingScriptValid&&_chaptersValid&&(!_addChapters||chapterUi)&&(!_addHeadings||headingUi)?
                      ()=>_prepareOpening913(context,reviewed):null,
-                   child:const Text('ナレーションを合成して配置を確認')),
+                   child: Text(avsMessage822(context,'gui.25496721e789288e'))),
                  if(_opening case final opening?)...[
-                   Text('ナレーション ${secs(opening.intro['duration'] as int)} ／ 新規レーン「${opening.intro['lane_name']}」：${secs(opening.intro['start'] as int)} ～ ${secs(opening.intro['end'] as int)}',
+                   Text(avsFormat822(context,'format.b5110e8a182df8b8',{'v1': (secs(opening.intro['duration'] as int)).toString(), 'v2': (opening.intro['lane_name']).toString(), 'v3': (secs(opening.intro['start'] as int)).toString(), 'v4': (secs(opening.intro['end'] as int)).toString()}),
                      key:const ValueKey('highlights-913-opening-duration')),
-                   Text('話者：${opening.slot.voice.name} ／ 原稿：${opening.intro['text']}'),
-                   const Text('このナレーションの直後にだけ、新しい見どころと必要なテロップを並べます。'),
+                   Text(avsFormat822(context,'format.2374c0e7840ca2ff',{'v1': (opening.slot.voice.name).toString(), 'v2': (opening.intro['text']).toString()})),
+                    Text(avsMessage822(context,'gui.14eecc8b672ad58e')),
                    TextButton(key:const ValueKey('highlights-913-opening-discard'),onPressed:_working?null:
                      ()=>setState((){_invalidateBatch();_status='生成済みナレーションを破棄しました。タイムラインは変更していません。';}),
-                     child:const Text('生成済みナレーションを破棄')),
+                     child: Text(avsMessage822(context,'gui.62107b0c0d3fa7f1'))),
                  ],
                  if(_batchReview case final review?)...[
-                   Text('新規レーン「${review.plan['lane_name']}」：${secs(review.plan['start'] as int)} ／ 合計 ${secs(review.plan['duration'] as int)}',
+                   Text(avsFormat822(context,'format.53a14a4fc7ceb85c',{'v1': (review.plan['lane_name']).toString(), 'v2': (secs(review.plan['start'] as int)).toString(), 'v3': (secs(review.plan['duration'] as int)).toString()}),
                      key:const ValueKey('highlights-911-total')),
                    for(var j=0;j<_batchOrder.length;j++)Builder(builder:(_){
                      final clip=(review.plan['clips'] as List)[j] as Json,cue=_results[_batchOrder[j]];
                      final start=clip['start'] as int;
                      return ListTile(key:ValueKey('highlights-911-target-$j'),
                        title:Text('${j+1}. ${cue.text}'),
-                       subtitle:Text('元のタイムライン：${secs(cue.start)} ～ ${secs(cue.end)} ／ 追加先：${secs(start)} ～ ${secs(start+cue.duration)}\n元の素材内：${secs(clip["source_in"] as int)} ～ ${secs(clip["source_end"] as int)}'));
+                       subtitle:Text(avsFormat822(context,'format.bb793b5f150ed164',{'v1': (secs(cue.start)).toString(), 'v2': (secs(cue.end)).toString(), 'v3': (secs(start)).toString(), 'v4': (secs(start+cue.duration)).toString(), 'v5': (secs(clip["source_in"] as int)).toString(), 'v6': (secs(clip["source_end"] as int)).toString()})));
                    }),
                    if(review.captionReceipt case final receipt?)...[
-                     Text('テロップ ${(receipt['captions'] as List).length}件 ／ 新規レーン「${receipt['caption_lane_name']}」 ／ ${review.captionStyle?.label}',
+                     Text(avsFormat822(context,'format.44466eb7f8a9e5e1',{'v1': ((receipt['captions'] as List).length).toString(), 'v2': (receipt['caption_lane_name']).toString(), 'v3': (review.captionStyle?.label).toString()}),
                        key:const ValueKey('highlights-912-caption-count')),
                      for(final (j,row) in (receipt['captions'] as List<Json>).indexed)
                        ListTile(key:ValueKey('highlights-912-caption-$j'),
                          title:Text(row['text'] as String),
-                         subtitle:Text('テロップ：${secs(row['start'] as int)} ～ ${secs((row['start'] as int)+(row['duration'] as int))}')),
+                         subtitle:Text(avsFormat822(context,'format.26603817715034b3',{'v1': (secs(row['start'] as int)).toString(), 'v2': (secs((row['start'] as int) + (row['duration'] as int))).toString()}))),
                    ],
                    if(_chapterReview case final chapterRows?)...[
                      if(_addChapters)...[
-                       const Text('追加するチャプター（既存マーカーは変更しません）'),
+                        Text(avsMessage822(context,'gui.bc5eec67552f2542')),
                        for(final (j,chapter) in chapterRows.indexed)
                          Text('${secs(((review.plan['clips'] as List)[j] as Json)['start'] as int)}：${chapter['title']}',
                            key:ValueKey('highlights-915-review-$j')),
                      ],
                      if(_addHeadings)...[
-                       Text('画面上部の章見出し ／ スタイル：${_headingStyle.label}'),
+                       Text(avsFormat822(context,'format.44d71888beaded99',{'v1': (_headingStyle.label).toString()})),
                        for(final (j,chapter) in chapterRows.indexed)Builder(builder:(_){
                          final range=(review.plan['clips'] as List)[j] as Json,start=range['start'] as int,
                            duration=range['duration'] as int,cap=(rate>0?rate:1000)*2;
@@ -867,20 +868,20 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                        }),
                      ],
                    ],
-                   const Text('確認した順番で隙間を空けずにタイムライン末尾へ並べます。既存の素材、レーン、クリップは変更しません。'),
+                    Text(avsMessage822(context,'gui.a1990722500c83ab')),
                    if(!valid||s.snapshot['tick']!=review.tick||(_addOpening&&(_opening==null||!_openingValid(s,_opening!))))
-                     const Text('確認時と編集状態または再生ヘッドが異なります。もう一度確認してください。'),
+                      Text(avsMessage822(context,'gui.6bac26756220f86d')),
                    FilledButton(key:const ValueKey('highlights-911-apply'),
                      onPressed:valid&&s.snapshot['tick']==review.tick&&(!_addChapters||chapterUi)&&(!_addHeadings||headingUi)&&
                        (!_addOpening||(_opening!=null&&_openingValid(s,_opening!)))?
                        ()=>_applyBatch(context,reviewed,review):null,
-                     child:Text(_addHeadings?'見どころと章見出しをまとめて追加':_addOpening?'ナレーションと見どころをまとめて追加':review.captionReceipt==null?'新規レーンにまとめて追加':'見どころとテロップをまとめて追加')),
+                     child:Text(_addHeadings?avsMessage822(context,'gui.8cb5a23010534442'):_addOpening?avsMessage822(context,'gui.636c2e14e7238d87'):review.captionReceipt==null?avsMessage822(context,'gui.7b360cfc76c5ac37'):avsMessage822(context,'gui.efc14215c49e51f4'))),
                  ],
                ]),
            ],
          ],
          TextButton(onPressed:_working?null:()=>setState((){_clear();_status=null;}),
-           child:const Text('見どころ候補を破棄')),
+           child: Text(avsMessage822(context,'gui.0c62d86d38655617'))),
        ],
        if(_status case final text?)Text(text,key:const ValueKey('highlights-909-status')),
      ]);

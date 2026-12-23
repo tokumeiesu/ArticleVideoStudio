@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'puppet_export649.dart';
 import 'puppet_frame647.dart';
 import 'dart:async';
@@ -211,7 +212,7 @@ Future<void> showGpuFrame(BuildContext context,List<Json> layers,Size viewport) 
   await showGpuSpec(context,spec);
 }
 Future<void> showGpuSpec(BuildContext context,GpuFrameSpec spec,{bool sceneCamera=false}) async {
-  if(_gpuRunning){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('GPU試験は実行中です')));return;}
+  if(_gpuRunning){ScaffoldMessenger.of(context).showSnackBar( SnackBar(content:Text(avsMessage822(context,'gui.af8d723e6ca7a47d'))));return;}
   _gpuRunning=true;_retainRenderer();
   try{await showDialog<void>(context:context,barrierDismissible:false,builder:(_)=>_GpuFrameDialog(request:spec.request,width:spec.width,height:spec.height,sceneCamera:sceneCamera));}
   finally{_gpuRunning=false;_dropRenderer();}
@@ -225,7 +226,7 @@ class _GpuFrameDialog extends StatefulWidget {
 Future<String> scenePngFallback()async{final root=await getApplicationDocumentsDirectory();final folder=Directory('${root.path}${Platform.pathSeparator}SceneRenders');await folder.create(recursive:true);final unique=await folder.createTemp('render-');return '${unique.path}${Platform.pathSeparator}scene.png';}
 class _GpuFrameDialogState extends State<_GpuFrameDialog> {
   ui.Image? image;String adapter='',error='';bool loading=true,saving=false;
-  Future<void> savePng()async{if(image==null||saving)return;final frame=image!.clone();setState(()=>saving=true);try{String? path;try{final location=await getSaveLocation(suggestedName:'scene.png',acceptedTypeGroups:[const XTypeGroup(label:'PNG',extensions:['png'],uniformTypeIdentifiers:['public.png'])]);path=location?.path;}on UnsupportedError{path=await scenePngFallback();}if(path==null)return;final png=await frame.toByteData(format:ui.ImageByteFormat.png);if(png==null)throw StateError('PNG encode failed');await XFile.fromData(png.buffer.asUint8List(png.offsetInBytes,png.lengthInBytes),mimeType:'image/png',name:'scene.png').saveTo(path);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('PNGを保存しました: $path')));}catch(e){if(mounted)setState(()=>error='PNG保存失敗: $e');}finally{frame.dispose();if(mounted)setState(()=>saving=false);}}
+  Future<void> savePng()async{if(image==null||saving)return;final frame=image!.clone();setState(()=>saving=true);try{String? path;try{final location=await getSaveLocation(suggestedName:'scene.png',acceptedTypeGroups:[const XTypeGroup(label:'PNG',extensions:['png'],uniformTypeIdentifiers:['public.png'])]);path=location?.path;}on UnsupportedError{path=await scenePngFallback();}if(path==null)return;final png=await frame.toByteData(format:ui.ImageByteFormat.png);if(png==null)throw StateError('PNG encode failed');await XFile.fromData(png.buffer.asUint8List(png.offsetInBytes,png.lengthInBytes),mimeType:'image/png',name:'scene.png').saveTo(path);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.a29794aea712ce11',{'v1': (path).toString()}))));}catch(e){if(mounted)setState(()=>error='PNG保存失敗: $e');}finally{frame.dispose();if(mounted)setState(()=>saving=false);}}
   @override void initState(){super.initState();_run();}
   Future<void> _run() async {
     final request=widget.request,w=widget.width,h=widget.height;
@@ -237,15 +238,15 @@ class _GpuFrameDialogState extends State<_GpuFrameDialog> {
   }
   @override void dispose(){image?.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(
-    title:Text(widget.sceneCamera?'レンダー結果':'GPU合成：単一フレーム試験'),
+    title:Text(widget.sceneCamera?avsMessage822(context,'gui.89a7a27b5d875529'):avsMessage822(context,'gui.b7dfa45d317d4572')),
     content:SizedBox(width:640,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
       if(loading)const LinearProgressIndicator(),
-      if(loading)const Text('GPU初期化・合成・読み戻し中'),
+      if(loading) Text(avsMessage822(context,'gui.4db4aca82277e31f')),
       if(image!=null)AspectRatio(aspectRatio:widget.width/widget.height,child:RawImage(image:image,fit:BoxFit.contain)),
       if(adapter.isNotEmpty)SelectableText('$adapter / ${widget.width}×${widget.height}'),
-      if(error.isNotEmpty)SelectableText('GPU試験失敗（CPU代替なし）: $error'),
-      Text(widget.sceneCamera?'指定解像度のGPU静止画。PNG（RGBA）。レイトレーシングではありません。':'静止画・バイリニア補間・CPU読み戻し。共有テクスチャは未接続。'),
-    ]))),actions:[if(widget.sceneCamera)FilledButton(onPressed:image!=null&&!saving?savePng:null,child:const Text('PNG保存')),TextButton(onPressed:saving?null:()=>Navigator.pop(context),child:const Text('閉じる'))]);
+      if(error.isNotEmpty)SelectableText(avsFormat822(context,'format.fd07dac5123c711f',{'v1': (error).toString()})),
+      Text(widget.sceneCamera?avsMessage822(context,'gui.adfc92e921a9b255'):avsMessage822(context,'gui.9f6d868f07de3242')),
+    ]))),actions:[if(widget.sceneCamera)FilledButton(onPressed:image!=null&&!saving?savePng:null,child: Text(avsMessage822(context,'gui.d116b7539d6f79e7'))),TextButton(onPressed:saving?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]);
 }
 
 /// GPU sequence jobs share the renderer's serial queue with live preview.

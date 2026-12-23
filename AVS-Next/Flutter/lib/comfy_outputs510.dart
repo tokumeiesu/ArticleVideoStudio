@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -171,7 +172,7 @@ class _ComfyOutputPanel510State extends State<ComfyOutputPanel510> {
    if(!mounted||!widget.running())return;
    if(models.isEmpty)throw StateError('SD 1.x チェックポイントを共通保管庫へ導入してください');
    String? selected;
-   final chosen=await showDialog<String>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('SD 1.x 実モデル生成検査'),content:SizedBox(width:480,height:320,child:Column(children:[const Text('信頼できるSD 1.x互換チェックポイントを選択してください。公式バックエンドで256×256・2ステップ生成します。モデルの全演算がGPUであることを証明する検査ではありません。'),Expanded(child:ListView.builder(itemCount:models.length,itemBuilder:(ctx,i)=>ListTile(dense:true,selected:selected==models[i],title:Text(models[i]),onTap:()=>update(()=>selected=models[i]))))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:selected==null?null:()=>Navigator.pop(ctx,selected),child:const Text('承認して実生成'))])));
+   final chosen=await showDialog<String>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title: Text(avsMessage822(context,'gui.306b9918e449fe5e')),content:SizedBox(width:480,height:320,child:Column(children:[ Text(avsMessage822(context,'gui.019245e36159eb75')),Expanded(child:ListView.builder(itemCount:models.length,itemBuilder:(ctx,i)=>ListTile(dense:true,selected:selected==models[i],title:Text(models[i]),onTap:()=>update(()=>selected=models[i]))))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:selected==null?null:()=>Navigator.pop(ctx,selected),child: Text(avsMessage822(context,'gui.1406f5d9d2f0521f')))])));
    if(!mounted||!widget.running()||chosen==null)return;
    final root=widget.outputRoot();if(root==null)throw StateError('生成素材保管庫未準備');
    setState(()=>_status='実モデル生成・完了済みPNGを検査中');
@@ -209,12 +210,12 @@ class _ComfyOutputPanel510State extends State<ComfyOutputPanel510> {
  }
  @override Widget build(BuildContext context){
   final s=DockServices.of(context),actions=s.poolActions,register=actions?.importGeneratedOutput510;
-  return ExpansionTile(title:const Text('生成履歴・素材取り込み'),childrenPadding:const EdgeInsets.all(4),children:[
+  return ExpansionTile(title: Text(avsMessage822(context,'gui.e6f1cdd15d80a9d5')),childrenPadding:const EdgeInsets.all(4),children:[
    Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-   TextButton.icon(onPressed:_busy||!widget.running()?null:()=>_refresh(),icon:const Icon(Icons.refresh),label:const Text('生成履歴・キューを更新')),
-   TextButton.icon(onPressed:_busy||!widget.running()?null:()=>_runTrial528(),icon:const Icon(Icons.fact_check),label:const Text('実モデル生成検査（SD 1.x）')),
+   TextButton.icon(onPressed:_busy||!widget.running()?null:()=>_refresh(),icon:const Icon(Icons.refresh),label: Text(avsMessage822(context,'gui.1b2be99a9d0e189c'))),
+   TextButton.icon(onPressed:_busy||!widget.running()?null:()=>_runTrial528(),icon:const Icon(Icons.fact_check),label: Text(avsMessage822(context,'gui.9414dcbfe8d56800'))),
    Text(_status),if(_busy)const LinearProgressIndicator(),
-   if(_catalog!=null)for(final row in _catalog!.rows)ListTile(dense:true,title:Text(row.path),subtitle:Text('${row.size} bytes'),trailing:TextButton(onPressed:_busy||!s.writable||actions?.importActive==true||register==null||_registered.contains(row.path)?null:()=>_register(row,register),child:Text(_registered.contains(row.path)?'登録済み':'素材プールへ登録'))),
+   if(_catalog!=null)for(final row in _catalog!.rows)ListTile(dense:true,title:Text(row.path),subtitle:Text('${row.size} bytes'),trailing:TextButton(onPressed:_busy||!s.writable||actions?.importActive==true||register==null||_registered.contains(row.path)?null:()=>_register(row,register),child:Text(_registered.contains(row.path)?avsMessage822(context,'gui.ca046a4306592e5d'):avsMessage822(context,'gui.cf60cb91d36f389b')))),
   ]),]);
  }
 }
@@ -289,12 +290,12 @@ class _ComfyArchivePanel511State extends State<ComfyArchivePanel511> {
  }
  @override Widget build(BuildContext context){
   final s=DockServices.of(context),actions=s.poolActions,register=actions?.importGeneratedOutput510,selected=_selected;
-  return ExpansionTile(title:const Text('保存済み生成履歴'),children:[
-   TextButton.icon(onPressed:_busy?null:_refresh,icon:const Icon(Icons.refresh),label:const Text('保存履歴を読み込む')),
+  return ExpansionTile(title: Text(avsMessage822(context,'gui.f0cebd218bcf8514')),children:[
+   TextButton.icon(onPressed:_busy?null:_refresh,icon:const Icon(Icons.refresh),label: Text(avsMessage822(context,'gui.eb5007e21f24aef6'))),
    Text(_status),if(_busy)const LinearProgressIndicator(),
-   if(_archives.isNotEmpty)DropdownButton<ComfyArchive511>(isExpanded:true,value:selected,items:[for(final a in _archives)DropdownMenuItem(value:a,child:Text('${DateTime.fromMillisecondsSinceEpoch(a.savedAt).toLocal()} — ${a.rows.length} 件',overflow:TextOverflow.ellipsis))],onChanged:_busy?null:(v)=>setState(()=>_selected=v)),
-   if(selected!=null&&selected.limited)const Text('各セッション最大500件の保存履歴です。'),
-   if(selected!=null)for(final row in selected.rows)ListTile(dense:true,title:Text(row.path),subtitle:Text('${row.size} bytes'),trailing:TextButton(onPressed:_busy||!s.writable||actions?.importActive==true||register==null||_registered.contains('${selected.outputRoot.path}/${row.path}')?null:()=>_register(selected,row,register),child:Text(_registered.contains('${selected.outputRoot.path}/${row.path}')?'登録済み':'素材プールへ登録'))),
+   if(_archives.isNotEmpty)DropdownButton<ComfyArchive511>(isExpanded:true,value:selected,items:[for(final a in _archives)DropdownMenuItem(value:a,child:Text(avsFormat822(context,'format.c3cc0a00d9adadec',{'v1': (DateTime.fromMillisecondsSinceEpoch(a.savedAt).toLocal()).toString(), 'v2': (a.rows.length).toString()}),overflow:TextOverflow.ellipsis))],onChanged:_busy?null:(v)=>setState(()=>_selected=v)),
+   if(selected!=null&&selected.limited) Text(avsMessage822(context,'gui.69752e4a00a0adbc')),
+   if(selected!=null)for(final row in selected.rows)ListTile(dense:true,title:Text(row.path),subtitle:Text('${row.size} bytes'),trailing:TextButton(onPressed:_busy||!s.writable||actions?.importActive==true||register==null||_registered.contains('${selected.outputRoot.path}/${row.path}')?null:()=>_register(selected,row,register),child:Text(_registered.contains('${selected.outputRoot.path}/${row.path}')?avsMessage822(context,'gui.ca046a4306592e5d'):avsMessage822(context,'gui.cf60cb91d36f389b')))),
   ]);
  }
 }

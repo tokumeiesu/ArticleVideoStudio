@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ class _TrackingEditor680State extends State<_TrackingEditor680>{
   }
   @override Widget build(BuildContext context)=>AlertDialog(title:Row(children:[const Expanded(child:Text('Tracking')),IconButton(tooltip:'Refresh sources',onPressed:refresh,icon:const Icon(Icons.refresh)),IconButton(tooltip:widget.live?'Apply to session':'Save to model',onPressed:finish,icon:const Icon(Icons.save_outlined))]),content:SizedBox(width:540,height:540,child:Column(children:[
     if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-    Text(widget.live?'現在の実演セッションのみ変更。VMC受信中は適用時に再接続。永続保存は2DモデルのTrackingから。':'Save to model / Undo・Redo対応'),
+    Text(widget.live?avsMessage822(context,'gui.66f230484215e146'):avsMessage822(context,'gui.e7ec3ea6dee14d42')),
     Expanded(child:ListView(children:[
       for(final t in d.targets)if(!widget.drivenIds.contains(t.$1)&&!d.rows.any((b)=>b['param']==t.$1&&b['axis']==t.$2))ListTile(dense:true,title:Text(d.label(t.$1,t.$2)),trailing:IconButton(tooltip:'Add Binding',onPressed:()=>setState(()=>d.add(t.$1,t.$2)),icon:const Icon(Icons.add))),
       for(final b in d.rows)if(d.protected.containsKey(b)||widget.drivenIds.contains(b['param']))ListTile(key:ObjectKey(b),title:Text('${b['name']??b['param']}'),subtitle:const Text('Unsupported / driven binding — preserved'))else card(b,d.range(b['param'] as int,b['axis'] as int),remove:()=>setState(()=>d.rows.remove(b))),

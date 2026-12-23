@@ -65,19 +65,19 @@ class _ViewportKnifeDialogState extends State<_ViewportKnifeDialog>{
   void undoPoint(){setState((){if(complete||widget.chain!=null||bends.isEmpty){if(hits.isNotEmpty)hits.removeLast();}else{bends.removeLast();}evaluate();});}
   @override Widget build(BuildContext context){final chain=widget.chain,k=widget.single,colors=Theme.of(context).colorScheme;
     final message=complete?'切断経路を確認して確定してください':hits.isEmpty?'始点の境界辺をタップ':chain==null?'面内点または終点辺をタップ':'次の黄色い共有辺・終点辺をタップ';
-    return AlertDialog(scrollable:true,title:const Text('3Dプレビューナイフ'),content:SizedBox(width:560,child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(message),Text('切断点 ${hits.length}/${chain==null?2:chain.chain.length+1}　面内点 ${bends.length}/8'),
+    return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.ddb80e93fc69a3a8')),content:SizedBox(width:560,child:Column(mainAxisSize:MainAxisSize.min,children:[
+      Text(message),Text(avsFormat822(context,'format.914d970fb2deb49c',{'v1': (hits.length).toString(), 'v2': (chain == null ? 2 : chain.chain.length + 1).toString(), 'v3': (bends.length).toString()})),
       AspectRatio(aspectRatio:1.4,child:LayoutBuilder(builder:(_,c){final size=Size(c.maxWidth,c.maxHeight),vp=MeshKnifeViewport(widget.source,view,size),path=<List<double>>[];
         if(hits.isNotEmpty){path.add(vp.edgePosition(hits.first.$1,hits.first.$2));if(k!=null){path.addAll(bends.map(k.unproject));}path.addAll(hits.skip(1).map((h)=>vp.edgePosition(h.$1,h.$2)));}
         return GestureDetector(behavior:HitTestBehavior.opaque,onTapUp:(d)=>tap(d.localPosition,size),onPanUpdate:(d)=>setState(()=>view=pan?view.edit(pan:view.pan+d.delta):view.edit(yaw:view.yaw+d.delta.dx*.6,pitch:(view.pitch+d.delta.dy*.6).clamp(-180.0,180.0).toDouble())),child:MeshTextureImages(textures:widget.source.textureMaps,builder:(im)=>CustomPaint(painter:MeshPainter(widget.source,false,mode:MeshMode.face,picked:widget.selection,view:view,textures:im,logical:true),foregroundPainter:_ViewportKnifeOverlay(vp,eligible.toList(),path))));
       })),
-      Row(children:[const Text('倍率'),Expanded(child:Slider(min:.5,max:5,value:view.zoom,onChanged:(v)=>setState(()=>view=view.edit(zoom:v))))]),
-      Wrap(spacing:4,children:[FilterChip(label:const Text('視点移動'),selected:pan,onSelected:(v)=>setState(()=>pan=v)),FilterChip(label:const Text('辺の中点スナップ'),selected:midpoint,onSelected:(v)=>setState(()=>midpoint=v)),if(chain!=null)FilterChip(label:const Text('逆方向'),selected:reverse,onSelected:hits.isNotEmpty?null:(v)=>setState(()=>reverse=v)),TextButton(onPressed:()=>setState(()=>view=widget.initialView),child:const Text('視点リセット'))]),
+      Row(children:[ Text(avsMessage822(context,'gui.3072c2b88154c8df')),Expanded(child:Slider(min:.5,max:5,value:view.zoom,onChanged:(v)=>setState(()=>view=view.edit(zoom:v))))]),
+      Wrap(spacing:4,children:[FilterChip(label: Text(avsMessage822(context,'gui.60d590833369548e')),selected:pan,onSelected:(v)=>setState(()=>pan=v)),FilterChip(label: Text(avsMessage822(context,'gui.81a23405035ea8f0')),selected:midpoint,onSelected:(v)=>setState(()=>midpoint=v)),if(chain!=null)FilterChip(label: Text(avsMessage822(context,'gui.9f5e2bd93cc9fad6')),selected:reverse,onSelected:hits.isNotEmpty?null:(v)=>setState(()=>reverse=v)),TextButton(onPressed:()=>setState(()=>view=widget.initialView),child: Text(avsMessage822(context,'gui.d91f7f231a457287')))]),
       Wrap(spacing:4,children:[for(final p in const [('正面',0.0,0.0),('背面',0.0,180.0),('右',0.0,90.0),('左',0.0,-90.0),('上',90.0,0.0),('下',-90.0,0.0),('斜め',25.0,35.0)])TextButton(onPressed:()=>setState(()=>view=view.edit(pitch:p.$2,yaw:p.$3)),child:Text(p.$1))]),
-      Wrap(spacing:4,children:[TextButton(onPressed:hits.isEmpty?null:undoPoint,child:const Text('最後の点を戻す')),TextButton(onPressed:hits.isEmpty?null:()=>setState((){hits.clear();bends.clear();evaluate();}),child:const Text('経路をクリア'))]),
-      if(error.isNotEmpty)Text(error,style:TextStyle(color:colors.error)),if(candidate!=null)Text('確定後：頂点 ${candidate!.vertices.length} / 三角形 ${candidate!.faces.length}'),
-      const Text('ドラッグは視点操作。黄色線は候補辺、緑線は指定経路（遮蔽を無視した補助表示）。隠れた辺へのスナップは拒否します。'),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),FilledButton(onPressed:candidate==null?null:()=>Navigator.pop(context,candidate),child:const Text('切断を確定'))]);
+      Wrap(spacing:4,children:[TextButton(onPressed:hits.isEmpty?null:undoPoint,child: Text(avsMessage822(context,'gui.0bcab87970e6a230'))),TextButton(onPressed:hits.isEmpty?null:()=>setState((){hits.clear();bends.clear();evaluate();}),child: Text(avsMessage822(context,'gui.9701f9bc2917b347')))]),
+      if(error.isNotEmpty)Text(error,style:TextStyle(color:colors.error)),if(candidate!=null)Text(avsFormat822(context,'format.f7726d0d2fc8dcbb',{'v1': (candidate!.vertices.length).toString(), 'v2': (candidate!.faces.length).toString()})),
+       Text(avsMessage822(context,'gui.b014ec70b909d7f7')),
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:candidate==null?null:()=>Navigator.pop(context,candidate),child: Text(avsMessage822(context,'gui.c309675ec7d5e9ce')))]);
   }
 }
 class _ViewportKnifeOverlay extends CustomPainter{

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -397,16 +398,16 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
        if(_status case final status?)SelectableText(status,key:const ValueKey('multi-digest-920-status')),
        if(chatWorking923)const LinearProgressIndicator(),
        if(reviewed!=null)...[
-         const Text('ダイジェストの編集差分（未適用）'),
-         Text('新規レーン「${reviewed['lane_name']}」：${time(reviewed['start'] as int)} ～ ${time(reviewed['end'] as int)}'),
+          Text(avsMessage822(context,'gui.4ee6bf29300bae75')),
+         Text(avsFormat822(context,'format.0f18d3a0363bae17',{'v1': (reviewed['lane_name']).toString(), 'v2': (time(reviewed['start'] as int)).toString(), 'v3': (time(reviewed['end'] as int)).toString()})),
          for(final (i,row) in (reviewed['clips'] as List<Json>).indexed)
            Text('${i+1}. ${_ordered[i].name}：${time(row['source_in'] as int)} ～ ${time(row['source_end'] as int)} → ${time(row['start'] as int)} ～ ${time((row['start'] as int)+(row['duration'] as int))}'),
-         if(subtitleRows.isNotEmpty)Text('同期字幕：${_style.label}'),
+         if(subtitleRows.isNotEmpty)Text(avsFormat822(context,'format.d43235a5068fc6f3',{'v1': (_style.label).toString()})),
          for(final row in subtitleRows)Text('${time(row['start'] as int)}：${row['text']}'),
-         if(chapterRows.isNotEmpty)const Text('章マーカー'),
+         if(chapterRows.isNotEmpty) Text(avsMessage822(context,'gui.ed2b4baa126f3bd3')),
          for(final row in chapterRows)Text('${time(row['tick'] as int)}：${row['title']}'),
-         const Text('元素材は変更しません。チャットで「ダイジェスト案を適用」または「ダイジェスト案を破棄」と入力してください。'),
-         if(_stale)const Text('選択・編集状態・再生位置が変わりました。指示を送り直してください。'),
+          Text(avsMessage822(context,'gui.92dd08dc02a65375')),
+         if(_stale) Text(avsMessage822(context,'gui.cc653ba3dfb9d998')),
        ],
      ])));
  }
@@ -421,14 +422,14 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
    final chapterUi=s.previewMultiDigestChapters922!=null&&s.applyMultiDigestChapters922!=null;
    final valid=_valid(s),rate=s.project['tick_rate'] as int? ?? 1000;
    String time(int tick)=>formatDigestExportTime917(tick,rate);
-   return ExpansionTile(key:const ValueKey('multi-digest-920'),title:const Text('複数の素材からダイジェスト'),
-     subtitle:const Text('選んだ2～3素材の保存済み文字起こしから、使う範囲を選びます。'),
+   return ExpansionTile(key:const ValueKey('multi-digest-920'),title: Text(avsMessage822(context,'gui.64434264200b84eb')),
+     subtitle: Text(avsMessage822(context,'gui.da4e41ecd0534a9c')),
      children:[
-       const Text('AIで再選定しません。各素材から最低1件、合計2～3件を選んでください。冒頭ナレーション・章見出しはこの操作では追加しません。'),
+        Text(avsMessage822(context,'gui.c47aa52fe6c310df')),
        TextButton(key:const ValueKey('multi-digest-920-load'),
          onPressed:s.writable&&!s.playing&&!s.busy&&!_working?()=>_load(context):null,
-         child:const Text('保存済みの文字起こし候補を表示')),
-       if(_stale)const Text('選択・編集状態・再生位置が変わりました。候補を読み直してください。'),
+         child: Text(avsMessage822(context,'gui.d9f4db0429fb80d0'))),
+       if(_stale) Text(avsMessage822(context,'gui.2c7165cb48af756a')),
        for(final choice in _candidates)
          CheckboxListTile(key:ValueKey('multi-digest-920-cue-${choice.placement}-${choice.cue.id}'),
            value:_ordered.contains(choice),
@@ -436,22 +437,22 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
              _invalidate();if(v==true){if(!_ordered.contains(choice))_ordered.add(choice);}else{_ordered.remove(choice);}
            }):null,
            title:Text(choice.cue.text),
-           subtitle:Text('${choice.name} ／ 元のタイムライン：${time(choice.cue.start)} ～ ${time(choice.cue.end)}')),
+           subtitle:Text(avsFormat822(context,'format.3915d816b668e274',{'v1': (choice.name).toString(), 'v2': (time(choice.cue.start)).toString(), 'v3': (time(choice.cue.end)).toString()}))),
        for(var i=0;i<_ordered.length;i++)
          ListTile(title:Text('${i+1}. ${_ordered[i].name}：${_ordered[i].cue.text}'),
            trailing:Row(mainAxisSize:MainAxisSize.min,children:[
-             IconButton(key:ValueKey('multi-digest-920-up-$i'),icon:const Icon(Icons.arrow_upward),tooltip:'上へ',
+             IconButton(key:ValueKey('multi-digest-920-up-$i'),icon:const Icon(Icons.arrow_upward),tooltip:avsMessage822(context,'gui.25fa8953067c8ed1'),
                onPressed:valid&&i>0?()=>setState((){_invalidate();_ordered.insert(i-1,_ordered.removeAt(i));}):null),
-             IconButton(key:ValueKey('multi-digest-920-down-$i'),icon:const Icon(Icons.arrow_downward),tooltip:'下へ',
+             IconButton(key:ValueKey('multi-digest-920-down-$i'),icon:const Icon(Icons.arrow_downward),tooltip:avsMessage822(context,'gui.77d5335527fe9d1b'),
                onPressed:valid&&i<_ordered.length-1?()=>setState((){_invalidate();_ordered.insert(i+1,_ordered.removeAt(i));}):null),
            ])),
        if(captionUi&&_candidates.isNotEmpty)...[
          SwitchListTile(key:const ValueKey('multi-digest-921-captions'),value:_withCaptions,
-           title:const Text('各素材の文字起こしから同期テロップを追加'),
-           subtitle:const Text('保存済みの原文を使います。再文字起こしせず、配置前に原文と時刻を確認できます。'),
+           title: Text(avsMessage822(context,'gui.ed9a9cc696ab717b')),
+           subtitle: Text(avsMessage822(context,'gui.c031702846fd9a46')),
            onChanged:valid?(v)=>setState((){_withCaptions=v;_invalidate();}):null),
          if(_withCaptions)...[
-           const Text('テロップのスタイル'),
+            Text(avsMessage822(context,'gui.31244282d553c12c')),
            DropdownButton<SubtitleStyle827>(key:const ValueKey('multi-digest-921-style'),value:_style,
              items:[for(final v in SubtitleStyle827.values)DropdownMenuItem(value:v,child:Text(v.label))],
              onChanged:valid?(v){if(v!=null&&v!=_style)setState((){_style=v;_invalidate();});}:null),
@@ -459,43 +460,43 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
        ],
        if(chapterUi&&_candidates.isNotEmpty)...[
          SwitchListTile(key:const ValueKey('multi-digest-922-chapters'),value:_withChapters,
-           title:const Text('各見どころにチャプターマーカーを追加'),
-           subtitle:const Text('各見どころの先頭に配置します。タイムラインの「マーカー」で確認でき、ダイジェスト書き出しでチャプター一覧も保存できます。'),
+           title: Text(avsMessage822(context,'gui.36d91c96c6343ef7')),
+           subtitle: Text(avsMessage822(context,'gui.8560a8037fe4b5d1')),
            onChanged:valid?(v)=>setState((){_withChapters=v;_invalidate();}):null),
          if(_withChapters)...[
            for(final (i,c) in _ordered.indexed)
              TextFormField(key:ValueKey(('multi-digest-922-title',c.placement,c.cue.id)),initialValue:_title(c),
-               enabled:valid,maxLength:120,decoration:InputDecoration(labelText:'${i+1}章の名前（${c.name}）',
-                 errorText:_titleValid(_title(c))?null:'1行で名前を入力してください。'),
+               enabled:valid,maxLength:120,decoration:InputDecoration(labelText:avsFormat822(context,'format.5b65133d8fe2a755',{'v1': (i + 1).toString(), 'v2': (c.name).toString()}),
+                 errorText:_titleValid(_title(c))?null:avsMessage822(context,'gui.5eb8f6c16ce64456')),
                onChanged:(v)=>setState((){_titleEdits[_titleKey(c)]=v;_invalidate();})),
-           if(_ordered.isNotEmpty&&!_titlesValid)const Text('チャプターには空でない、重複しない名前を付けてください。'),
+           if(_ordered.isNotEmpty&&!_titlesValid) Text(avsMessage822(context,'gui.ea3bcd19bb340f2d')),
          ],
        ],
        if(_candidates.isNotEmpty)TextButton(key:const ValueKey('multi-digest-920-review'),
-         onPressed:valid&&_orderedValid&&_titlesValid&&(!_withChapters||chapterUi)?()=>_preview(context):null,child:const Text('順番と配置先を確認')),
+         onPressed:valid&&_orderedValid&&_titlesValid&&(!_withChapters||chapterUi)?()=>_preview(context):null,child: Text(avsMessage822(context,'gui.b8974663ed1fc262'))),
        if(_review case final reviewed?)...[
-         Text('新規レーン「${reviewed['lane_name']}」：${time(reviewed['start'] as int)} ～ ${time(reviewed['end'] as int)} ／ 合計 ${time(reviewed['duration'] as int)}',
+         Text(avsFormat822(context,'format.2b102f38b153d1d3',{'v1': (reviewed['lane_name']).toString(), 'v2': (time(reviewed['start'] as int)).toString(), 'v3': (time(reviewed['end'] as int)).toString(), 'v4': (time(reviewed['duration'] as int)).toString()}),
            key:const ValueKey('multi-digest-920-range')),
          for(final (i,row) in (reviewed['clips'] as List<Json>).indexed)
            ListTile(key:ValueKey('multi-digest-920-destination-$i'),title:Text(_ordered[i].name),
-             subtitle:Text('元の素材内：${time(row['source_in'] as int)} ～ ${time(row['source_end'] as int)} ／ 追加先：${time(row['start'] as int)} ～ ${time((row['start'] as int)+(row['duration'] as int))}')),
+             subtitle:Text(avsFormat822(context,'format.f7e198b2e71f7d7c',{'v1': (time(row['source_in'] as int)).toString(), 'v2': (time(row['source_end'] as int)).toString(), 'v3': (time(row['start'] as int)).toString(), 'v4': (time((row['start'] as int) + (row['duration'] as int))).toString()}))),
          if(_captionReview case final captionPlan?)...[
-           Text('テロップ ${(captionPlan['captions'] as List).length}件 ／ 新規レーン「${captionPlan['caption_lane_name']}」 ／ ${_style.label}',
+           Text(avsFormat822(context,'format.44466eb7f8a9e5e1',{'v1': ((captionPlan['captions'] as List).length).toString(), 'v2': (captionPlan['caption_lane_name']).toString(), 'v3': (_style.label).toString()}),
              key:const ValueKey('multi-digest-921-count')),
            for(final (i,row) in (captionPlan['captions'] as List<Json>).indexed)
              ListTile(key:ValueKey('multi-digest-921-row-$i'),title:Text(row['text'] as String),
                subtitle:Text('${_ordered[i].name} ／ ${time(row['start'] as int)} ～ ${time((row['start'] as int)+(row['duration'] as int))}')),
          ],
          if(_chapterReview case final chapterPlan?)...[
-           const Text('タイムラインに追加するチャプター'),
+            Text(avsMessage822(context,'gui.a588cbda950c1434')),
            for(final (i,row) in (chapterPlan['chapters'] as List<Json>).indexed)
              Text('${time(row['tick'] as int)}：${row['title']}（${_ordered[i].name}）',
                key:ValueKey('multi-digest-922-chapter-$i')),
          ],
-         const Text('タイムライン末尾に追加します。元の素材やレーンは変更しません。'),
+          Text(avsMessage822(context,'gui.179d439dc346cf83')),
          FilledButton(key:const ValueKey('multi-digest-920-apply'),
            onPressed:valid&&(!_withCaptions||captionUi)&&(!_withChapters||chapterUi)?()=>_apply(context,reviewed):null,
-           child:Text(_chapterReview!=null?'見どころとチャプターをまとめて追加':_captionReview==null?'新規レーンへ追加':'見どころとテロップをまとめて追加')),
+           child:Text(_chapterReview!=null?avsMessage822(context,'gui.b7612689b8641972'):_captionReview==null?avsMessage822(context,'gui.7b390087ae11ad33'):avsMessage822(context,'gui.efc14215c49e51f4'))),
        ],
        if(_status case final message?)Text(message,key:const ValueKey('multi-digest-920-status')),
      ]);

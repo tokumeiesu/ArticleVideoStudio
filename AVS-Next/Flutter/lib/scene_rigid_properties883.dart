@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 
 import 'core.dart';
@@ -51,41 +52,41 @@ class SceneRigidProperties883 extends StatelessWidget {
       selected.first==node['id'] && s.folderFocus('scene')==folder;
     return ExpansionTile(
       key:const ValueKey('rigid-properties883'),
-      title:const Text('剛体 (Rigid Body)'),
+      title: Text(avsMessage822(context,'gui.e448de37d25bbf7e')),
       subtitle:settings==null?null:Text(
-        settings['body_type']=='passive'?'パッシブ (Passive)':'アクティブ (Active)',
+        settings['body_type']=='passive'?avsMessage822(context,'gui.2d1944a923ceb28b'):avsMessage822(context,'gui.9efe53ec5c1527de'),
         key:const ValueKey('rigid-body-type883'),
       ),
       children:[
         if(settings==null)
           TextButton.icon(key:const ValueKey('rigid-body-add883'),icon:const Icon(Icons.add),
-            label:const Text('剛体を追加'),
+            label: Text(avsMessage822(context,'gui.86153a5b203b7ab2')),
             onPressed:writable?()=>_send(s,_defaults,s.snapshot['revision']):null)
         else ...[
-          Text(settings['shape']=='mesh'?'衝突形状：メッシュ (Mesh)':settings['shape']=='hull'?'衝突形状：凸包 (Convex Hull)':settings['shape']=='box'?'衝突形状：箱':'衝突形状：球',
+          Text(settings['shape']=='mesh'?avsMessage822(context,'gui.ba100c25b99341cf'):settings['shape']=='hull'?avsMessage822(context,'gui.08ce3cb412bafd1c'):settings['shape']=='box'?avsMessage822(context,'gui.b287ed05eff4d040'):avsMessage822(context,'gui.aaa9b776ecb46b7b'),
             key:const ValueKey('rigid-body-shape-summary883')),
           if(settings['shape']=='box')
-            Text('開始方向：$_orientation884',
+            Text(avsFormat822(context,'format.3b6ad12b52d737d0',{'v1': (_orientation884).toString()}),
               key:const ValueKey('rigid-box-orientation884'),
               style:const TextStyle(fontSize:11)),
           if(settings['shape']=='box' && settings['body_type']!='passive')
-            Text(settings['angular_dynamics']==true?'回転：衝突で変化':'回転：開始方向を維持',
+            Text(settings['angular_dynamics']==true?avsMessage822(context,'gui.c2b3b1d8b69471bb'):avsMessage822(context,'gui.c143080e2d101ad2'),
               key:const ValueKey('rigid-box-angular-summary885'),style:const TextStyle(fontSize:11)),
           if(settings['kinematic']==true)
-            const Text('アニメーション駆動 (Animated)',key:ValueKey('rigid-889-animated-summary')),
-          Text('摩擦 ${settings['friction']} ／ 反発 ${settings['restitution']}',
+             Text(avsMessage822(context,'gui.0de772f518baf811'),key:ValueKey('rigid-889-animated-summary')),
+          Text(avsFormat822(context,'format.08fd5dfebb389e54',{'v1': (settings['friction']).toString(), 'v2': (settings['restitution']).toString()}),
             style:const TextStyle(fontSize:11)),
           if(settings['body_type']!='passive')
-            Text('質量 ${settings['mass']}',style:const TextStyle(fontSize:11)),
+            Text(avsFormat822(context,'format.2a01c61e44e74936',{'v1': (settings['mass']).toString()}),style:const TextStyle(fontSize:11)),
           TextButton.icon(key:const ValueKey('rigid-body-edit883'),icon:const Icon(Icons.tune),
-            label:const Text('剛体設定…'),
+            label: Text(avsMessage822(context,'gui.e3f674093bec369b')),
             onPressed:writable?()=>_edit(context,s,settings):null),
           TextButton.icon(key:const ValueKey('rigid-body-remove883'),icon:const Icon(Icons.remove_circle_outline),
-            label:const Text('剛体を削除'),
+            label: Text(avsMessage822(context,'gui.7490b14c72dc4506')),
             onPressed:writable?()=>_send(s,null,s.snapshot['revision']):null),
         ],
         if(selected.length!=1)
-          const Text('設定を編集するにはオブジェクトを1つ選択してください。',
+           Text(avsMessage822(context,'gui.0ccbf8e41f1b5974'),
             style:TextStyle(fontSize:11)),
       ],
     );
@@ -120,64 +121,64 @@ class SceneRigidProperties883 extends StatelessWidget {
           TextFormField(key:ValueKey('rigid-883-$key'),initialValue:value,onChanged:onChange,
             decoration:InputDecoration(labelText:label),
             keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true));
-        return AlertDialog(title:Text('剛体設定：${node['name']??id}'),
+        return AlertDialog(title:Text(avsFormat822(context,'format.d05d0975965fa0aa',{'v1': (node['name'] ?? id).toString()})),
           content:SizedBox(width:410,child:SingleChildScrollView(child:Column(
             mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               DropdownButtonFormField<String>(key:const ValueKey('rigid-883-role'),
-                decoration:const InputDecoration(labelText:'タイプ (Type)'),initialValue:role,
-                items:const [DropdownMenuItem(value:'active',child:Text('アクティブ')),
-                  DropdownMenuItem(value:'passive',child:Text('パッシブ'))],
+                decoration: InputDecoration(labelText:avsMessage822(context,'gui.0ed0c1f5b6c30817')),initialValue:role,
+                items: [DropdownMenuItem(value:'active',child:Text(avsMessage822(context,'gui.841bacb3cb415d5d'))),
+                  DropdownMenuItem(value:'passive',child:Text(avsMessage822(context,'gui.e3670e1a4b68c9c3')))],
                 onChanged:(v){if(v!=null)set((){role=v;if(v!='active')angular=false;else {driven=false;if(shape=='hull'||shape=='mesh')shape='box';}});}),
               if(role=='active')valueField('mass','質量 (Mass)',values['mass']!,(v)=>values['mass']=v),
               const SizedBox(height:8),
               DropdownButtonFormField<String>(key:ValueKey(shape=='mesh'?'rigid-888-mesh-shape':shape=='hull'?'rigid-887-hull-shape':'rigid-883-shape'),
-                decoration:const InputDecoration(labelText:'衝突形状 (Collision Shape)'),initialValue:shape,
-                items:[const DropdownMenuItem(value:'sphere',child:Text('球')),
-                  const DropdownMenuItem(value:'box',child:Text('箱')),
+                decoration: InputDecoration(labelText:avsMessage822(context,'gui.62b644ccd536e7f9')),initialValue:shape,
+                items:[ DropdownMenuItem(value:'sphere',child:Text(avsMessage822(context,'gui.4041da126ea26be7'))),
+                   DropdownMenuItem(value:'box',child:Text(avsMessage822(context,'gui.4b2bdf89455ff19e'))),
                   if(role=='passive')...[
-                    const DropdownMenuItem(value:'hull',child:Text('凸包 (Convex Hull)')),
-                    const DropdownMenuItem(value:'mesh',child:Text('メッシュ (Mesh)')),
+                     DropdownMenuItem(value:'hull',child:Text(avsMessage822(context,'gui.d1a1e03e0761c3dd'))),
+                     DropdownMenuItem(value:'mesh',child:Text(avsMessage822(context,'gui.4bc73885f8384dd4'))),
                   ]],
                 onChanged:(v){if(v!=null)set((){shape=v;if(v!='box')angular=false;});}),
               if(shape=='sphere')valueField('radius','半径',half[0],(v)=>half[0]=v)
-              else if(shape=='mesh')const Text('メッシュの三角形そのものに衝突します。アニメーションをオンにすると、開口部を残したまま位置・回転・正の拡縮キーに沿って動きます。頂点変形は対象外です。',
+              else if(shape=='mesh') Text(avsMessage822(context,'gui.22340ded66ac0d85'),
                 key:ValueKey('rigid-888-mesh-help'),style:TextStyle(fontSize:11))
-              else if(shape=='hull')const Text('元メッシュの頂点から凸包を計算します。くぼみはふさがります。アニメーションをオンにすると、固定寸法のまま位置・回転キーに沿って動きます。',key:ValueKey('rigid-887-hull-help'),style:TextStyle(fontSize:11))
+              else if(shape=='hull') Text(avsMessage822(context,'gui.c525cfd0be762b62'),key:ValueKey('rigid-887-hull-help'),style:TextStyle(fontSize:11))
               else ...[
                 Row(children:[for(var i=0;i<3;i++)Expanded(child:valueField(
                   'half-$i','${'XYZ'[i]} 半寸法',half[i],(v)=>half[i]=v))]),
-                Text('開始方向：$_orientation884',key:const ValueKey('rigid-box-dialog-orientation884')),
-                const Text('箱は開始時のオブジェクトの回転に沿います。箱のローカルXYZに沿う半寸法はシーン単位で、表示モデルの拡縮には連動しません。',
+                Text(avsFormat822(context,'format.3b6ad12b52d737d0',{'v1': (_orientation884).toString()}),key:const ValueKey('rigid-box-dialog-orientation884')),
+                 Text(avsMessage822(context,'gui.d3c499032dbf7d3c'),
                   key:ValueKey('rigid-box-dimensions-help884'),style:TextStyle(fontSize:11)),
               ],
               if(role=='active' && shape=='box')
                 SwitchListTile(
                   key:const ValueKey('rigid-883-angular885'),
                   dense:true,contentPadding:EdgeInsets.zero,
-                  title:const Text('衝突による回転'),
-                  subtitle:Text(angular?'接触で回転し、プレビューとベイクに反映します。':
-                    'オフでは衝突しても開始方向を維持します。'),
+                  title: Text(avsMessage822(context,'gui.bfe781e6580d7bb8')),
+                  subtitle:Text(angular?avsMessage822(context,'gui.9e86a274d6b6d4d7'):
+                    avsMessage822(context,'gui.fa95e6ab3c22da6c')),
                   value:angular,onChanged:(v)=>set(()=>angular=v),
                 )
-              else if(shape=='box')const Text('固定物体の向きは変化しません。',
+              else if(shape=='box') Text(avsMessage822(context,'gui.ca01ab413a28f51c'),
                 key:ValueKey('rigid-883-angular-passive885'),style:TextStyle(fontSize:11)),
               if(role=='passive'&&(shape=='box'||shape=='sphere'||shape=='hull'||shape=='mesh'))
                 SwitchListTile(key:const ValueKey('rigid-889-animated'),dense:true,
-                  contentPadding:EdgeInsets.zero,title:const Text('アニメーション (Animated)'),
-                  subtitle:Text(shape=='mesh'?'共有タイムラインの位置・回転・拡縮を当たり判定に反映します。メッシュ側のキーは変えません。': '共有タイムラインの位置・向きで動き、他の剛体を押します。この物体のキーはベイクで変更しません。'),
+                  contentPadding:EdgeInsets.zero,title: Text(avsMessage822(context,'gui.2eae66749cd1a8af')),
+                  subtitle:Text(shape=='mesh'?avsMessage822(context,'gui.e574c3a85220f1fb'): avsMessage822(context,'gui.ab273041519b4bcd')),
                   value:driven,onChanged:(v)=>set(()=>driven=v)),
               valueField('friction','摩擦 (Friction)',values['friction']!,(v)=>values['friction']=v),
               valueField('restitution','反発 (Bounciness)',values['restitution']!,(v)=>values['restitution']=v),
               if(role=='active')Row(children:[for(var i=0;i<3;i++)Expanded(child:valueField(
                 'speed-$i','初速 ${'XYZ'[i]}',speed[i],(v)=>speed[i]=v))]),
               if(role=='passive')Padding(padding:EdgeInsets.only(top:8),child:Text(
-                driven?'アニメーションで動くパッシブ形状です。': '他の剛体を受け止める固定物体です。位置は記録されません。',style:const TextStyle(fontSize:11))),
+                driven?avsMessage822(context,'gui.769270f4267f3f11'): avsMessage822(context,'gui.9a2b713b5203ba69'),style:const TextStyle(fontSize:11))),
             ],
           ))),
           actions:[
             if(error.isNotEmpty)Text(error,key:const ValueKey('rigid-883-error'),
               style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
-            TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+            TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
             FilledButton(key:const ValueKey('rigid-883-save'),onPressed:(){
               try {
                 final x=(shape=='hull'||shape=='mesh') ? .5 : number(half[0],.005,100,'半径／X半寸法');
@@ -193,7 +194,7 @@ class SceneRigidProperties883 extends StatelessWidget {
                 };
                 Navigator.pop(ctx,data);
               } on FormatException catch(e){set(()=>error=e.message);}
-            },child:const Text('保存')),
+            },child: Text(avsMessage822(context,'gui.80b89d5ebaad6bbf'))),
           ],
         );
       }));

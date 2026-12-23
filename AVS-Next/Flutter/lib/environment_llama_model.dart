@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:file_selector/file_selector.dart';
 import 'local_gguf322.dart';
 import 'inference_memory.dart';
@@ -59,7 +60,7 @@ Future<String?> visionPairName457()async{
 }
 Future<bool> importVisionPair457(BuildContext context)async{
  if(!visionDesktopAvailable457)return false;
- final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('画像対応モデルの登録'),content:const Text('対応する画像LLMのGGUF本体、次に同じモデル用のmmproj GGUFを選択します。既存テキストLLMは変更しません。モデルは端末内にコピー・ハッシュ検査し、初回の画像解析で推論を検査します。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('モデルを選択'))]));
+ final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.cdb28a95bfef5dbc')),content: Text(avsMessage822(context,'gui.2eb404df3b147320')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.4aecbe36070e34de')))]));
  if(ok!=true||!context.mounted)return false;
  const types=[XTypeGroup(label:'GGUF',extensions:['gguf'],uniformTypeIdentifiers:['public.data'])];
  final model=await openFile(acceptedTypeGroups:types);if(model==null||!context.mounted)return false;
@@ -199,7 +200,7 @@ Future<bool> setupLlamaModel(BuildContext context)async{
     if(!await Directory('${root.path}/$sha').exists()){if(!context.mounted||!await setupLlamaRuntime(context))return false;}
     if(!context.mounted)return false;
     return await environmentTasks.run<bool>(llamaModelEnvironment,(report)async{
-      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('内蔵LLMモデル導入・検証'),content:const Text('Avalonia版の推奨Qwen3.5 0.8B / Qwen3 0.6B GGUF候補をHugging Faceから取得します（Apache-2.0確認必須）。取得時に公開リポジトリ・コミット・SHA-256を確認します。破損時は同じ固定モデルを再取得し、検証後に旧ファイルを退避します。通信障害時は最大2回再試行します。CPUで短い推論を検査し、モデルはジョブ終了時に解放します。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.2e23aa86ece53a4c')),content: Text(avsMessage822(context,'gui.676ae63680995a17')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
       if(approved!=true||!context.mounted)return null;
       final python=await resolveDesktopPython(context,report);if(python==null)return null;
       final models=await _models();await models.create(recursive:true);
@@ -216,7 +217,7 @@ Future<bool> setupLlamaModel(BuildContext context)async{
 Future<bool> setupLlamaAccelerator(BuildContext context)async{
   if(!llamaAcceleratorAvailable)return false;
   if(bundledLlamaAvailable){
-    final choice=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:const Text('LLM演算器・実モデル検査'),children:[SimpleDialogOption(onPressed:()=>Navigator.pop(c,'cpu'),child:const Text('CPU')),if(bundledLlamaGpu529Available)SimpleDialogOption(onPressed:()=>Navigator.pop(c,'gpu'),child:Text(bundledLlamaGpu529Name.toUpperCase()))]));
+    final choice=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title: Text(avsMessage822(context,'gui.ff82c3444ba282dc')),children:[SimpleDialogOption(onPressed:()=>Navigator.pop(c,'cpu'),child:const Text('CPU')),if(bundledLlamaGpu529Available)SimpleDialogOption(onPressed:()=>Navigator.pop(c,'gpu'),child:Text(bundledLlamaGpu529Name.toUpperCase()))]));
     if(choice==null||!context.mounted)return false;
     return setupBundledLlama(context,requestedGpu:choice=='gpu');
   }
@@ -224,15 +225,15 @@ Future<bool> setupLlamaAccelerator(BuildContext context)async{
   final proofBackends=rid=='osx-arm64'?['metal']:[if(rid!='linux-arm64')'cuda','vulkan'];
   String? savedCuda552;try{savedCuda552=await readGpuPreference553(await _llamaCudaPreference552());}catch(_){savedCuda552='invalid';}
   if(!context.mounted)return false;
-  final route=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:const Text('LLM GPU 実行環境'),children:[if(rid!='osx-arm64')SimpleDialogOption(onPressed:()=>Navigator.pop(c,'legacy'),child:const Text('従来の公式配布ランタイム')),if(_llamaProofBackend547!=null||savedCuda552!=null)SimpleDialogOption(onPressed:()=>Navigator.pop(c,'reset547'),child:const Text('通常LLMを従来経路へ戻す')),for(final b in proofBackends)...[SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text('${b.toUpperCase()} モデル演算完了検査（ComfyUI用）')),SimpleDialogOption(onPressed:()=>Navigator.pop(c,'normal547-$b'),child:Text('${b.toUpperCase()} 個別GPU・通常LLM（${b=='metal'?'同一OS起動中の保存対応':'条件付きUUID保存対応'}）'))]]));
+  final route=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title: Text(avsMessage822(context,'gui.586533e677505fed')),children:[if(rid!='osx-arm64')SimpleDialogOption(onPressed:()=>Navigator.pop(c,'legacy'),child: Text(avsMessage822(context,'gui.b27cc38586a8babb'))),if(_llamaProofBackend547!=null||savedCuda552!=null)SimpleDialogOption(onPressed:()=>Navigator.pop(c,'reset547'),child: Text(avsMessage822(context,'gui.c4d4df64cbefe09c'))),for(final b in proofBackends)...[SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text(avsFormat822(context,'format.e20630f8dc2c0878',{'v1': (b.toUpperCase()).toString()}))),SimpleDialogOption(onPressed:()=>Navigator.pop(c,'normal547-$b'),child:Text(avsFormat822(context,'format.f54aab00dec1b801',{'v1': (b.toUpperCase()).toString(), 'v2': (b=='metal'?avsMessage822(context,'gui.a1ecc5d7a562a227'):avsMessage822(context,'gui.bc22046f2a703c27')).toString()})))]]));
   if(route==null||!context.mounted)return false;
   if(route=='reset547'){try{await writeGpuPreference553(await _llamaCudaPreference552(),null);}catch(_){return false;}_llamaProofBackend547=null;_llamaProofDevice547=-1;return true;}
   if(route.startsWith('normal547-')){final backend=route.substring('normal547-'.length);final index=await chooseGpuOrdinal547(context,backend,initial:_llamaProofBackend547==backend?_llamaProofDevice547:-1,vulkanPhysical:true);if(index==null||!context.mounted)return false;final ok=await _setupLlamaProof538(context,rid,backend,deviceIndex:index,normal:true);if(ok){_llamaProofBackend547=backend;_llamaProofDevice547=index;}return ok;}
   if(route!='legacy')return _setupLlamaProof538(context,rid,route);
   if(llamaLinuxGpu535){
-    final choice=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:const Text('LLM 演算器・実モデル検査'),children:[for(final b in ['cpu',if(platform.environmentLlamaRid=='linux-x64')'cuda','vulkan'])SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text(b.toUpperCase()))]));
+    final choice=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title: Text(avsMessage822(context,'gui.4d643099329aa55e')),children:[for(final b in ['cpu',if(platform.environmentLlamaRid=='linux-x64')'cuda','vulkan'])SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text(b.toUpperCase()))]));
     if(choice==null||!context.mounted)return false;
-    final approved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('固定ランタイム導入・検査'),content:Text('${choice.toUpperCase()} の公式 b12708 配布物をSHA-256照合し、選択済みGGUFで推論を検査します。GPUドライバーは別途必要です。失敗時は以前の演算器を保持します。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+    final approved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.6e114b0d9adf6930')),content:Text(avsFormat822(context,'format.fbd8d4743750b5ff',{'v1': (choice.toUpperCase()).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
     if(approved!=true||!context.mounted)return false;
     try{return await environmentTasks.run<bool>(llamaAcceleratorEnvironment,(report)async{
       final python=await resolveDesktopPython(context,report);if(python==null)return null;
@@ -247,20 +248,20 @@ Future<bool> setupLlamaAccelerator(BuildContext context)async{
   String? summary;
   try{
     final ok=await environmentTasks.run<bool>(llamaAcceleratorEnvironment,(report)async{
-      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('LLM GPU環境の導入'),content:const Text('Windows x64のCUDA 12.4 / Vulkan候補を検出し、旧Avalonia版固定公式配布物をSHA-256照合して導入します。CUDAランタイムDLLも対象です。ドライバーは変更しません。生成時に単一NVIDIA GPUの共通VRAM・RAM予約を検査します。予約できない場合はモデル読込前にVulkan（排他）またはCPUを選択します。予約後の検査失敗では再試行しません。GPU推論自体は未検査、NPUは候補検出のみです。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.4b75c617d68bac31')),content: Text(avsMessage822(context,'gui.f107db0557bff8c1')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
       if(approved!=true||!context.mounted)return null;
       final python=await resolveDesktopPython(context,report);if(python==null)return null;
       final dir=await Directory.systemTemp.createTemp('avs-llm-gpu-');
       try{final runner=LlamaJob();environmentTasks.setCancellation(llamaAcceleratorEnvironment,runner.cancel);try{await runner.run(python,dir,'accelerator',report);runner.check();}finally{environmentTasks.setCancellation(llamaAcceleratorEnvironment,null);}summary=await File('${dir.path}/accelerator.txt').readAsString();return true;}
       finally{await dir.delete(recursive:true);}
     },readyMessage:'GPU列挙検査成功（実モデル推論未検査）');
-    if(ok==true&&context.mounted&&summary!=null){await showDialog<void>(context:context,builder:(c)=>AlertDialog(title:const Text('演算器の検出結果'),content:SingleChildScrollView(child:SelectableText(summary!)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('閉じる'))]));}
+    if(ok==true&&context.mounted&&summary!=null){await showDialog<void>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.11cec3e3373be137')),content:SingleChildScrollView(child:SelectableText(summary!)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));}
     return ok==true;
   }catch(_){return false;}
 }
 
 Future<bool> _setupLlamaProof538(BuildContext context,String rid,String backend,{int deviceIndex=-1,bool normal=false})async{
-  final approved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('GPUモデル演算完了検査'),content:Text('${backend.toUpperCase()} 専用の固定 llama.cpp ソース（モバイルと同じ b6500）をビルドし、登録済みGGUFで検査します。${normal?(backend=='cuda'&&deviceIndex>=0?'通常LLMに物理GPU UUIDを保存します。':backend=='metal'&&deviceIndex==0?'単一Metal GPUを照合し同一OS起動中の設定を保存します。':backend=='vulkan'&&deviceIndex>=0?'PCI照合できる物理GPU UUIDを保存します。':'通常LLMにも今回の起動中だけ使用します。'):'ComfyUIの -proof538 経路専用です。'} 既存環境は変更しません。コンテキスト最大16384（入力と出力に応じて4096/8192/16384を確保）・生成最大4096。対応ドライバー・ビルドツールが必要です。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入・検査'))]));
+  final approved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.18504364d0f44bca')),content:Text(avsFormat822(context,'format.efa125dd1051e441',{'v1': (backend.toUpperCase()).toString(), 'v2': (normal?(backend=='cuda'&&deviceIndex>=0?avsMessage822(context,'gui.f80997b2527ec2af'):backend=='metal'&&deviceIndex==0?avsMessage822(context,'gui.7078ee9461e3d069'):backend=='vulkan'&&deviceIndex>=0?avsMessage822(context,'gui.78d08f7c6ee5c421'):avsMessage822(context,'gui.15b1e889a6e8ce36')):avsMessage822(context,'gui.cabce97a2f96c8f6')).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.8340f2e9a2ac124e')))]));
   if(approved!=true||!context.mounted)return false;
   try{return await environmentTasks.run<bool>(llamaAcceleratorEnvironment,(report)async{
     final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;

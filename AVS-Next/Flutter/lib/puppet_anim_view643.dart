@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'puppet_document.dart';
@@ -53,7 +54,7 @@ class _PuppetAnimView643State extends State<PuppetAnimView643>{
     void selectKey(int f){stop645();final k=ks.firstWhere((k)=>k['frame']==f);setState((){selected=f;frame=f;value.text='${k['value']}';tension.text='${k['tension']??.5}';});}
     return AlertDialog(title:const Text('Animation Edit'),content:SizedBox(width:760,height:620,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Row(children:[Expanded(child:DropdownButton<String>(isExpanded:true,value:current,hint:const Text('Animation List'),items:[for(final n in names)DropdownMenuItem(value:n,child:Text(n,overflow:TextOverflow.ellipsis))],onChanged:(v)=>setState((){stop645();name=v;frame=0;selected=null;batch646={};error=null;}))),IconButton(onPressed:create,tooltip:'New Animation',icon:const Icon(Icons.add))]),
-      Expanded(child:preview==null?Center(child:Text(issue??'Animationを選択してください')):PuppetTextureCanvas(doc:preview.document,framing:draft,selected:-1)),
+      Expanded(child:preview==null?Center(child:Text(issue??avsMessage822(context,'gui.7ab7c92ee8ea1d53'))):PuppetTextureCanvas(doc:preview.document,framing:draft,selected:-1)),
       if(a!=null)Flexible(flex:2,child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Row(children:[Expanded(child:Text('Frame $frame / ${a.length-1}   ${(frame*a.timestep).toStringAsFixed(3)} s   ${(1/a.timestep).toStringAsFixed(2)} FPS')),TextButton(onPressed:()=>jump644(a.length),child:const Text('Go to Frame'))]),Row(children:[IconButton(tooltip:timer645==null?'Play':'Pause',onPressed:()=>play645(a),icon:Icon(timer645==null?Icons.play_arrow:Icons.pause)),IconButton(tooltip:'Stop',onPressed:()=>setState((){stop645();frame=0;selected=null;}),icon:const Icon(Icons.stop)),FilterChip(label:const Text('Loop'),selected:loop645,onSelected:(v)=>setState(()=>loop645=v))]),Slider(min:0,max:(a.length-1).clamp(1,1000000).toDouble(),value:frame.toDouble(),onChanged:a.length==1?null:(v)=>setState((){stop645();frame=v.round();})),
         if(valid)Row(children:[Expanded(child:DropdownButton<int>(isExpanded:true,value:parameter,items:[for(var i=0;i<draft.parameters.length;i++)DropdownMenuItem(value:i,child:Text('${draft.parameters[i]['name']??i}',overflow:TextOverflow.ellipsis))],onChanged:(v)=>setState((){parameter=v!;axis=0;selected=null;value.clear();}))),DropdownButton<int>(value:axis,items:[const DropdownMenuItem(value:0,child:Text('X')),if(p?['is_vec2']==true)const DropdownMenuItem(value:1,child:Text('Y'))],onChanged:(v)=>setState((){axis=v!;selected=null;value.clear();}))]),
         if(active)...[
@@ -69,25 +70,25 @@ class _PuppetAnimView643State extends State<PuppetAnimView643>{
               OutlinedButton(onPressed:batch646.isEmpty?null:()=>action(()=>PuppetAnimBatch646.remove(draft,current,batch646)),child:const Text('Delete Selected')),
             ],
           ]),
-          if(batchMode646)const Text('キーをタップして選択を切替 / 選択キーをドラッグして一括移動',style:TextStyle(fontSize:11)),
+          if(batchMode646) Text(avsMessage822(context,'gui.2412f55d93e0bfd5'),style:TextStyle(fontSize:11)),
           PuppetAnimTracks644(key:ValueKey(current),lanes:PuppetAnimEdit643.lanes(draft,current),parameters:draft.parameters,length:a.length,frame:frame,parameter:parameter,axis:axis,selected:selected,zoom:zoom644,batch:batch646,batchMode:batchMode646,
             onSelect:(pi,ax,f,isKey){final id=draft.parameters[pi]['uuid'] as int;if(batchMode646){setState((){stop645();parameter=pi;axis=ax;frame=f;selected=null;error=null;if(isKey){final key=(id,ax,f);batch646=Set<PuppetKey646>.of(batch646);if(!batch646.add(key))batch646.remove(key);}});return;}final k=isKey?PuppetAnimEdit643.keys(draft,current,id,ax).firstWhere((k)=>k['frame']==f):null;setState((){stop645();parameter=pi;axis=ax;frame=f;selected=k==null?null:f;value.text=k==null?'':'${k['value']}';tension.text='${k?['tension']??.5}';error=null;});},
             onMove:(pi,ax,from,to){final id=draft.parameters[pi]['uuid'] as int;if(batchMode646){final key=(id,ax,from);move646(current,batch646.contains(key)?batch646:{key},to-from,to);return;}action((){final next=PuppetAnimEdit643.move(draft,current,id,ax,from,to);final k=PuppetAnimEdit643.keys(next,current,id,ax).firstWhere((k)=>k['frame']==to);parameter=pi;axis=ax;selected=to;frame=to;value.text='${k['value']}';tension.text='${k['tension']??.5}';return next;});}),
           if(lane!=null)...[
             Row(children:[FilterChip(label:const Text('Curve'),selected:curve645,onSelected:(v)=>setState(()=>curve645=v)),const SizedBox(width:8),Text('${lane['interpolation']}  /  Value')]),
             if(curve645) ...[
-              if(ks.length>2000)const Text('Curve: 2000キーを超えるためタイムライン編集を使用してください')
+              if(ks.length>2000) Text(avsMessage822(context,'gui.80a6e070efb32922'))
               else PuppetAnimCurve645(key:ValueKey((current,uuid,axis)),keys:ks,length:a.length,range:PuppetAxis606.read(p!,axis),frame:frame,selected:selected,sample:(f)=>a.laneValue645(parameter,axis,f),onSelect:selectKey,onCommit:(f,v)=>action((){final next=PuppetAnimEdit643.setKey(draft,current,uuid,axis,f,v,replace:true);selected=f;frame=f;value.text=v.toString();return next;})),
-              const Text('上下ドラッグで値を変更 / 時刻はタイムラインで変更',style:TextStyle(fontSize:11)),
+               Text(avsMessage822(context,'gui.53296b5865f39f13'),style:TextStyle(fontSize:11)),
             ],
           ],
           Wrap(spacing:6,children:[OutlinedButton(onPressed:(){try{final copied=PuppetAnimEdit643.copyFrame644(draft,current,uuid,frame);setState((){clipboard644=copied;error=null;});}catch(e){setState(()=>error='$e');}},child:const Text('Copy X / Y at Frame')),OutlinedButton(onPressed:clipboard644.isEmpty?null:()=>action((){final next=PuppetAnimEdit643.pasteFrame644(draft,current,uuid,frame,clipboard644,replace:replace);selected=null;return next;}),child:Text('Paste (${clipboard644.length})'))]),
           Row(children:[Expanded(child:TextField(controller:value,keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true),decoration:const InputDecoration(labelText:'Value'))),const SizedBox(width:8),Expanded(child:TextField(controller:tension,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'Tension (0–1)'))),IconButton(tooltip:'Sample current value',onPressed:(){try{final r=PuppetAxis606.read(p!,axis),v=a.sample(NijiSession607(draft).defaults(),frame*a.timestep)[parameter]!;value.text=r.value(axis==0?v.$1:v.$2).toString();}catch(e){setState(()=>error='$e');}},icon:const Icon(Icons.colorize))]),
-          CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,value:replace,onChanged:(v)=>setState(()=>replace=v!),title:const Text('既存キーの置換を許可')),
+          CheckboxListTile(dense:true,contentPadding:EdgeInsets.zero,value:replace,onChanged:(v)=>setState(()=>replace=v!),title: Text(avsMessage822(context,'gui.98d89a7609005cb8'))),
           Wrap(spacing:6,runSpacing:4,children:[OutlinedButton(onPressed:ks.any((k)=>k['frame']==frame)?()=>selectKey(frame):null,child:const Text('Select Key at Frame')),OutlinedButton(onPressed:()=>action(()=>PuppetAnimEdit643.setKey(draft,current,uuid,axis,frame,double.tryParse(value.text)??double.nan,tension:double.tryParse(tension.text)??double.nan,replace:replace)),child:const Text('Add / Set Key')),OutlinedButton(onPressed:selected==null?null:()=>action((){final next=PuppetAnimEdit643.move(draft,current,uuid,axis,selected!,frame);selected=frame;return next;}),child:const Text('Move to Frame')),OutlinedButton(onPressed:selected==null?null:()=>action((){final next=PuppetAnimEdit643.remove(draft,current,uuid,axis,selected!);selected=null;return next;}),child:const Text('Delete Key')),if(lane!=null)DropdownButton<String>(value:lane['interpolation'] as String,items:[for(final m in PuppetAnimEdit643.modes)DropdownMenuItem(value:m,child:Text(m))],onChanged:(v)=>action(()=>PuppetAnimEdit643.interpolation(draft,current,uuid,axis,v!)))]),
-        ]else const Text('パラメータを先に作成してください'),
+        ]else  Text(avsMessage822(context,'gui.8b98537399daaa58')),
       ]))),
-      if(error!=null)Text(error!,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:Theme.of(context).colorScheme.error)),const Text('編集プレビューは物理演算なし / Applyで一括保存',style:TextStyle(fontSize:10)),
+      if(error!=null)Text(error!,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:Theme.of(context).colorScheme.error)), Text(avsMessage822(context,'gui.7b1ab94ec58317a8'),style:TextStyle(fontSize:10)),
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Cancel')),FilledButton(onPressed:identical(draft,widget.doc)?null:()=>Navigator.pop(context,draft),child:const Text('Apply'))]);
   }
 }

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -42,15 +43,15 @@ class _WarpDialogState extends State<_WarpDialog>{
  void setTotal(int n){final fraction=outputAnchor/total;total=n.clamp(minTotal,widget.frames*2).toInt();outputAnchor=(total*fraction).round().clamp(low,high).toInt();}
  void setSourceAnchor(double v){sourceAnchor=v.round().clamp(480,widget.frames-480).toInt();setTotal(total);}
  @override Widget build(BuildContext context){final colors=Theme.of(context).colorScheme;final changed=total!=widget.frames||sourceAnchor!=outputAnchor;
- return AlertDialog(title:const Text('波形時間変形'),content:SizedBox(width:620,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
- const Text('元の波形の基準点を選び、下段の基準点を左右にドラッグします。2区間の長さを変えます。'),
- Text('元の基準点 ${(sourceAnchor/48000).toStringAsFixed(3)} s'),Slider(min:480,max:(widget.frames-480).toDouble(),value:sourceAnchor.toDouble(),onChanged:widget.frames==960?null:(v)=>setState(()=>setSourceAnchor(v))),
+ return AlertDialog(title: Text(avsMessage822(context,'gui.e6682726b4bb07c6')),content:SizedBox(width:620,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+  Text(avsMessage822(context,'gui.2d2779e3ab8d1b7c')),
+ Text(avsFormat822(context,'format.b2feccf1b22d1e31',{'v1': ((sourceAnchor / 48000).toStringAsFixed(3)).toString()})),Slider(min:480,max:(widget.frames-480).toDouble(),value:sourceAnchor.toDouble(),onChanged:widget.frames==960?null:(v)=>setState(()=>setSourceAnchor(v))),
  LayoutBuilder(builder:(ctx,b)=>GestureDetector(onHorizontalDragStart:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),onHorizontalDragUpdate:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),onTapDown:(d)=>setState(()=>outputAnchor=(d.localPosition.dx/b.maxWidth*total).round().clamp(low,high).toInt()),child:SizedBox(width:b.maxWidth,height:160,child:CustomPaint(painter:_WarpWave(widget.peaks,sourceAnchor/widget.frames,outputAnchor/total,colors))))),
- Text('変形後の基準点 ${(outputAnchor/48000).toStringAsFixed(3)} s'),Slider(min:low.toDouble(),max:high.toDouble(),value:outputAnchor.toDouble(),onChanged:low==high?null:(v)=>setState(()=>outputAnchor=v.round().clamp(low,high).toInt())),
- Text('全体の長さ ${(total/48000).toStringAsFixed(3)} s（${(100*total/widget.frames).round()}%）'),Slider(min:minTotal.toDouble(),max:(widget.frames*2).toDouble(),value:total.toDouble(),onChanged:(v)=>setState(()=>setTotal(v.round()))),
- SwitchListTile(title:const Text('音程を維持（WSOLA）'),subtitle:const Text('OFF: 再生速度に合わせて音程も変化'),value:preserve,onChanged:(v)=>setState(()=>preserve=v)),
- const Text('表示は時間マップの模式波形です。元ファイルを保持し、新しいOpusを選択配置へ割り当てます。'),
- ]))),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),TextButton(onPressed:()=>setState((){sourceAnchor=widget.frames~/2;outputAnchor=sourceAnchor;total=widget.frames;preserve=true;}),child:const Text('初期化')),FilledButton(onPressed:!changed?null:()=>Navigator.pop(context,{'map':{'source_anchor':sourceAnchor,'output_anchor':outputAnchor,'output_frames':total},'preserve_pitch':preserve}),child:const Text('変形・適用'))]);}
+ Text(avsFormat822(context,'format.58fc3d05181eb40a',{'v1': ((outputAnchor / 48000).toStringAsFixed(3)).toString()})),Slider(min:low.toDouble(),max:high.toDouble(),value:outputAnchor.toDouble(),onChanged:low==high?null:(v)=>setState(()=>outputAnchor=v.round().clamp(low,high).toInt())),
+ Text(avsFormat822(context,'format.6e46c5e7419afa1e',{'v1': ((total / 48000).toStringAsFixed(3)).toString(), 'v2': ((100 * total / widget.frames).round()).toString()})),Slider(min:minTotal.toDouble(),max:(widget.frames*2).toDouble(),value:total.toDouble(),onChanged:(v)=>setState(()=>setTotal(v.round()))),
+ SwitchListTile(title: Text(avsMessage822(context,'gui.27ca262992c5e3cb')),subtitle: Text(avsMessage822(context,'gui.b0e7610ecf8234f5')),value:preserve,onChanged:(v)=>setState(()=>preserve=v)),
+  Text(avsMessage822(context,'gui.6acfb133bf3fded3')),
+ ]))),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),TextButton(onPressed:()=>setState((){sourceAnchor=widget.frames~/2;outputAnchor=sourceAnchor;total=widget.frames;preserve=true;}),child: Text(avsMessage822(context,'gui.1a7caec234151169'))),FilledButton(onPressed:!changed?null:()=>Navigator.pop(context,{'map':{'source_anchor':sourceAnchor,'output_anchor':outputAnchor,'output_frames':total},'preserve_pitch':preserve}),child: Text(avsMessage822(context,'gui.9c482e954f473133')))]);}
 }
 class _WarpWave extends CustomPainter{
  _WarpWave(this.peaks,this.source,this.output,this.colors);final List<double> peaks;final double source,output;final ColorScheme colors;

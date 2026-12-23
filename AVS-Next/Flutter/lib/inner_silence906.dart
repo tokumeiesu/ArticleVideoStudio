@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'dock_services.dart';
@@ -136,10 +137,10 @@ class _InnerSilenceCard906State extends State<InnerSilenceCard906>{
        s.raster?.controls.projectEpoch==draft.epoch;
    final rate=(s.project['tick_rate'] as int?)??1000;
    String secs(int ticks)=>(ticks/rate).toStringAsFixed(3)+' 秒';
-   return ExpansionTile(key:const ValueKey('inner-silence-906'),title:const Text('途中の無音を詰める'),
-    subtitle:const Text('選択した1クリップの内部だけ。後続素材の位置と元ファイルは変えません。'),children:[
-     const Text('完全無音が0.76秒以上続く区間のみ、両端を80ms以上残します。解析対象は最長60秒。選んだ無音だけを詰め、元ファイルや他のクリップは変更しません。'),
-     const Text('連動テロップに重なる無音は選べません。適用できる場合は文章と表示時間を保ったまま、テロップが音声に合わせて移動します。'),
+   return ExpansionTile(key:const ValueKey('inner-silence-906'),title: Text(avsMessage822(context,'gui.051d25266af4491f')),
+    subtitle: Text(avsMessage822(context,'gui.9f9435d7b5db5578')),children:[
+      Text(avsMessage822(context,'gui.4b08c49696f1fe74')),
+      Text(avsMessage822(context,'gui.44cb9c8a84e8bc10')),
      TextButton(onPressed:allowed?(){
        setState((){pending=null;selected.clear();result=null;});
        try{
@@ -147,29 +148,29 @@ class _InnerSilenceCard906State extends State<InnerSilenceCard906>{
          final draft=InnerSilence906.fromPlan(plan,n,s.snapshot['revision'] as int,s.snapshot['tick'] as int,s.raster?.controls.projectEpoch);
          setState((){pending=draft;if(draft.ranges.isNotEmpty)selected.add(0);});
        }catch(e){notice(e);}
-     }:null,child:const Text('途中の無音を調べる')),
+     }:null,child: Text(avsMessage822(context,'gui.a0a9d49852f37f34'))),
      if(draft!=null)...[
-       Text('対象：'+draft.name),
-       if(!valid)const Text('選択・再生位置・履歴が変わりました。調べ直してください。'),
+       Text(avsMessage822(context,'gui.d762362fc42c4490')+draft.name),
+       if(!valid) Text(avsMessage822(context,'gui.8ff7e87209879c7e')),
        if(draft.ranges.isEmpty)
-         Text(draft.blocked.isEmpty?'安全に詰められる途中の無音はありません。変更していません。':
-           '連動テロップと重ならずに詰められる無音区間はありません。変更していません。'),
+         Text(draft.blocked.isEmpty?avsMessage822(context,'gui.efade695dd14eee0'):
+           avsMessage822(context,'gui.aa0d5381433d0858')),
        if(draft.ranges.isNotEmpty)
          Wrap(spacing:8,children:[
            TextButton(key:const ValueKey('inner-silence-907-all'),
              onPressed:valid&&selected.length<draft.ranges.length?()=>setState((){
                selected.addAll(Iterable<int>.generate(draft.ranges.length));
-             }):null,child:const Text('すべて選択')),
+             }):null,child: Text(avsMessage822(context,'gui.5cef8f47996cee10'))),
            TextButton(key:const ValueKey('inner-silence-907-none'),
              onPressed:valid&&selected.isNotEmpty?()=>setState(selected.clear):null,
-             child:const Text('選択を解除')),
+             child: Text(avsMessage822(context,'gui.6901d78fecf6f306'))),
          ]),
        for(final (span,i) in candidates)
          if(i!=null)
            CheckboxListTile(key:ValueKey('inner-silence-906-choice-'+i.toString()),value:selected.contains(i),
              selected:selected.contains(i), controlAffinity:ListTileControlAffinity.leading,
              title:Text(secs(span.start)+' 〜 '+secs(span.end)),
-             subtitle:Text('詰める長さ：'+secs(span.duration)),
+             subtitle:Text(avsMessage822(context,'gui.0551d120bf150d99')+secs(span.duration)),
              onChanged:valid?(enabled){setState((){
                if(enabled==true){selected.add(i);}else{selected.remove(i);}
              });}:null)
@@ -177,13 +178,13 @@ class _InnerSilenceCard906State extends State<InnerSilenceCard906>{
            CheckboxListTile(key:ValueKey('inner-silence-908-blocked-'+span.start.toString()),
              value:false,controlAffinity:ListTileControlAffinity.leading,
              title:Text(secs(span.start)+' 〜 '+secs(span.end)),
-             subtitle:const Text('連動テロップに重なるため選べません'),onChanged:null),
+             subtitle: Text(avsMessage822(context,'gui.5913d51655749351')),onChanged:null),
        if(draft.ranges.isNotEmpty&&selection!=null)...[
-         Text('詰める合計：'+secs(selection.removedTicks)+' ／ '+selection.removed.length.toString()+'区間',
+         Text(avsMessage822(context,'gui.10ba1a69feb32da3')+secs(selection.removedTicks)+' ／ '+selection.removed.length.toString()+avsMessage822(context,'gui.429bacd3ac646e95'),
            key:const ValueKey('inner-silence-907-removed')),
-         Text('クリップの長さ（合計）：'+secs(draft.duration)+' → '+secs(draft.duration-selection.removedTicks),
+         Text(avsMessage822(context,'gui.4e94779f866e6409')+secs(draft.duration)+' → '+secs(draft.duration-selection.removedTicks),
            key:const ValueKey('inner-silence-907-duration')),
-         const Text('保持する元の区間（適用後は元の順で詰めて配置）'),
+          Text(avsMessage822(context,'gui.27b3d48de9cda99c')),
          for(var i=0;i<selection.kept.length;i++)
            Text(secs(selection.kept[i].start)+' 〜 '+secs(selection.kept[i].end),
              key:ValueKey('inner-silence-907-kept-'+i.toString())),
@@ -197,9 +198,9 @@ class _InnerSilenceCard906State extends State<InnerSilenceCard906>{
              now.execute(draft.commit908(Set<int>.unmodifiable(selected)));
              setState((){pending=null;selected.clear();result='選んだ${count}区間だけ詰めました。Undo 1回で元に戻せます。';});
            }catch(e){notice(e);}
-         }:null,child:const Text('選んだ無音区間を詰める')),
+         }:null,child: Text(avsMessage822(context,'gui.5e1e6acba66c8352'))),
        ],
-       TextButton(onPressed:()=>setState((){pending=null;selected.clear();}),child:const Text('途中無音の案を破棄')),
+       TextButton(onPressed:()=>setState((){pending=null;selected.clear();}),child: Text(avsMessage822(context,'gui.450601b9217ebfa9'))),
      ],
      if(result!=null)Text(result!),
    ]);

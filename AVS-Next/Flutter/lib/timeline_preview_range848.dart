@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -64,7 +65,7 @@ class _PreviewRangeRuler848State extends State<PreviewRangeRuler848>{
         if(l!=null&&rev==widget.revision&&l!=r){widget.onSet(math.min(l,r),math.max(l,r),rev!);}else{widget.onCancel();}},
       onPointerCancel:(v){if(pointer==v.pointer){setState(clear);widget.onCancel();}},
       child:drag?const SizedBox.expand():Align(alignment:Alignment.center,
-        child:ColoredBox(color:palette.surface,child:const Padding(padding:EdgeInsets.symmetric(horizontal:8),child:Text('ドラッグでプレビュー範囲 / Esc で取消',style:TextStyle(fontSize:11))))),
+        child:ColoredBox(color:palette.surface,child: Padding(padding:EdgeInsets.symmetric(horizontal:8),child:Text(avsMessage822(context,'gui.701a9c5965110bdf'),style:TextStyle(fontSize:11))))),
     )),
   ]);
  });

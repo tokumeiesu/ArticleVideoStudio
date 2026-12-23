@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 // Foundation StudioMobileTeto342.Score / Render / Join, using existing native
 // ABI311 and the exact shared Python mora converter. Never a fallback TTS.
 import 'dart:convert';
@@ -104,7 +105,7 @@ Future<bool> setupMobileTetoSpeech(BuildContext context)async{
   if(!await bundledVoicePresent()){if(!context.mounted||!await setupBundledVoice(context))return false;}
   if(!context.mounted||!await setupMobileTetoBank(context,forHost:true)||!context.mounted)return false;
   return await environmentTasks.run<bool>(mobileTetoSpeechEnvironment,(report)async{
-   final ok=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('重音テト 話し声風実合成'),content:const Text('内蔵VOICEVOXで日本語韻律を解析し、公式UTAU音源と正式OpenUtau WORLDLINEで短い実音声を検査します。公式の話し声モデルではありません。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して検査'))]));
+   final ok=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.335124477e3dcf03')),content: Text(avsMessage822(context,'gui.6445dba308feea76')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.a2ec9c59d324d072')))]));
    if(ok!=true||!context.mounted)return null;
    final client=MobileTetoSpeechClient();environmentTasks.setCancellation(mobileTetoSpeechEnvironment,client.cancel);
    try{return await client.probe(report);}finally{environmentTasks.setCancellation(mobileTetoSpeechEnvironment,null);}

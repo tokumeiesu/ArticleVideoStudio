@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'photo_stroke_reuse944.dart';
 import 'photo_view937.dart';
 import 'photo_graphic_canvas936.dart';
@@ -855,8 +856,8 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;
       final pos=overlay.globalToLocal(global);
       final choice=direct?'edit':await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(pos.dx,pos.dy,1,1),overlay.size),items:[
-        PopupMenuItem(value:'edit',child:Text(stop.alpha?'不透明度…':'カラー…')),
-        PopupMenuItem(value:'delete',enabled:_gradientStops422.where((s)=>s.alpha==stop.alpha).length>2,child:const Text('削除'))]);
+        PopupMenuItem(value:'edit',child:Text(stop.alpha?avsMessage822(context,'gui.18dedfa5ee288850'):avsMessage822(context,'gui.cd93ba1d29d8ba70'))),
+        PopupMenuItem(value:'delete',enabled:_gradientStops422.where((s)=>s.alpha==stop.alpha).length>2,child: Text(avsMessage822(context,'gui.8deafb711f09a3a2')))]);
       if(!current()||choice==null)return;
       PhotoEffectRecipe next=root;
       if(choice=='delete'){next=photoGradientEdit425(root,stop,remove:true);}
@@ -865,7 +866,7 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
           final stage=photoLiveGradient422(root)!;
           final ramp=PhotoGradientRamp(stage.styleColor,stage.gradientTo,stage.gradientEndOpacity,stage.gradientColorStops,stage.gradientOpacityStops);
           var value=ramp.opacities[stop.index][1];
-          final result=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,refresh)=>AlertDialog(title:const Text('不透明度'),content:Column(mainAxisSize:MainAxisSize.min,children:[Text('${(value*100).round()}%'),Slider(value:value,onChanged:(v)=>refresh(()=>value=v))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('キャンセル')),TextButton(onPressed:()=>Navigator.pop(ctx,value),child:const Text('OK'))])));
+          final result=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,refresh)=>AlertDialog(title: Text(avsMessage822(context,'gui.0a6943450455cb86')),content:Column(mainAxisSize:MainAxisSize.min,children:[Text('${(value*100).round()}%'),Slider(value:value,onChanged:(v)=>refresh(()=>value=v))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),TextButton(onPressed:()=>Navigator.pop(ctx,value),child:const Text('OK'))])));
           if(!current()||result==null)return;
           next=photoGradientEdit425(root,stop,value:result);
         }else{
@@ -1312,20 +1313,20 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
 
   Future<void> _canvasContext(Offset global)async{
     if(!_photoNavigation||_saving||_sampling||_pointer!=null||_photoPointer!=null)return;
-    if(_freeTransform){final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;final pos=overlay.globalToLocal(global);final choice=await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(pos.dx,pos.dy,1,1),overlay.size),items:[if(_pixelTransform)...[const PopupMenuItem(value:'flip_h',child:Text('水平方向に反転')),const PopupMenuItem(value:'flip_v',child:Text('垂直方向に反転'))],const PopupMenuItem(value:'apply',child:Text('変形を確定')),const PopupMenuItem(value:'cancel',child:Text('変形を取り消す'))]);if(mounted&&_freeTransform){if(choice=='apply')_commitTransform();else if(choice=='cancel')_cancelTransform();else if(choice=='flip_h'||choice=='flip_v')_flipSelectedPixels419(choice=='flip_h');}return;}
+    if(_freeTransform){final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;final pos=overlay.globalToLocal(global);final choice=await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(pos.dx,pos.dy,1,1),overlay.size),items:[if(_pixelTransform)...[ PopupMenuItem(value:'flip_h',child:Text(avsMessage822(context,'gui.06d5c4624e34e911'))), PopupMenuItem(value:'flip_v',child:Text(avsMessage822(context,'gui.d3f76a4002776a7f')))], PopupMenuItem(value:'apply',child:Text(avsMessage822(context,'gui.fec6336bf9f47497'))), PopupMenuItem(value:'cancel',child:Text(avsMessage822(context,'gui.fc2226a60a027c54')))]);if(mounted&&_freeTransform){if(choice=='apply')_commitTransform();else if(choice=='cancel')_cancelTransform();else if(choice=='flip_h'||choice=='flip_v')_flipSelectedPixels419(choice=='flip_h');}return;}
     final layer=widget.layerId,epoch=_controls.projectEpoch;
     final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;
     final pos=overlay.globalToLocal(global);
     final choice=await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(pos.dx,pos.dy,1,1),overlay.size),items:[
-      PopupMenuItem(value:'all',enabled:_canPaint,child:const Text('すべてを選択')),
-      PopupMenuItem(value:'none',enabled:_controls.selectionFor(layer)!=null,child:const Text('選択を解除')),
-      PopupMenuItem(value:'inverse',enabled:_canPaint&&_controls.selectionFor(layer)!=null,child:const Text('選択範囲を反転')),
-      PopupMenuItem(value:'cut',enabled:_canPaint&&_clipboardReady,child:const Text('カット  Ctrl+X')),
-      PopupMenuItem(value:'copy',enabled:_canPaint&&_clipboardReady,child:const Text('コピー  Ctrl+C')),
-      PopupMenuItem(value:'paste',enabled:_canPaste,child:const Text('ペースト  Ctrl+V')),
-      PopupMenuItem(value:'transform',enabled:_canPixelTransform||(_canTransform&&_activeLayer?.transformable==true),child:const Text('自由変形  Ctrl+T')),
-      PopupMenuItem(value:'clear',enabled:_canPaint&&_controls.selectionFor(layer)!=null,child:const Text('選択範囲のピクセルを消去')),
-      const PopupMenuDivider(),const PopupMenuItem(value:'fit',child:Text('画面に合わせる'))]);
+      PopupMenuItem(value:'all',enabled:_canPaint,child: Text(avsMessage822(context,'gui.031cf4f6974f2993'))),
+      PopupMenuItem(value:'none',enabled:_controls.selectionFor(layer)!=null,child: Text(avsMessage822(context,'gui.6901d78fecf6f306'))),
+      PopupMenuItem(value:'inverse',enabled:_canPaint&&_controls.selectionFor(layer)!=null,child: Text(avsMessage822(context,'gui.71314d6b4e4a78f9'))),
+      PopupMenuItem(value:'cut',enabled:_canPaint&&_clipboardReady,child: Text(avsMessage822(context,'gui.34a8e192f3587351'))),
+      PopupMenuItem(value:'copy',enabled:_canPaint&&_clipboardReady,child: Text(avsMessage822(context,'gui.817420e434f2fd79'))),
+      PopupMenuItem(value:'paste',enabled:_canPaste,child: Text(avsMessage822(context,'gui.4237b60ffe0eb11c'))),
+      PopupMenuItem(value:'transform',enabled:_canPixelTransform||(_canTransform&&_activeLayer?.transformable==true),child: Text(avsMessage822(context,'gui.ce0713292be0b825'))),
+      PopupMenuItem(value:'clear',enabled:_canPaint&&_controls.selectionFor(layer)!=null,child: Text(avsMessage822(context,'gui.53e94423ab074de9'))),
+      const PopupMenuDivider(), PopupMenuItem(value:'fit',child:Text(avsMessage822(context,'gui.16620a35bc1f215b')))]);
     if(!mounted||epoch!=_controls.projectEpoch||layer!=widget.layerId||choice==null||_saving||_sampling)return;
     switch(choice){case 'all':if(_canPaint&&layer!=null)_controls.selectAll(layer);break;case 'none':_controls.setSelection(null);break;case 'inverse':if(_canPaint&&layer!=null)_controls.invertSelection(layer);break;case 'cut':unawaited(_copyPixels(cut:true));break;case 'copy':unawaited(_copyPixels());break;case 'paste':unawaited(_pastePixels());break;case 'transform':_beginFreeTransform();break;case 'clear':_clearPixels();break;case 'fit':_controls.view(1);break;}
   }
@@ -1580,42 +1581,42 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       if(warp936!=null)PhotoWarpBar936(warp936),
       if(widget.controls==null&&!widget.overview)...[
       Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        SegmentedButton<bool>(segments: const [
-          ButtonSegment(value: false, icon: Icon(Icons.brush_outlined), label: Text('ペン')),
-          ButtonSegment(value: true, icon: Icon(Icons.auto_fix_high_outlined), label: Text('消しゴム')),
+        SegmentedButton<bool>(segments:  [
+          ButtonSegment(value: false, icon: Icon(Icons.brush_outlined), label: Text(avsMessage822(context,'gui.7fa1a0161a12e188'))),
+          ButtonSegment(value: true, icon: Icon(Icons.auto_fix_high_outlined), label: Text(avsMessage822(context,'gui.6cbf771aa05aea0f'))),
         ], selected: {_erase}, onSelectionChanged: canChangeTool ? (v) => setState(() { _erase = v.first; _picking = false; _pickMessage = null; }) : null),
         OutlinedButton.icon(onPressed: canPaint && !_erase && _active == null ? () async {
           final chosen = await showColorCircle(context, _color);
           if (mounted && chosen != null) setState(() => _color = chosen);
-        } : null, icon: Container(width: 18, height: 18, decoration: BoxDecoration(color: _color, shape: BoxShape.circle, border: Border.all(color: Theme.of(context).colorScheme.outline))), label: const Text('色')),
-        IconButton(tooltip: _picking ? 'スポイトを解除' : 'スポイト', isSelected: _picking,
+        } : null, icon: Container(width: 18, height: 18, decoration: BoxDecoration(color: _color, shape: BoxShape.circle, border: Border.all(color: Theme.of(context).colorScheme.outline))), label:  Text(avsMessage822(context,'gui.ffee4722a5be22c8'))),
+        IconButton(tooltip: _picking ? avsMessage822(context,'gui.6a6bbc1b7b0902b2') : avsMessage822(context,'gui.6815a2d0401ffac5'), isSelected: _picking,
           onPressed: canChangeTool ? () => setState(() { _picking = !_picking; _pickMessage = null; }) : null,
           icon: const Icon(Icons.colorize)),
         if (_picking) PopupMenuButton<CanvasPickSource>(
-          enabled: canChangeTool, tooltip: 'スポイトの参照元', initialValue: _pickSource,
+          enabled: canChangeTool, tooltip: avsMessage822(context,'gui.456cb490197b93d7'), initialValue: _pickSource,
           onSelected: (v) => setState(() { _pickSource = v; _pickMessage = null; }),
-          itemBuilder: (_) => const [PopupMenuItem(value: CanvasPickSource.artwork, child: Text('表示レイヤーの合成色')),
-            PopupMenuItem(value: CanvasPickSource.activeLayer, child: Text('選択レイヤーの素材色'))],
-          child: Padding(padding: const EdgeInsets.all(8), child: Text(_pickSource == CanvasPickSource.artwork ? '合成色 ▾' : '素材色 ▾'))),
+          itemBuilder: (_) =>  [PopupMenuItem(value: CanvasPickSource.artwork, child: Text(avsMessage822(context,'gui.82a9c1c407dcf7d3'))),
+            PopupMenuItem(value: CanvasPickSource.activeLayer, child: Text(avsMessage822(context,'gui.f8d8ac7ad9f0f956')))],
+          child: Padding(padding: const EdgeInsets.all(8), child: Text(_pickSource == CanvasPickSource.artwork ? avsMessage822(context,'gui.5c2d296f4e30ac8d') : avsMessage822(context,'gui.989feca31369883d')))),
         IconButton(tooltip: 'Undo', onPressed: canPaint && _active == null && _strokes.isNotEmpty ? () => setState(() { _redo.add(_strokes.removeLast()); }) : null, icon: const Icon(Icons.undo)),
         IconButton(tooltip: 'Redo', onPressed: canPaint && _active == null && _redo.isNotEmpty ? () => setState(() { _strokes.add(_redo.removeLast()); }) : null, icon: const Icon(Icons.redo)),
         FilledButton.tonalIcon(onPressed: canPaint && _strokes.isNotEmpty && _active == null ? _save : null,
           icon: _saving ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.save_outlined),
-          label: Text(_saving ? '保存中' : 'レイヤーに反映')),
+          label: Text(_saving ? avsMessage822(context,'gui.13f84c5bb9e6d3eb') : avsMessage822(context,'gui.2cdcf91cec664c01'))),
       ]),
-      Row(children: [const Text('ブラシサイズ'), Expanded(child: Slider(min: 1, max: 96, value: _width,
+      Row(children: [ Text(avsMessage822(context,'gui.fc819ceeac5f395c')), Expanded(child: Slider(min: 1, max: 96, value: _width,
         onChanged: canChangeTool ? (v) => setState(() => _width = v) : null)), Text('${_width.round()} px')]),
-      Row(children: [Text(_erase ? '消去強度' : '不透明度'), Expanded(child: Slider(min: .05, max: 1, value: _opacity,
+      Row(children: [Text(_erase ? avsMessage822(context,'gui.422f70abe0f95115') : avsMessage822(context,'gui.0a6943450455cb86')), Expanded(child: Slider(min: .05, max: 1, value: _opacity,
         onChanged: canChangeTool ? (v) => setState(() => _opacity = v) : null)), Text('${(_opacity*100).round()}%')]),
-      Row(children: [Checkbox(value: _pressure, onChanged: canPaint && _active == null ? (v) => setState(() => _pressure = v!) : null), const Expanded(child: Text('筆圧で線幅を変更'))]),
+      Row(children: [Checkbox(value: _pressure, onChanged: canPaint && _active == null ? (v) => setState(() => _pressure = v!) : null),  Expanded(child: Text(avsMessage822(context,'gui.e85bf90956a62221')))]),
       ],
-      if(_pixelTransform)const Text('選択ピクセルの自由変形：バイキュービック（確定時）・Enter / Esc'),
-      if(_photoNavigation&&_controls.currentTool=='crop'&&!_cropReady)const Text('切り抜きには編集可能な画像ドキュメントが必要です。'),
-      if (_sampling) const Text('色を取得中…') else if (_pickMessage != null) Text(_pickMessage!) else if (_picking) const Text('キャンバスをタップして色を取得します'),
-      if(_showStyle421&&warp936==null)const Text('レイヤースタイル：未確定プレビュー（保存で反映）'),
-      if (_draft==null) const Text('未反映の画像編集が上限です。別レイヤーの編集を反映してから再度開いてください。'),
-      if (_atLimit) const Text('描画履歴の上限です。レイヤーに反映して続けてください。'),
-      if(!_toneReady) Text(_toneError??'調整レイヤーの描画を準備中…',style:TextStyle(color:Theme.of(context).colorScheme.error)),
+      if(_pixelTransform) Text(avsMessage822(context,'gui.f6e49988d5f3312b')),
+      if(_photoNavigation&&_controls.currentTool=='crop'&&!_cropReady) Text(avsMessage822(context,'gui.0b7db6e79597775d')),
+      if (_sampling)  Text(avsMessage822(context,'gui.b17fed828f2633b1')) else if (_pickMessage != null) Text(_pickMessage!) else if (_picking)  Text(avsMessage822(context,'gui.1540a0288b7b1df5')),
+      if(_showStyle421&&warp936==null) Text(avsMessage822(context,'gui.64430da76c020429')),
+      if (_draft==null)  Text(avsMessage822(context,'gui.1a6328f9a06c3ab2')),
+      if (_atLimit)  Text(avsMessage822(context,'gui.9ddcd7813d2238b8')),
+      if(!_toneReady) Text(_toneError??avsMessage822(context,'gui.9d14496f7e628037'),style:TextStyle(color:Theme.of(context).colorScheme.error)),
       if (_loadError != null) Padding(padding: const EdgeInsets.all(4), child: Text(_loadError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       Expanded(child: ClipRect(child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: LayoutBuilder(builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -1689,9 +1690,9 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       }))))),
       if(_canPaint&&_loadError!=null&&!widget.overview)Padding(padding:const EdgeInsets.all(4),child:Text(_loadError!,textAlign:TextAlign.center)),
       if (!_canPaint&&!_canMask&&!widget.overview&&(_images.isEmpty||!_loading&&_lastLayers933==null)) Padding(padding: const EdgeInsets.all(8), child: Text(
-        widget.layerId == null ? 'フォルダー内の画像レイヤーを選択してください。レイヤーがない場合は先に作成します。' :
-        widget.adjustmentMaskCanvas ? '調整マスクのサムネイルを選択すると描画できます。' : widget.basePath == null ? '画像レイヤーがありません。フォルダー内に新規レイヤーを作成してください。' :
-        _loadError ?? '編集可能なレイヤーを読み込み中です。', textAlign: TextAlign.center)),
+        widget.layerId == null ? avsMessage822(context,'gui.12bc72d88aa17f6c') :
+        widget.adjustmentMaskCanvas ? avsMessage822(context,'gui.5b05d73aca148122') : widget.basePath == null ? avsMessage822(context,'gui.c7183aa5cde0ce15') :
+        _loadError ?? avsMessage822(context,'gui.b249504cc02893d0'), textAlign: TextAlign.center)),
     ]);
   }
 }

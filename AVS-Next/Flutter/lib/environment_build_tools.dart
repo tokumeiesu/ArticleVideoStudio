@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -30,7 +31,7 @@ Future<Map<String,String>?> resolveBuildTools(BuildContext context,Set<String> t
   final ordinary=tools.difference({if(linuxCuda)'nvcc'});
   var found=await _discover(ordinary);final missing=ordinary.difference(found.keys.toSet());
   if(missing.isNotEmpty){if(!context.mounted)return null;final plans=platform.environmentBuildInstallCommands(missing);if(plans.isEmpty)throw StateError('不足するビルドツール: ${missing.join(', ')}。対応パッケージ管理がありません。');
-    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('ビルド依存環境の導入'),content:SingleChildScrollView(child:SelectableText('不足: ${missing.join(', ')}\nOSのパッケージ環境を変更します。必要に応じてOSの権限確認が表示されます。\n${plans.map((p)=>p.join(' ')).join("\n")}')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.f34044c3960c9654')),content:SingleChildScrollView(child:SelectableText(avsFormat822(context,'format.890860b04ee929f7',{'v1': (missing.join(', ')).toString(), 'v2': (plans.map((p)=>p.join(' ')).join("\n")).toString()}))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
     if(approved!=true||!context.mounted)return null;
     for(final plan in plans){report('不足ツールを導入中: ${missing.join(', ')}');await _toolRun(plan.first,plan.sublist(1),timeout:const Duration(minutes:30));}
     found=await _discover(ordinary);if(found.length!=ordinary.length)throw StateError('導入後も未検出: ${ordinary.difference(found.keys.toSet()).join(', ')}。OSの導入完了後に再試行してください。');
@@ -51,7 +52,7 @@ Future<Map<String,String>?> resolveBuildTools(BuildContext context,Set<String> t
       final plan=await platform.environmentCudaToolkitInstallCommand();
       if(plan==null)throw StateError('CUDA 12.8/12.9 の安全なAPT導入候補がありません。NVIDIA公式リポジトリとパッケージ索引をOS側で準備してください。ドライバーは変更しません。');
       if(!context.mounted)return null;
-      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('CUDA Toolkitの導入'),content:SelectableText('設定済みAPTリポジトリからToolkitのみを導入します。OSの権限確認が必要です。既存ドライバーやAVSモデルは変更対象外です。\n${plan.join(" ")}'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.0d23565809022fda')),content:SelectableText(avsFormat822(context,'format.200267a0976bca65',{'v1': (plan.join(" ")).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
       if(approved!=true||!context.mounted)return null;
       report('CUDA Toolkit導入中（OSパッケージ処理を完了するまで待機）');
       await _toolRun(plan.first,plan.sublist(1),timeout:null);
@@ -84,7 +85,7 @@ Future<bool> resolveDiffusionZlib(BuildContext context,String cc,void Function(S
   if(await probe()){report('zlib コンパイル・リンク検査成功');return true;}
   if(!context.mounted)return false;
   final plans=platform.environmentBuildInstallCommands({'zlib'});if(plans.isEmpty)throw StateError('zlib開発ライブラリの導入経路がありません');
-  final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('zlib開発環境の導入'),content:SelectableText('zlibのリンク検査に失敗しました。OSのパッケージ管理を利用します。\n${plans.map((v)=>v.join(" ")).join("\n")}'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+  final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.bd0692999b7ffe16')),content:SelectableText(avsFormat822(context,'format.f233f74b6e63daca',{'v1': (plans.map((v)=>v.join(" ")).join("\n")).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
   if(approved!=true||!context.mounted)return false;
   for(final plan in plans){report('zlib開発環境導入中');await _toolRun(plan.first,plan.sublist(1),timeout:const Duration(minutes:30));}
   if(!await probe())throw StateError('zlibリンク検査失敗。OSの導入完了後に再試行してください。');report('zlib コンパイル・リンク検査成功');return true;
@@ -99,7 +100,7 @@ Future<bool> resolveDiffusionVulkan(BuildContext context,String cc,void Function
  if(await probe()){report('Vulkanローダー・glslc検査成功');return true;}
  if(!context.mounted)return false;
  final plans=platform.environmentBuildInstallCommands({'vulkan'});if(plans.isEmpty)throw StateError('Vulkan開発環境の導入経路がありません');
- final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('Vulkan開発環境の導入'),content:SelectableText('Vulkanローダー・ヘッダー・glslcをOSのパッケージ管理で準備します。GPUドライバーの対応は別途必要です。\n${plans.map((p)=>p.join(" ")).join("\n")}'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+ final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.bc6fe2bcd11dae8a')),content:SelectableText(avsFormat822(context,'format.531f430e76940df7',{'v1': (plans.map((p)=>p.join(" ")).join("\n")).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
  if(approved!=true||!context.mounted)return false;
  for(final plan in plans){report('Vulkan開発環境導入中');await _toolRun(plan.first,plan.sublist(1),timeout:const Duration(minutes:30));}
  if(!await probe())throw StateError('Vulkan開発環境の検査失敗');report('Vulkanローダー・glslc検査成功');return true;

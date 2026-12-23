@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -152,12 +153,12 @@ class TimelineSceneKeys846 extends StatelessWidget{
           child:const IgnorePointer(child:ColoredBox(color:Color(0xffffdf84)))),
         for(final at in track.visible(origin,math.min(origin+span,total),width))
           Positioned(left:(x(at)-11).clamp(0,math.max(0,width-22)).toDouble(),top:0,bottom:shapeSource853.isEmpty?0:14,width:22,
-            child:Tooltip(message:'3D姿勢キー ${rulerLabel(at,rate)}',child:InkResponse(
+            child:Tooltip(message:avsFormat822(context,'format.ab610dbf756bd63c',{'v1': (rulerLabel(at,rate)).toString()}),child:InkResponse(
               key:ValueKey(('scene846',at)),onTap:()=>onSeek(at),child:Icon(at==tick?Icons.diamond:Icons.diamond_outlined,
                 size:15,color:at==tick?color.primary:color.tertiary)))),
         for(final at in track.visible(origin,math.min(origin+span,total),width,keys:shapeSource853))
           Positioned(left:(x(at)-9).clamp(0,math.max(0,width-18)).toDouble(),top:16,bottom:0,width:18,
-            child:Tooltip(message:'シェイプ値キー '+rulerLabel(at,rate),child:InkResponse(
+            child:Tooltip(message:avsMessage822(context,'gui.3bc80a7117dfacf9')+rulerLabel(at,rate),child:InkResponse(
               key:ValueKey(('shape853',at)),onTap:()=>onSeek(at),child:Icon(at==tick?Icons.diamond:Icons.diamond_outlined,
                 size:12,color:Colors.deepOrangeAccent)))),
       ]));

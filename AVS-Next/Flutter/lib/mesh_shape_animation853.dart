@@ -86,10 +86,10 @@ class ShapeControls853 extends StatelessWidget{
       }
       return KeyEventResult.ignored;
     },child:Wrap(children:[
-      IconButton(tooltip:there?'現在位置のキーを更新 (I)':'現在位置にキーを追加 (I)',icon:Icon(there?Icons.diamond:Icons.diamond_outlined),onPressed:can&&(there||keyData.animation.length<256)?insert:null),
-      IconButton(tooltip:'現在位置のキーを削除 (Alt+I)',icon:const Icon(Icons.remove_circle_outline),onPressed:can&&there?remove:null),
-      IconButton(tooltip:'シェイプキーの値カーブ',icon:const Icon(Icons.show_chart),onPressed:enabled&&keyData.animation.isNotEmpty?graph:null),
-      if(time!=null)Text('素材 '+(time/1000000).toStringAsFixed(3)+' s',style:Theme.of(context).textTheme.labelSmall),
+      IconButton(tooltip:there?avsMessage822(context,'gui.eba4a3b90106571d'):avsMessage822(context,'gui.2cfdbe2f6b4328b0'),icon:Icon(there?Icons.diamond:Icons.diamond_outlined),onPressed:can&&(there||keyData.animation.length<256)?insert:null),
+      IconButton(tooltip:avsMessage822(context,'gui.de14d1aa4b47a717'),icon:const Icon(Icons.remove_circle_outline),onPressed:can&&there?remove:null),
+      IconButton(tooltip:avsMessage822(context,'gui.5e1121bb6598cfb5'),icon:const Icon(Icons.show_chart),onPressed:enabled&&keyData.animation.isNotEmpty?graph:null),
+      if(time!=null)Text(avsMessage822(context,'gui.ced5566c4007c336')+(time/1000000).toStringAsFixed(3)+' s',style:Theme.of(context).textTheme.labelSmall),
     ]));
   }
 }
@@ -112,7 +112,7 @@ class _ShapeGraphState853 extends State<ShapeGraph853>{
   }
   @override Widget build(BuildContext context){
     final cur=keys.isEmpty?null:keys[selected];
-    return AlertDialog(title:Text('値カーブ • '+widget.shape.name),scrollable:true,content:SizedBox(width:620,child:Column(mainAxisSize:MainAxisSize.min,children:[
+    return AlertDialog(title:Text(avsMessage822(context,'gui.683fd815d7fe64c6')+widget.shape.name),scrollable:true,content:SizedBox(width:620,child:Column(mainAxisSize:MainAxisSize.min,children:[
       SizedBox(height:170,child:LayoutBuilder(builder:(context,c)=>GestureDetector(onTapUp:(e){
         if(keys.isEmpty)return;
         final target=(e.localPosition.dx-16)/(c.maxWidth-32)*range;
@@ -121,16 +121,16 @@ class _ShapeGraphState853 extends State<ShapeGraph853>{
       },child:CustomPaint(size:Size(c.maxWidth,170),painter:_ShapeGraphPainter853(keys,widget.shape,widget.clock.us,range,selected))))),
       if(cur!=null)...[
         Wrap(spacing:8,runSpacing:4,children:[
-          SizedBox(width:140,child:TextFormField(key:ValueKey(('t',formVersion)),initialValue:(cur.us/1000000).toStringAsFixed(6),decoration:const InputDecoration(labelText:'素材時間 (秒)'),keyboardType:const TextInputType.numberWithOptions(decimal:true),onFieldSubmitted:(s){final v=double.tryParse(s);edit(ShapeFrame853(v==null||!v.isFinite||v<0||v>86400?-1:(v*1000000).round(),cur.value,cur.ease));})),
-          SizedBox(width:100,child:TextFormField(key:ValueKey(('v',formVersion)),initialValue:cur.value.toStringAsFixed(4),decoration:const InputDecoration(labelText:'値'),keyboardType:const TextInputType.numberWithOptions(decimal:true),onFieldSubmitted:(s)=>edit(ShapeFrame853(cur.us,double.tryParse(s)??double.nan,cur.ease)))),
-          DropdownButton<ShapeEase853>(value:cur.ease,items:[for(final e in ShapeEase853.values)DropdownMenuItem(value:e,child:Text(switch(e){ShapeEase853.constant=>'一定',ShapeEase853.linear=>'リニア',ShapeEase853.smooth=>'滑らか'}))],onChanged:(v){if(v!=null)edit(ShapeFrame853(cur.us,cur.value,v));}),
+          SizedBox(width:140,child:TextFormField(key:ValueKey(('t',formVersion)),initialValue:(cur.us/1000000).toStringAsFixed(6),decoration: InputDecoration(labelText:avsMessage822(context,'gui.3d536c16e6e9fcc1')),keyboardType:const TextInputType.numberWithOptions(decimal:true),onFieldSubmitted:(s){final v=double.tryParse(s);edit(ShapeFrame853(v==null||!v.isFinite||v<0||v>86400?-1:(v*1000000).round(),cur.value,cur.ease));})),
+          SizedBox(width:100,child:TextFormField(key:ValueKey(('v',formVersion)),initialValue:cur.value.toStringAsFixed(4),decoration: InputDecoration(labelText:avsMessage822(context,'gui.4d77965984d0365d')),keyboardType:const TextInputType.numberWithOptions(decimal:true),onFieldSubmitted:(s)=>edit(ShapeFrame853(cur.us,double.tryParse(s)??double.nan,cur.ease)))),
+          DropdownButton<ShapeEase853>(value:cur.ease,items:[for(final e in ShapeEase853.values)DropdownMenuItem(value:e,child:Text(switch(e){ShapeEase853.constant=>avsMessage822(context,'gui.677ed7e2c32f919d'),ShapeEase853.linear=>avsMessage822(context,'gui.85ec2e18cd50658a'),ShapeEase853.smooth=>avsMessage822(context,'gui.b515a7e060686b31')}))],onChanged:(v){if(v!=null)edit(ShapeFrame853(cur.us,cur.value,v));}),
         ]),
-        Wrap(children:[TextButton(onPressed:widget.clock.canJump(cur.us)?(){Navigator.pop(context);widget.clock.jump(cur.us);}:null,child:const Text('AVS再生ヘッドをキーへ')),
-          TextButton(onPressed:()=>setState((){keys.removeAt(selected);selected=math.max(0,math.min(selected,keys.length-1));formVersion++;}),child:const Text('キーを削除'))]),
+        Wrap(children:[TextButton(onPressed:widget.clock.canJump(cur.us)?(){Navigator.pop(context);widget.clock.jump(cur.us);}:null,child: Text(avsMessage822(context,'gui.a18f52c9bc0d3815'))),
+          TextButton(onPressed:()=>setState((){keys.removeAt(selected);selected=math.max(0,math.min(selected,keys.length-1));formVersion++;}),child: Text(avsMessage822(context,'gui.408676da728f4486')))]),
       ],
       if(error!=null)Text(error!),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),
-      FilledButton(onPressed:()=>Navigator.pop(context,keys),child:const Text('カーブを確定'))]);
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+      FilledButton(onPressed:()=>Navigator.pop(context,keys),child: Text(avsMessage822(context,'gui.0745fd43174d5273')))]);
   }
 }
 class _ShapeGraphPainter853 extends CustomPainter{

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 // Embedded RGB8 .cube files, red varies fastest. No external path dependency.
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -62,15 +63,15 @@ class _CubeDialog415State extends State<CubeDialog415>{
  }
  @override Widget build(BuildContext context){
  if(widget.onPreview!=null&&value!=null&&!busy){final draft=CubeSettings415(value!.size,linear,value!.hex);WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)widget.onPreview?.call(draft);});}
- return AlertDialog(title:const Text('カラールックアップ'),content:SizedBox(width:380,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-  if(widget.onPreview!=null)const Text('中央キャンバス：プレビュー'),
-  const Text('3D LUT ファイル'),
-  OutlinedButton.icon(onPressed:busy?null:choose,icon:const Icon(Icons.folder_open),label:Text(name??(value==null?'3D LUTを読み込み…':'埋め込みLUTを置き換え…'))),
-  if(value!=null)Text('${value!.size} × ${value!.size} × ${value!.size} / RGB8 / 埋め込み'),
+ return AlertDialog(title: Text(avsMessage822(context,'gui.6326c7534da8b45f')),content:SizedBox(width:380,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+  if(widget.onPreview!=null) Text(avsMessage822(context,'gui.2bee04025c356ce8')),
+   Text(avsMessage822(context,'gui.67c62b891e0e9edb')),
+  OutlinedButton.icon(onPressed:busy?null:choose,icon:const Icon(Icons.folder_open),label:Text(name??(value==null?avsMessage822(context,'gui.73d81df76b9c5f41'):avsMessage822(context,'gui.4bbb03ca389ab1bf')))),
+  if(value!=null)Text(avsFormat822(context,'format.52991c72fa40d729',{'v1': (value!.size).toString(), 'v2': (value!.size).toString(), 'v3': (value!.size).toString()})),
   if(busy)const LinearProgressIndicator(),if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-  const SizedBox(height:8),const Text('補間'),
-  RadioListTile<bool>(value:false,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??false),title:const Text('四面体')),
-  RadioListTile<bool>(value:true,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??true),title:const Text('三線形')),
-  const Text('.cube / 2〜33点 / 入出力0〜1。ディザ未対応。'),
- ])),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:const Text('キャンセル')),FilledButton(onPressed:busy||value==null?null:()=>Navigator.pop(context,CubeSettings415(value!.size,linear,value!.hex)),child:const Text('OK'))]);}
+  const SizedBox(height:8), Text(avsMessage822(context,'gui.311159483215a922')),
+  RadioListTile<bool>(value:false,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??false),title: Text(avsMessage822(context,'gui.ad6eff86d0d7dea3'))),
+  RadioListTile<bool>(value:true,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??true),title: Text(avsMessage822(context,'gui.872d416a903429e5'))),
+   Text(avsMessage822(context,'gui.908b85c723ad34e1')),
+ ])),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:busy||value==null?null:()=>Navigator.pop(context,CubeSettings415(value!.size,linear,value!.hex)),child:const Text('OK'))]);}
 }

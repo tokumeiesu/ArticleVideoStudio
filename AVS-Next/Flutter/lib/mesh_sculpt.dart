@@ -527,11 +527,11 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
     if(pointer!=null)return;
     if(action=='init878'){
       final category=await showDialog<String>(context:context,builder:(ctx)=>SimpleDialog(
-        title:const Text('面セットを初期化'),
+        title: Text(avsMessage822(context,'gui.d8da6911efe7adb2')),
         children:[
-          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'loose'),child:const Text('分離したパーツごと')),
-          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'material'),child:const Text('マテリアルごと')),
-          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'loose'),child: Text(avsMessage822(context,'gui.55679956910784bd'))),
+          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'material'),child: Text(avsMessage822(context,'gui.1ec9de77397871ad'))),
+          SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
         ]));
       if(category==null||!mounted||pointer!=null)return;
       setState((){
@@ -583,18 +583,18 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
       int steps=1;
       final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>
         StatefulBuilder(builder:(context,update)=>AlertDialog(
-          title:Text(useSets?'面セット境界からマスク':'メッシュ境界からマスク'),
+          title:Text(useSets?avsMessage822(context,'gui.4ac279389dc12617'):avsMessage822(context,'gui.1d6ae64b3c01b00c')),
           content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
             DropdownButton<SculptCavityMix875>(value:mode,onChanged:(v)=>update(()=>mode=v!),
               items:[for(final m in SculptCavityMix875.values)DropdownMenuItem(value:m,child:Text(m.label))]),
-            Text('ミックス係数: '+mix.toStringAsFixed(2)),
+            Text(avsMessage822(context,'gui.73c91f8491cb5554')+mix.toStringAsFixed(2)),
             Slider(value:mix,max:1,divisions:100,onChanged:(v)=>update(()=>mix=v)),
-            Text('伝播ステップ: '+steps.toString()),
+            Text(avsMessage822(context,'gui.c0cf10d3f49adccd')+steps.toString()),
             Slider(value:steps.toDouble(),min:1,max:20,divisions:19,onChanged:(v)=>update(()=>steps=v.round())),
-            Text(useSets?'複数の面セットに接する頂点から保護範囲を広げます。':'開いた境界や穴の縁から、辺に沿って保護範囲を広げます。')
+            Text(useSets?avsMessage822(context,'gui.3434f4266536d00c'):avsMessage822(context,'gui.d3a2e2a39f1ab35c'))
           ])),
-          actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),
-            FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('マスクを生成'))])));
+          actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+            FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.1f53082835bae518')))])));
       if(confirmed!=true||!mounted||pointer!=null)return;
       setState((){
         setMask873(sculptBoundaryMask876(preview,mask873,steps:steps,mixFactor:mix,mode:mode,faceSets:useSets?faceSets877:null));
@@ -609,20 +609,20 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
       var mode=SculptCavityMix875.mix;
       final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>
         StatefulBuilder(builder:(context,update)=>AlertDialog(
-          title:const Text('くぼみからマスク'),
+          title: Text(avsMessage822(context,'gui.67ee920417e42b5a')),
           content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
             DropdownButton<SculptCavityMix875>(value:mode,onChanged:(v)=>update(()=>mode=v!),
               items:[for(final m in SculptCavityMix875.values)DropdownMenuItem(value:m,child:Text(m.label))]),
-            Text('ミックス係数: '+mix.toStringAsFixed(2)),
+            Text(avsMessage822(context,'gui.73c91f8491cb5554')+mix.toStringAsFixed(2)),
             Slider(value:mix,max:1,divisions:100,onChanged:(v)=>update(()=>mix=v)),
-            Text('コントラスト係数: '+contrast.toStringAsFixed(2)),
+            Text(avsMessage822(context,'gui.f0ef3135408cd13f')+contrast.toStringAsFixed(2)),
             Slider(value:contrast,max:5,divisions:100,onChanged:(v)=>update(()=>contrast=v)),
-            Text('ぼかし: '+blur.toString()),
+            Text(avsMessage822(context,'gui.eedc6f0d6af61e82')+blur.toString()),
             Slider(value:blur.toDouble(),max:25,divisions:25,onChanged:(v)=>update(()=>blur=v.round())),
-            SwitchListTile(title:const Text('くぼみを反転'),value:invert,onChanged:(v)=>update(()=>invert=v))
+            SwitchListTile(title: Text(avsMessage822(context,'gui.3db1541871005637')),value:invert,onChanged:(v)=>update(()=>invert=v))
           ])),
-          actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),
-            FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('マスクを生成'))])));
+          actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+            FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.1f53082835bae518')))])));
       if(confirmed!=true||!mounted||pointer!=null)return;
       setState((){
         setMask873(sculptCavityMask875(preview,mask873,strength:contrast,blur:blur,invert:invert,
@@ -638,12 +638,12 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
         StatefulBuilder(builder:(context,update)=>AlertDialog(
           title:Text(filter.label),
           content:Column(mainAxisSize:MainAxisSize.min,children:[
-            Text('反復回数: '+count.toString()),
+            Text(avsMessage822(context,'gui.bc378ba2ce13b9ec')+count.toString()),
             Slider(value:count.toDouble(),min:1,max:100,divisions:99,
               label:count.toString(),onChanged:(v)=>update(()=>count=v.round()))
           ]),
-          actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
-            FilledButton(onPressed:()=>Navigator.pop(ctx,count),child:const Text('フィルターを適用'))])));
+          actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+            FilledButton(onPressed:()=>Navigator.pop(ctx,count),child: Text(avsMessage822(context,'gui.428fb50814fd9a4f')))])));
       if(iterations==null||!mounted||pointer!=null)return;
       setState((){
         setMask873(sculptMaskFilter874(preview,mask873,filter,iterations));
@@ -684,18 +684,18 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
     });
   }
   Widget symPanel872(bool busy)=>ExpansionTile(
-    title:const Text('対称 / Symmetry'),
+    title: Text(avsMessage822(context,'gui.21505136d544b53e')),
     tilePadding:const EdgeInsets.symmetric(horizontal:6),
     visualDensity:VisualDensity.compact,
     children:[Wrap(spacing:12,crossAxisAlignment:WrapCrossAlignment.center,children:[
-      const Text('方向'),
+       Text(avsMessage822(context,'gui.91103926c84faa84')),
       DropdownButton<int>(value:symDirection872,onChanged:busy?null:(n)=>setState(()=>symDirection872=n!),
         items:[for(var i=0;i<6;i++)DropdownMenuItem(value:i,child:Text('${i.isEven?'−':'+'}${'XYZ'[i~/2]} → ${i.isEven?'+':'−'}${'XYZ'[i~/2]}'))]),
-      const Text('結合距離'),
+       Text(avsMessage822(context,'gui.d67a9a79d008c115')),
       SizedBox(width:140,child:Slider(value:mergeTolerance872,min:0,max:.01,divisions:100,
         onChanged:busy?null:(n)=>setState(()=>mergeTolerance872=n))),
       Text(mergeTolerance872.toStringAsFixed(4)),
-      OutlinedButton(onPressed:busy?null:symmetrize872,child:const Text('対称化 / Symmetrize'))
+      OutlinedButton(onPressed:busy?null:symmetrize872,child: Text(avsMessage822(context,'gui.85aed84502814ee2')))
     ])]);
   double force(PointerEvent e){if(e.kind!=ui.PointerDeviceKind.stylus&&e.kind!=ui.PointerDeviceKind.invertedStylus)return 1;final span=e.pressureMax-e.pressureMin;return span>1e-6?((e.pressure-e.pressureMin)/span).clamp(0.0,1.0).toDouble():1;}
   void push(List<(MeshDocument,List<double>,List<int>,int?,Set<int>)> list){list.add((preview,List.unmodifiable(mask873),List.unmodifiable(faceSets877),isolated877,Set.unmodifiable(hidden879)));while(list.length>8)list.removeAt(0);}
@@ -857,8 +857,7 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
   Widget nomad893(BuildContext context) {
     final active=pointer!=null||multitouch893||saving893||!widget.enabled893;
     final display=liveGrab880??preview;
-    final ja=Localizations.localeOf(context).languageCode=='ja';
-    String l(String a,String b)=>ja?a:b;
+    String l(String a,String b)=>avsText822(context,a,b);
     final masking=paintMask873!=null;
     final clay=!masking&&(mode==MeshSculptMode.clay||mode==MeshSculptMode.claySub);
     final hasMask=mask873.any((v)=>v>0);
@@ -1249,42 +1248,42 @@ class _MeshSculptDialogState extends State<_MeshSculptDialog>{
     });
   }
   @override Widget build(BuildContext context){if(widget.nomad893)return nomad893(context);final active=pointer!=null;final display=liveGrab880??preview;return Dialog(child:SizedBox(width:760,height:math.min(740.0,MediaQuery.sizeOf(context).height*.88),child:Padding(padding:const EdgeInsets.all(10),child:Column(children:[
-    const Text('スカルプト編集'),
+     Text(avsMessage822(context,'gui.2a7183d4beb667ec')),
     Wrap(spacing:4,runSpacing:2,children:[for(final m in MeshSculptMode.values.take(6))ChoiceChip(label:Text(['盛り上げ','削り','スムーズ','平坦化','ピンチ','つかむ / Grab'][m.index]),selected:paintMask873==null&&mode==m,onSelected:active?null:(_)=>setState((){mode=m;paintMask873=null;})),
-    ChoiceChip(label:const Text('マスクを塗る'),selected:paintMask873==true,onSelected:active?null:(_)=>setState(()=>paintMask873=true)),
-    ChoiceChip(label:const Text('マスクを消す'),selected:paintMask873==false,onSelected:active?null:(_)=>setState(()=>paintMask873=false)),
-    PopupMenuButton<String>(tooltip:'マスク',enabled:!active,onSelected:maskMenu873,
+    ChoiceChip(label: Text(avsMessage822(context,'gui.dfe0dcee9c82a8fd')),selected:paintMask873==true,onSelected:active?null:(_)=>setState(()=>paintMask873=true)),
+    ChoiceChip(label: Text(avsMessage822(context,'gui.7e711277a2e4b4a5')),selected:paintMask873==false,onSelected:active?null:(_)=>setState(()=>paintMask873=false)),
+    PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.770fa58d9b6f58a7'),enabled:!active,onSelected:maskMenu873,
       itemBuilder:(_)=>[
-        const PopupMenuItem(value:'fill',child:Text('マスクをすべて塗る')),
-        const PopupMenuItem(value:'clear',child:Text('マスクをクリア')),
-        const PopupMenuItem(value:'invert',child:Text('マスクを反転')),
+         PopupMenuItem(value:'fill',child:Text(avsMessage822(context,'gui.d1e60f65d3432080'))),
+         PopupMenuItem(value:'clear',child:Text(avsMessage822(context,'gui.ec54493def59a34c'))),
+         PopupMenuItem(value:'invert',child:Text(avsMessage822(context,'gui.541597d86119725c'))),
         const PopupMenuDivider(),
         for(final filter in SculptMaskFilter874.values)
           PopupMenuItem(value:filter.name,child:Text(filter.label)),
         const PopupMenuDivider(),
-        const PopupMenuItem(value:'cavity875',child:Text('くぼみからマスク')),
-        const PopupMenuItem(value:'boundary876',child:Text('メッシュ境界からマスク')),
-        const PopupMenuItem(value:'faceboundary877',child:Text('面セット境界からマスク'))
+         PopupMenuItem(value:'cavity875',child:Text(avsMessage822(context,'gui.67ee920417e42b5a'))),
+         PopupMenuItem(value:'boundary876',child:Text(avsMessage822(context,'gui.1d6ae64b3c01b00c'))),
+         PopupMenuItem(value:'faceboundary877',child:Text(avsMessage822(context,'gui.4ac279389dc12617')))
       ],
-      child:const Padding(padding:EdgeInsets.all(8),child:Text('マスク ▾'))),
-    PopupMenuButton<String>(tooltip:'面セット',enabled:!active,onSelected:faceMenu877,
-      itemBuilder:(_)=>const [PopupMenuItem(value:'masked',child:Text('マスクから面セットを作成')),
-        PopupMenuItem(value:'init878',child:Text('面セットを初期化…')),
-        PopupMenuItem(value:'grow878',child:Text('面セットの範囲を広げる')),
-        PopupMenuItem(value:'shrink878',child:Text('面セットの範囲を狭める')),
+      child: Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.d755d15c94da1091')))),
+    PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.12c2f06625043fc6'),enabled:!active,onSelected:faceMenu877,
+      itemBuilder:(_)=> [PopupMenuItem(value:'masked',child:Text(avsMessage822(context,'gui.0e71231b2d249462'))),
+        PopupMenuItem(value:'init878',child:Text(avsMessage822(context,'gui.9057fff5d48174d5'))),
+        PopupMenuItem(value:'grow878',child:Text(avsMessage822(context,'gui.d90b2d1c96ad19a6'))),
+        PopupMenuItem(value:'shrink878',child:Text(avsMessage822(context,'gui.e5a56cbe2eeea6a6'))),
         PopupMenuDivider(),
-        PopupMenuItem(value:'isolate',child:Text('面セットを分離')),
-        PopupMenuItem(value:'toggle879',child:Text('表示を切り替え (Shift+H)')),
-        PopupMenuItem(value:'hide879',child:Text('面セットを隠す (H)')),
-        PopupMenuItem(value:'invert879',child:Text('表示を反転')),
-        PopupMenuItem(value:'all',child:Text('すべて表示'))],
-      child:const Padding(padding:EdgeInsets.all(8),child:Text('面セット ▾'))),
-    FilterChip(label:const Text('視点回転'),selected:orbit,onSelected:active?null:(v)=>setState(()=>orbit=v)),FilterChip(label:const Text('筆圧'),selected:pressure,onSelected:active?null:(v)=>setState(()=>pressure=v)),for(var k=0;k<3;k++)FilterChip(label:Text('${'XYZ'[k]}対称'),selected:(symmetry&(1<<k))!=0,onSelected:active?null:(v)=>setState(()=>symmetry=symmetry^(1<<k))),IconButton(tooltip:'Undo',onPressed:active||undo.isEmpty?null:()=>step(undo,redo),icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:active||redo.isEmpty?null:()=>step(redo,undo),icon:const Icon(Icons.redo)),IconButton(tooltip:'視点初期化',onPressed:active?null:()=>setState(()=>view=widget.initialView),icon:const Icon(Icons.center_focus_strong))]),
+        PopupMenuItem(value:'isolate',child:Text(avsMessage822(context,'gui.a1bb9e729b070403'))),
+        PopupMenuItem(value:'toggle879',child:Text(avsMessage822(context,'gui.55869eab3657c426'))),
+        PopupMenuItem(value:'hide879',child:Text(avsMessage822(context,'gui.db5d33068fdd5da1'))),
+        PopupMenuItem(value:'invert879',child:Text(avsMessage822(context,'gui.ea9a4d4c0431095b'))),
+        PopupMenuItem(value:'all',child:Text(avsMessage822(context,'gui.5e708fef92349048')))],
+      child: Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.5919ec275ecef4fe')))),
+    FilterChip(label: Text(avsMessage822(context,'gui.cb60a90c04a861c0')),selected:orbit,onSelected:active?null:(v)=>setState(()=>orbit=v)),FilterChip(label: Text(avsMessage822(context,'gui.c9fdbe253fee958b')),selected:pressure,onSelected:active?null:(v)=>setState(()=>pressure=v)),for(var k=0;k<3;k++)FilterChip(label:Text(avsFormat822(context,'format.3ce2555023e98b00',{'v1': ('XYZ'[k]).toString()})),selected:(symmetry&(1<<k))!=0,onSelected:active?null:(v)=>setState(()=>symmetry=symmetry^(1<<k))),IconButton(tooltip:'Undo',onPressed:active||undo.isEmpty?null:()=>step(undo,redo),icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:active||redo.isEmpty?null:()=>step(redo,undo),icon:const Icon(Icons.redo)),IconButton(tooltip:avsMessage822(context,'gui.26c13a56037f8c3d'),onPressed:active?null:()=>setState(()=>view=widget.initialView),icon:const Icon(Icons.center_focus_strong))]),
     symPanel872(active),
     Expanded(child:LayoutBuilder(builder:(context,c){final size=Size(c.maxWidth,c.maxHeight),diameter=2*radius*92*math.min(size.width/960,size.height/540)*view.zoom*preview.scale.reduce(math.max);return Focus(focusNode:focus879,autofocus:true,onKeyEvent:visibilityKeys879,child:MouseRegion(onHover:(e)=>hover879=(e.localPosition,size),onExit:(_)=>hover879=null,child:Listener(behavior:HitTestBehavior.opaque,onPointerDown:(e)=>start(e,size),onPointerMove:(e)=>move(e,size),onPointerUp:(e)=>finish(e.pointer),onPointerCancel:(e)=>finish(e.pointer,cancel:true),child:MeshTextureImages(textures:display.textureMaps,builder:(im)=>CustomPaint(size:size,painter:mask873.any((v)=>v>0)||faceSets877.any((i)=>i>1)||isolated877!=null||hidden879.isNotEmpty?_SculptMaskPreview873(display,view,mask873,faceSets877:faceSets877,isolated877:isolated877,hidden879:hidden879):MeshPainter(display,false,view:view,textures:im),foregroundPainter:_SurfaceBrushOverlay(orbit?const []:points.toList(),diameter,Colors.amber,false))))));})),
     SizedBox(height:96,child:SingleChildScrollView(child:Column(children:[for(final s in [('半径（局所）',radius,.05,2.0,(double v)=>radius=v),('強度',strength,0.0,1.0,(double v)=>strength=v),('倍率',view.zoom,.5,5.0,(double v)=>view=view.edit(zoom:v))])Row(children:[SizedBox(width:88,child:Text(s.$1)),Expanded(child:Slider(value:s.$2.clamp(s.$3,s.$4).toDouble(),min:s.$3,max:s.$4,onChanged:active?null:(v)=>setState(()=>s.$5(v)))),Text(s.$2.toStringAsFixed(2))])]))),
-    Text(pickHide879?'隠す面セットをクリックまたはタップ':pickResize878!=null?'範囲を変える面セットをクリックまたはタップ':pickIsolate877?'分離する面セットをクリックまたはタップ':error.isEmpty?'暗い頂点は保護されます。マスクと面セットはこの編集セッション内のみです':error,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:error.isEmpty?null:Theme.of(context).colorScheme.error)),
-    Row(mainAxisAlignment:MainAxisAlignment.end,children:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),FilledButton(onPressed:active||identical(preview,widget.source)?null:()=>Navigator.pop(context,preview),child:const Text('適用'))])
+    Text(pickHide879?avsMessage822(context,'gui.7c7d11857ecce3bd'):pickResize878!=null?avsMessage822(context,'gui.9df4fefb3da34ace'):pickIsolate877?avsMessage822(context,'gui.2aba40457033ecca'):error.isEmpty?avsMessage822(context,'gui.1e24873c5b566f62'):error,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:error.isEmpty?null:Theme.of(context).colorScheme.error)),
+    Row(mainAxisAlignment:MainAxisAlignment.end,children:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:active||identical(preview,widget.source)?null:()=>Navigator.pop(context,preview),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))])
   ]))));}
 }
 

@@ -128,10 +128,10 @@ class _BoneRetargetDialog862 extends State<BoneRetargetDialog862>{
     final keys=widget.action.tracks.keys;
     MeshDocument? frame;
     if(result!=null){try{frame=scene(result!,stage);}on FormatException catch(_){frame=null;}}
-    return AlertDialog(scrollable:true,title:const Text('ボーンアクションを転送'),content:SizedBox(width:540,
+    return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.aeb13f02221195cd')),content:SizedBox(width:540,
       child:Column(mainAxisSize:MainAxisSize.min,children:[
-        Text('${widget.action.strip.name}：元ボーンから対象ボーンへ'),
-        const Text('親子を揃えて明示的に割り当てます。未指定のボーンは変更しません。'),
+        Text(avsFormat822(context,'format.4d7a6eb6b15f2b56',{'v1': (widget.action.strip.name).toString()})),
+         Text(avsMessage822(context,'gui.e4138af37e378eb2')),
         TextButton(key:const ValueKey('retarget-suggest862'),onPressed:()=>update((){
           map.clear();
           final ids=<int>{};
@@ -140,26 +140,26 @@ class _BoneRetargetDialog862 extends State<BoneRetargetDialog862>{
               (j.parent==null?b.parent==null:map[j.parent]!=null&&b.parent==map[j.parent])&&!ids.contains(b.id)).toList();
             if(matches.length==1){map[j.id]=matches.single.id;ids.add(matches.single.id);}
           }
-        }),child:const Text('同名ボーンを候補にする')),
+        }),child: Text(avsMessage822(context,'gui.0b8d1545ddd70851'))),
         for(final j in inputs)
           DropdownButtonFormField<int>(key:ValueKey('retarget-map862-${j.id}-${map[j.id]??0}'),
-            isExpanded:true,initialValue:map[j.id]??0,decoration:InputDecoration(labelText:'${j.name} #${j.id}${keys.contains(j.id)?'':'（親）'}'),
-            items:[const DropdownMenuItem(value:0,child:Text('転送しない')),
+            isExpanded:true,initialValue:map[j.id]??0,decoration:InputDecoration(labelText:'${j.name} #${j.id}${keys.contains(j.id)?'':avsMessage822(context,'gui.e1bb54dc60093f05')}'),
+            items:[ DropdownMenuItem(value:0,child:Text(avsMessage822(context,'gui.7faf544c34c29211'))),
               for(final b in target.hierarchy)DropdownMenuItem(value:b.id,child:Text('${b.name} #${b.id}',overflow:TextOverflow.ellipsis))],
             onChanged:(v)=>update((){if(v==null||v==0){map.remove(j.id);}else{map[j.id]=v;}})),
-        SwitchListTile(value:motion,title:const Text('移動量を骨の長さに合わせる'),onChanged:(v)=>update(()=>motion=v)),
+        SwitchListTile(value:motion,title: Text(avsMessage822(context,'gui.21406e6f0a1ded93')),onChanged:(v)=>update(()=>motion=v)),
         if(error!=null)Text(error!,key:const ValueKey('retarget-error862')),
         if(frame!=null)...[
           SizedBox(height:160,child:CustomPaint(painter:MeshPainter(frame,false,
             mode:MeshMode.object,picked:const {},view:const MeshView()),child:const SizedBox.expand())),
-          SegmentedButton<int>(segments:const [ButtonSegment(value:0,label:Text('開始')),ButtonSegment(value:1,label:Text('中間')),ButtonSegment(value:2,label:Text('終端'))],
+          SegmentedButton<int>(segments: [ButtonSegment(value:0,label:Text(avsMessage822(context,'gui.f5c3bdbb2a5e3c5a'))),ButtonSegment(value:1,label:Text(avsMessage822(context,'gui.acf67d0bbf5342f9'))),ButtonSegment(value:2,label:Text(avsMessage822(context,'gui.7c88e72106365f00')))],
             selected:{stage},onSelectionChanged:(s)=>setState(()=>stage=s.first)),
-          const Text('転送するポーズのみ。反復・速度・フェードは適用後に共通タイムラインで確認します。'),
+           Text(avsMessage822(context,'gui.8114cbc5c0e2ab4d')),
         ],
       ])),actions:[
-        TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
-        OutlinedButton(key:const ValueKey('retarget-preview862'),onPressed:preview,child:const Text('転送をプレビュー')),
-        FilledButton(key:const ValueKey('retarget-apply862'),onPressed:frame==null?null:()=>Navigator.pop(context,result),child:const Text('アクションとして焼き付け')),
+        TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+        OutlinedButton(key:const ValueKey('retarget-preview862'),onPressed:preview,child: Text(avsMessage822(context,'gui.2cc36bc30991f297'))),
+        FilledButton(key:const ValueKey('retarget-apply862'),onPressed:frame==null?null:()=>Navigator.pop(context,result),child: Text(avsMessage822(context,'gui.ad5caf17ec27c4c8'))),
       ]);
   }
 }

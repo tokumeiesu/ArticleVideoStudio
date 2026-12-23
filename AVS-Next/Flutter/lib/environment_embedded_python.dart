@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'environment_whisper.dart' show stageWhisperAssets532,stageLlamaProof538;
 import 'embedded_ai_runtime.dart' show bundledWorkflowAvailable,runMobileModelTransfer509;
 import 'inference_memory.dart';
@@ -158,7 +159,7 @@ class PrivateComfyBackend483 {
 Future<bool> privateWorkflowPresent()async{if(!privateWorkflowSupported)return false;try{return await _lease((root)async{await _verify(root);return true;});}catch(_){return false;}}
 Future<Map<String,dynamic>> runPrivateWorkflow(String request)async=>_lease((root)async=>(await _invoke(root,'compile',request))['recipe'] as Map<String,dynamic>);
 Future<void> verifyPrivateWorkflow()async{await _lease((root)=>_invoke(root,'probe','{}'));}
-Future<bool> _approve(BuildContext context,String title,String message,{String action='承認して導入'})async=>await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(title),content:SingleChildScrollView(child:SelectableText(message)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(action))]))??false;
+Future<bool> _approve(BuildContext context,String title,String message,{String action='承認して導入'})async=>await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(title),content:SingleChildScrollView(child:SelectableText(message)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(action))]))??false;
 Future<int> _runTool(String exe,List<String> args,void Function(String) report,{Duration timeout=const Duration(minutes:10),String? cwd})async{
  final p=await Process.start(exe,args,workingDirectory:cwd??Directory.systemTemp.path,runInShell:false);final err=<int>[];
  final drains=Future.wait([p.stdout.transform(const Utf8Decoder(allowMalformed:true)).transform(const LineSplitter()).forEach((line)=>report(line.length>300?line.substring(0,300):line)),p.stderr.forEach((b){err.addAll(b);if(err.length>8192)err.removeRange(0,err.length-8192);})]);
@@ -203,11 +204,11 @@ Future<bool> setupPrivateWheelBundle(BuildContext context,{Map<String,dynamic>? 
    if(!context.mounted)return null;
    if(previous!=null){
      if(defaultRequirements!=null)return true;
-     final reuse=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('検証済み依存wheel'),content:SingleChildScrollView(child:Text('${wheelApprovalDetails(previous!["lock"] as Map)}\nオフライン再利用できます。この操作ではコードを実行しません。')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('別の依存関係')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('再利用'))]));
+     final reuse=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.af9454a99ceecf01')),content:SingleChildScrollView(child:Text(avsFormat822(context,'format.a8c47c906ad7e886',{'v1': (wheelApprovalDetails(previous!["lock"] as Map)).toString()}))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.c90ce069c6910e0b'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.7fe7c79171ab26e8')))]));
      if(reuse==true)return true;if(reuse==null||!context.mounted)return null;
    }
    String input='';
-   final requirements=defaultRequirements??await showDialog<String>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(torchLock!=null?'PyTorch用依存wheelの準備':numpyDescriptor==null?'純Python依存wheelの準備':'NumPy用依存wheelの準備'),content:SingleChildScrollView(child:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[Text(torchLock!=null?'固定PyTorchに適合する依存を取得します。純Pythonのノードパッケージ名の下に [extensions-auto] を1行追加すると、大容量・ネイティブ依存を自動探索します。その下に任意の版制約や package[extra] を追記できます（固定PyTorch自身のextraは対象外）。従来の [extensions] による全依存の固定指定も利用可能です（デスクトップ試験対応、pip・ソースビルド・PyTorch差替え不可）。':numpyDescriptor==null?'requirements.txt形式の依存要求を入力します。PyPIのメタデータを取得し、固定版を提案します。ネイティブwheel・PyTorch・任意コード実行は未対応です。':'NumPy ${numpyDescriptor["version"]} を固定した純Python依存関係を取得します。NumPy以外のネイティブwheel・PyTorchは未対応です。'),TextField(minLines:3,maxLines:6,maxLength:64000,onChanged:(v)=>input=v,decoration:const InputDecoration(hintText:'packaging==25.0'))]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,input),child:const Text('依存関係を探索'))]));
+   final requirements=defaultRequirements??await showDialog<String>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(torchLock!=null?avsMessage822(context,'gui.cfe730725ba05d28'):numpyDescriptor==null?avsMessage822(context,'gui.26e4dff128412a5a'):avsMessage822(context,'gui.a7baf80b797f063f')),content:SingleChildScrollView(child:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[Text(torchLock!=null?avsMessage822(context,'gui.389e8d10f9adc7ae'):numpyDescriptor==null?avsMessage822(context,'gui.bc453c51d73a3624'):avsFormat822(context,'format.0600486bd2071d02',{'v1': (numpyDescriptor["version"]).toString()})),TextField(minLines:3,maxLines:6,maxLength:64000,onChanged:(v)=>input=v,decoration:const InputDecoration(hintText:'packaging==25.0'))]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,input),child: Text(avsMessage822(context,'gui.bd55533ebf4d6576')))]));
    if(requirements==null||requirements.trim().isEmpty||!context.mounted)return null;
    report('PyPI固定版・依存関係探索中');
    final plan=await _lease((root)=>_invoke(root,'dependencies',jsonEncode(request('plan',{'requirements':requirements}))));
@@ -233,7 +234,7 @@ Future<void> verifyPrivateWheelImport(BuildContext context,{bool numpy=false})as
  try{await _lease((root)=>_invoke(root,'dependencies',jsonEncode(verifyRequest)));}catch(_){if(!context.mounted||!await setupPrivateWheelBundle(context,numpyDescriptor:fixed))return;}
  if(!context.mounted)return;
  try{await environmentTasks.run<bool>(numpy?numpyWheelExecutionEnvironment:wheelExecutionEnvironment,(report)async{
-  String module='';final selected=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(numpy?'NumPy用モジュールのインポート':'インポートするモジュール'),content:TextField(onChanged:(v)=>module=v,decoration:const InputDecoration(hintText:'モジュール名')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,module.trim()),child:const Text('検査'))]));
+  String module='';final selected=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(numpy?avsMessage822(context,'gui.f6679006aad694c0'):avsMessage822(context,'gui.43320d1506007593')),content:TextField(onChanged:(v)=>module=v,decoration: InputDecoration(hintText:avsMessage822(context,'gui.f6750b381ef3ce5a'))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,module.trim()),child: Text(avsMessage822(context,'gui.2ad5f68a4d55d93b')))]));
   if(selected==null||selected.isEmpty)return null;
   final job=PrivateWorkflowJob(),plan=await job.run({'op':numpy?'numpy_import_plan':'import_plan','module':selected,if(fixed!=null)'descriptor':fixed});final lock=plan['lock'] as Map<String,dynamic>;
   if(!context.mounted||!await approveWheelCode(context,lock,'$selected のインポート検査${fixed==null?"":"\n${_numpyDetails(fixed)}"}'))return null;
@@ -340,7 +341,7 @@ Future<Map<String,dynamic>?> prepareTorchGraph(BuildContext context,Map<String,d
  if(module.isNotEmpty){
    final audio470=graph.values.any((n)=>n is Map&&n['class_type']=='SaveAudio');
    final mixed453=graph.values.any((n)=>n is Map&&['ImageScale','ImageScaleBy','AVSLoadImage','AVSBlendSolidImages'].contains(n['class_type']));
-   final device453=(mixed453||audio470)&&privateTorchMetalSupported?await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(audio470?'AUDIOの演算器':'混在IMAGEの演算器'),content:const Text('Metalは対応するカスタムノードのみ。ノード側のデバイス指定もMetalに合わせてください。CPUへの自動切替は行いません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,'cpu'),child:const Text('CPU')),TextButton(onPressed:()=>Navigator.pop(ctx,'mps'),child:const Text('Metal（試験的）'))])):'cpu';
+   final device453=(mixed453||audio470)&&privateTorchMetalSupported?await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(audio470?avsMessage822(context,'gui.b1d59b8638907750'):avsMessage822(context,'gui.e437a5392dcd0c2f')),content: Text(avsMessage822(context,'gui.123ea5b219556611')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,'cpu'),child:const Text('CPU')),TextButton(onPressed:()=>Navigator.pop(ctx,'mps'),child: Text(avsMessage822(context,'gui.f06a9c83aac4d679')))])):'cpu';
    if(device453==null||!context.mounted)return null;
    final job=PrivateWorkflowJob();
    try{await _lease((root)=>_invoke(root,'dependencies',jsonEncode({'op':'torch_wheels_verify','descriptor':lock})));}
@@ -353,7 +354,7 @@ Future<Map<String,dynamic>?> prepareTorchGraph(BuildContext context,Map<String,d
    if(!context.mounted||!await approveWheelCode(context,wheels,'$module のPyTorch $device453 ${audio470?"AUDIO":"IMAGE"}カスタムノード実行\n${_torchDetails(lock)}\n${audio470?"$device453 float32 AUDIO・最大180秒・8〜48kHz・1〜2ch・単一WAVファイル出力（実行上限15分）。波形とLATENTは指定デバイス上に必要です。":"$device453 float32 BHWC・最大${mixedEdge451}×${mixedEdge451}・batch=1。混在IMAGEは最大4出力・合計1,048,576画素。MetalではCPUへの自動切替なし。"} 拡散推論非対応。'))return null;
    return {'op':'torch_custom_execute','workflow':graph,'descriptor':lock,'module':module,'lock':wheels,'approved':true,if(images!=null)'images':images,if(mixedEdge451!=128)'mixed_edge451':mixedEdge451,if(device453=='mps')'device':device453,if(audio470)'audio_file471':true};
  }
- final device=platform.environmentLlamaRid=='osx-arm64'?await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('PyTorch 演算器'),content:const Text('Metal（MPS）は標準IMAGEノードのみ。実行時に検査し、未対応の場合は停止します。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),TextButton(onPressed:()=>Navigator.pop(ctx,'cpu'),child:const Text('CPU')),FilledButton(onPressed:()=>Navigator.pop(ctx,'mps'),child:const Text('Metal'))])):'cpu';
+ final device=platform.environmentLlamaRid=='osx-arm64'?await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.341b817eb540f09c')),content: Text(avsMessage822(context,'gui.fdf7dd0483aa8076')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),TextButton(onPressed:()=>Navigator.pop(ctx,'cpu'),child:const Text('CPU')),FilledButton(onPressed:()=>Navigator.pop(ctx,'mps'),child:const Text('Metal'))])):'cpu';
  if(device==null||!context.mounted)return null;
  if(!await _approve(context,'PyTorch IMAGE互換ノード実行','承認済みPyTorch ($device) をAVS権限で実行します。標準IMAGE・選択画像・分岐・ブレンド・最大4出力・float32 BHWC・最大1024×1024・入出力各合計1,048,576画素・batch=1。Metalは実演算検査後のみ利用し、CPUに自動切替しません。拡散モデルは未対応です。\n\n${_torchDetails(lock)}',action:'承認して実行'))return null;
  return {'op':images==null?'torch_graph':'torch_pixel_graph','workflow':graph,if(images!=null)'images':images,'lock':lock,'approved':true,'device':device};
@@ -377,7 +378,7 @@ Future<void> verifyTorchWheelImport(BuildContext context)async{
  catch(_){if(!context.mounted||!await setupPrivateWheelBundle(context,torchLock:fixed))return;}
  if(!context.mounted)return;
  try{await environmentTasks.run<bool>(torchWheelExecutionEnvironment,(report)async{
-  String module='';final selected=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('PyTorch用モジュールのインポート'),content:TextField(onChanged:(v)=>module=v,decoration:const InputDecoration(hintText:'モジュール名')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,module.trim()),child:const Text('検査'))]));
+  String module='';final selected=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.1b5cf04304515f65')),content:TextField(onChanged:(v)=>module=v,decoration: InputDecoration(hintText:avsMessage822(context,'gui.f6750b381ef3ce5a'))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,module.trim()),child: Text(avsMessage822(context,'gui.2ad5f68a4d55d93b')))]));
   if(selected==null||selected.isEmpty)return null;
   final job=PrivateWorkflowJob(),plan=await job.run({'op':'torch_import_plan','module':selected,'descriptor':fixed});final lock=plan['lock'] as Map<String,dynamic>;
   if(!context.mounted||!await approveWheelCode(context,lock,'$selected のインポート検査\n${_torchDetails(fixed)}'))return null;
@@ -457,7 +458,7 @@ Future<void> acquireComfyModels478(BuildContext context,Map<String,dynamic> sour
    final result=await run({'op':'comfy_models_acquire','workflow':source,'models':models,'approved':true});
    if(!context.mounted)return true;
    final states=(result['models'] as List).map((m)=>'${m['name']}: ${m['state']}').join('\n');
-   await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:const Text('モデル取得結果'),content:SingleChildScrollView(child:Text(states)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]));
+   await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.cb6e19559d581366')),content:SingleChildScrollView(child:Text(states)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));
    return true;
   }finally{environmentTasks.setCancellation(comfyModelsEnvironment478,null);}
  },readyMessage:'モデルファイル確認完了（推論未検証）');

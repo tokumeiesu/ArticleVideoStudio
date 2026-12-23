@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 
 import 'dock_transfer.dart';
@@ -28,5 +29,5 @@ class HierarchyDragHandle extends StatelessWidget {
   Widget build(BuildContext context) => Draggable<HierarchyDrag>(data: data, maxSimultaneousDrags: 1, dragAnchorStrategy: pointerDragAnchorStrategy,
     feedback: Material(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(12),
       child: Padding(padding: const EdgeInsets.all(10), child: Text(name, style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer)))),
-    child: const Tooltip(message: 'ドラッグしてフォルダーへ移動', child: SizedBox(width: 40, height: 44, child: Icon(Icons.drag_indicator, size: 18))));
+    child:  Tooltip(message: avsMessage822(context,'gui.29061941ec873b0d'), child: SizedBox(width: 40, height: 44, child: Icon(Icons.drag_indicator, size: 18))));
 }

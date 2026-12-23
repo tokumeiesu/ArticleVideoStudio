@@ -85,6 +85,9 @@ def verify_shader_inputs(source, app):
     return len(expected)
 
 def stage_gui(source,app,folder):
+    # Catalog validation is shared by desktop, mobile, and Apple staging.
+    from gui_l10n import generate as validate_gui_catalog
+    validate_gui_catalog(source/'Flutter',check=True,strict=True)
     for name in ('lib','test','assets'):
         shutil.rmtree(app/name,ignore_errors=True);shutil.copytree(source/'Flutter'/name,app/name)
     shutil.rmtree(app/'shaders',ignore_errors=True)

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 
 /// Stable wire keys shared by placement JSON, image canvas and Rust GPU compositor.
@@ -17,11 +18,11 @@ BlendMode layerBlendMode(String key) => switch (key) {
 
 Future<String?> showLayerBlend(BuildContext context, String initial) => showDialog<String>(
   context: context,
-  builder: (ctx) => SimpleDialog(title: const Text('合成モード'), children: [
+  builder: (ctx) => SimpleDialog(title:  Text(avsMessage822(context,'gui.36d70119b58da6e5')), children: [
     for (final item in layerBlendLabels.entries) SimpleDialogOption(
       onPressed: () => Navigator.pop(ctx, item.key),
       child: Row(children: [Icon(initial == item.key ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 18),
         const SizedBox(width: 10), Expanded(child: Text(item.value))])),
-    SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
+    SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child:  Text(avsMessage822(context,'gui.68f563da140e772e'))),
   ]),
 );

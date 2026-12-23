@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
@@ -197,11 +198,11 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       final pending=List<String>.from(plan['requirements'] as List),existing=List<String>.from(plan['existing'] as List);
       if(!context.mounted)return;
       final action=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
-        title:const Text('Managerの追加依存要求'),
-        content:SingleChildScrollView(child:SelectableText('次回起動用のPyPI依存候補です。実行中の環境は変更しません。\n未承認: ${pending.isEmpty?"なし":pending.join("\n")}\n承認済み: ${existing.isEmpty?"なし":existing.join("\n")}')),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる')),
-          if(existing.isNotEmpty)TextButton(onPressed:()=>Navigator.pop(ctx,'reset'),child:const Text('追加要求を解除')),
-          if(pending.isNotEmpty)FilledButton(onPressed:()=>Navigator.pop(ctx,'apply'),child:const Text('承認して一括取得'))]));
+        title: Text(avsMessage822(context,'gui.d7a1511ad533d0b8')),
+        content:SingleChildScrollView(child:SelectableText(avsFormat822(context,'format.978c991fd80a05ae',{'v1': (pending.isEmpty?avsMessage822(context,'gui.bedc69ee35839f3c'):pending.join("\n")).toString(), 'v2': (existing.isEmpty?avsMessage822(context,'gui.bedc69ee35839f3c'):existing.join("\n")).toString()}))),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958'))),
+          if(existing.isNotEmpty)TextButton(onPressed:()=>Navigator.pop(ctx,'reset'),child: Text(avsMessage822(context,'gui.be9f63f3cd061cce'))),
+          if(pending.isNotEmpty)FilledButton(onPressed:()=>Navigator.pop(ctx,'apply'),child: Text(avsMessage822(context,'gui.6f6c3de838b2df75')))]));
       if(action==null)return;
       final result=await runMobileRegistry512(_root!,{...identity,'op':action=='reset'?'comfy_registry_manager_pip_reset519':'comfy_registry_manager_pip_apply519','approved':true,'session':plan['session'],'requirements':action=='reset'?existing:pending});
       if(result['executed']!=false||result['runtime_ready']!=false)throw StateError('Manager追加依存応答不一致');
@@ -410,9 +411,9 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       if(modules.isEmpty)throw StateError('import可能なネイティブパッケージ候補なし');
       if(!context.mounted)return;
       final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-        title:const Text('ネイティブ依存の実行検査'),
-        content:SingleChildScrollView(child:Text('取得した第三者コードを別アプリプロセスで実行し、PyTorchが利用できる場合は小規模なTensor演算を検査します。セキュリティサンドボックスではなく、アプリと同じ権限です。信頼できる配布物のみ承認してください。異常終了・タイムアウトの可能性があります。\n\n候補: ${approval['id']}\nモジュール: ${modules.join(', ')}\n未解決: ${(approval['blockers'] as List).length} 件')),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して検査'))]));
+        title: Text(avsMessage822(context,'gui.0862446d08f4cb7f')),
+        content:SingleChildScrollView(child:Text(avsFormat822(context,'format.69fc1e140f172de3',{'v1': (approval['id']).toString(), 'v2': (modules.join(', ')).toString(), 'v3': ((approval['blockers'] as List).length).toString()}))),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a2ec9c59d324d072')))]));
       if(yes!=true){mobileProbeStatus496='検査をキャンセル';return;}
       mobileProbeStatus496='別アプリプロセスでネイティブimport・Tensor演算検査中';notifyListeners();
       final result=await runBundledComfyProbe496(_root!,identity,approval);
@@ -427,7 +428,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
     if(!platform.embeddedWorkflowAndroid537||!initialized||busy||backendRunning483||!bundledWorkflowAvailable||_root==null)return;
     busy=true;mobileProbe496=null;mobileProbeStatus496='APK同梱PyTorchを確認中';notifyListeners();
     try{
-      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('APK同梱PyTorch実演算検査'),content:const Text('ビルド時に組み込んだPython wheelを別アプリプロセスで読み込みます。公式モデル推論ではありません。第三者コードはアプリと同じ権限で実行されます。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('検査'))]));
+      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.7e850545f78d38bf')),content: Text(avsMessage822(context,'gui.d3537d5ec89bba38')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.856aa4f7581b7769')))]));
       if(yes!=true){mobileProbeStatus496='検査をキャンセル';return;}
       final result=await runBundledComfyProbe496(_root!,{}, {},apkTorch498:true);
       if(result['source']!='apk-wheelhouse498'||result['executed']!=true||result['runtime_ready']!=false||result['official_backend']!=false)throw StateError('APK検査結果不一致');
@@ -439,7 +440,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
     if(!platform.embeddedWorkflowIos537||!initialized||busy||backendRunning483||!bundledWorkflowAvailable)return;
     busy=true;mobileProbe496=null;mobileProbeStatus496='iOS同梱PyTorchを確認中';notifyListeners();
     try{
-      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('iOS同梱PyTorch実演算検査'),content:const Text('署名ビルド済みPython環境でCPU・MetalのTensor演算を検査します。公式モデル推論ではありません。ネイティブ異常終了時はアプリが終了する可能性があります。作業を保存してから実行してください。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('検査'))]));
+      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.939041a8622f004b')),content: Text(avsMessage822(context,'gui.358c6ad21d19607d')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.856aa4f7581b7769')))]));
       if(yes!=true){mobileProbeStatus496='検査をキャンセル';return;}
       final result=await probeIosTorch506();
       final tensor=result['tensor497'];
@@ -485,7 +486,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       if(issues.isNotEmpty){mobileBackendStatus507='不足依存: ${issues.join(" / ")}';return;}
       if(!platform.embeddedWorkflowAndroid537){mobileBackendStatus507='署名済み依存メタデータ検査成功（iOS公式起動未接続）';return;}
       if(!context.mounted)return;
-      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Android公式ComfyUI起動検査'),content:SelectableText('取得済み公式Pythonコードを同じアプリ権限の別プロセスで実行します。CPU限定・カスタムノード無効・モデル推論なし。検査後にプロセスを終了します。\n${const JsonEncoder.withIndent("  ").convert(identity)}'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('検査'))]));
+      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.aa177f131f4b3ada')),content:SelectableText(avsFormat822(context,'format.36a45bb79d9ca1cf',{'v1': (const JsonEncoder.withIndent("  ").convert(identity)).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.856aa4f7581b7769')))]));
       if(yes!=true){mobileBackendStatus507='検査をキャンセル';return;}
       mobileBackendStatus507='公式バックエンド起動・HTTP/WebSocket検査中';notifyListeners();
       final value=await probeMobileBackend507(_root!,identity);
@@ -683,70 +684,70 @@ class ComfyUpstreamControl479 extends StatelessWidget {
   const ComfyUpstreamControl479({super.key});
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:comfyUpstream479,builder:(context,_){
     final u=comfyUpstream479;
-    return ExpansionTile(title:const Text('ComfyUI 更新'),subtitle:Text(u.staged==null?'公式ソース取得': '${u.staged!.tag} 取得済み・未接続'),children:[
-      SwitchListTile(title:const Text('公式ソース・依存環境の自動取得'),subtitle:const Text('起動時・起動中30分ごと・復帰時に確認'),value:u.automatic,onChanged:u.initialized&&!u.busy&&!u.backendRunning483?(v)=>unawaited(u.setAutomatic(v)):null),
+    return ExpansionTile(title: Text(avsMessage822(context,'gui.b21709db755e90f0')),subtitle:Text(u.staged==null?avsMessage822(context,'gui.878d5ff88f90988a'): avsFormat822(context,'format.47fb3dc23ab30345',{'v1': (u.staged!.tag).toString()})),children:[
+      SwitchListTile(title: Text(avsMessage822(context,'gui.0c88a96a0258c6a2')),subtitle: Text(avsMessage822(context,'gui.d187c23e88b95b79')),value:u.automatic,onChanged:u.initialized&&!u.busy&&!u.backendRunning483?(v)=>unawaited(u.setAutomatic(v)):null),
       if(u.busy)const LinearProgressIndicator(),
       Text(u.status),
-      TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.check(force:true)):null,icon:const Icon(Icons.refresh),label:const Text('更新を確認')),
+      TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.check(force:true)):null,icon:const Icon(Icons.refresh),label: Text(avsMessage822(context,'gui.6bb3225eb6d3809f'))),
       Text(u.preparationStatus),
       if(u.prepared!=null)...[
-        Text('検査済みコミット: ${u.prepared!['commit']}'),
-        Text('ソース ${u.prepared!['files']} ファイル・依存 ${(u.prepared!['requirements'] as List).length} 件'),
+        Text(avsFormat822(context,'format.f6b2f3b355ec532c',{'v1': (u.prepared!['commit']).toString()})),
+        Text(avsFormat822(context,'format.2cfd32c7021d7b86',{'v1': (u.prepared!['files']).toString(), 'v2': ((u.prepared!['requirements'] as List).length).toString()})),
         for(final frontend in u.prepared!['frontend'] as List)Text('$frontend'),
-        ExpansionTile(title:const Text('公式依存要求'),children:[SelectableText((u.prepared!['requirements'] as List).join('\n'))]),
+        ExpansionTile(title: Text(avsMessage822(context,'gui.5f46a0f1dfb2c9c6')),children:[SelectableText((u.prepared!['requirements'] as List).join('\n'))]),
       ],
-      TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.prepareCurrent()):null,icon:const Icon(Icons.fact_check),label:const Text('取得済みソースを検査')),
+      TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.prepareCurrent()):null,icon:const Icon(Icons.fact_check),label: Text(avsMessage822(context,'gui.648c70fe033526c5'))),
       Text(u.frontendStatus),
       if(u.dependencyPlan!=null)...[
-        Text('依存計画: ${u.dependencyPlan!['commit']} / ${u.dependencyPlan!['environment']['sys_platform']} / Python ${u.dependencyPlan!['environment']['python_full_version']}'),
-        ExpansionTile(title:const Text('OS別依存計画'),children:[SelectableText((u.dependencyPlan!['requirements'] as List).map((r)=>"${r['state']}: ${r['raw']}").join('\n'))]),
+        Text(avsFormat822(context,'format.c682c878472d622c',{'v1': (u.dependencyPlan!['commit']).toString(), 'v2': (u.dependencyPlan!['environment']['sys_platform']).toString(), 'v3': (u.dependencyPlan!['environment']['python_full_version']).toString()})),
+        ExpansionTile(title: Text(avsMessage822(context,'gui.f9fccce6dd8ee67d')),children:[SelectableText((u.dependencyPlan!['requirements'] as List).map((r)=>"${r['state']}: ${r['raw']}").join('\n'))]),
       ],
       Text(u.dependencyStatus484),
       if(bundledWorkflowAvailable)...[
         Text(u.mobileTransport492),
         Text(u.mobileBackendStatus507),
-        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.probeOfficialMobile507(context)):null,icon:const Icon(Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?'公式起動前依存検査':'公式ComfyUI起動検査')),
-        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.prepareCurrent(forceDependencies:true)):null,icon:const Icon(Icons.download),label:const Text('公式依存候補を一括取得・更新')),
-        if(u.mobileStaged493!=null)ExpansionTile(title:Text('取得済みモバイル純Python候補 ${u.mobileStaged493!['packages']} 件'),children:[
-          const Text('展開検査のみ。ダウンロードしたコードはまだ実行しません。'),
+        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.probeOfficialMobile507(context)):null,icon:const Icon(Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?avsMessage822(context,'gui.7f7da159c9e52a74'):avsMessage822(context,'gui.ddfdc66092f47455'))),
+        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.prepareCurrent(forceDependencies:true)):null,icon:const Icon(Icons.download),label: Text(avsMessage822(context,'gui.3ead1071b078b093'))),
+        if(u.mobileStaged493!=null)ExpansionTile(title:Text(avsFormat822(context,'format.1a44fe58ab5ee834',{'v1': (u.mobileStaged493!['packages']).toString()})),children:[
+           Text(avsMessage822(context,'gui.390e071925144d97')),
           SelectableText((u.mobileStaged493!['blockers'] as List).join('\n')),
           SelectableText((u.mobileStaged493!['issues'] as List).join('\n')),
         ]),
         Text(u.nativeStatus494),
-        if(u.mobileNative494!=null)ExpansionTile(title:const Text('モバイル統合依存候補・ABI検査'),children:[
+        if(u.mobileNative494!=null)ExpansionTile(title: Text(avsMessage822(context,'gui.2fe962b01be1ed66')),children:[
           SelectableText(jsonEncode(u.mobileNative494!['target'])),
           SelectableText((u.mobileNative494!['rows'] as List).map((r)=>"${r['name']}: ${r['state']} ${r['wheel']?['filename']??''}").join('\n')),
           SelectableText((u.mobileNative494!['blockers'] as List).join('\n')),
-          SelectableText('ネイティブリンク検査（未ロード）: ${jsonEncode(u.mobileNative494!['link_report'])}'),
-          SelectableText('iOS署名ビルド候補: ${jsonEncode(u.mobileNative494!['signed_build_inputs'])}'),
+          SelectableText(avsFormat822(context,'format.e8ed0966f4a5bd2d',{'v1': (jsonEncode(u.mobileNative494!['link_report'])).toString()})),
+          SelectableText(avsFormat822(context,'format.494744217e41332e',{'v1': (jsonEncode(u.mobileNative494!['signed_build_inputs'])).toString()})),
           SelectableText((u.mobileNative494!['audits'] as Map).entries.map((e)=>"${e.key}: ${(e.value['binaries'] as Map).length} ELF / 追加依存 ${e.value['metadata']['requires_dist']}").join('\n')),
-          const Text('Androidは承認後に別プロセスでimport検査。iOSは署名ビルド用入力。公式推論は未接続。'),
-          TextButton.icon(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.nativeProbe496(context)):null,icon:Icon(platform.embeddedWorkflowIos537?Icons.copy:Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?'署名ビルド用lockをコピー':'ネイティブimport・Tensor演算を検査')),
+           Text(avsMessage822(context,'gui.169788c54f3b0e76')),
+          TextButton.icon(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.nativeProbe496(context)):null,icon:Icon(platform.embeddedWorkflowIos537?Icons.copy:Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?avsMessage822(context,'gui.1c983ccab72f04e4'):avsMessage822(context,'gui.aff7f82d0ab11910'))),
           Text(u.mobileProbeStatus496),
-          if(u.mobileProbe496!=null)...[SelectableText(jsonEncode(u.mobileProbe496!['imports'])),SelectableText('読み込まれた拡張: ${u.mobileProbe496!['native_extensions']}'),SelectableText('PyTorch演算検査（モデル推論・GPUカーネル実測ではありません）: ${const JsonEncoder.withIndent('  ').convert(u.mobileProbe496!['tensor497'])}')],
+          if(u.mobileProbe496!=null)...[SelectableText(jsonEncode(u.mobileProbe496!['imports'])),SelectableText(avsFormat822(context,'format.81f9e77d164cdc7a',{'v1': (u.mobileProbe496!['native_extensions']).toString()})),SelectableText(avsFormat822(context,'format.8b3bebd881364090',{'v1': (const JsonEncoder.withIndent('  ').convert(u.mobileProbe496!['tensor497'])).toString()}))],
         ]),
         if(platform.embeddedWorkflowAndroid537)...[
-          TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeApkTorch498(context)):null,icon:const Icon(Icons.fact_check),label:const Text('APK同梱PyTorchを検査')),
+          TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeApkTorch498(context)):null,icon:const Icon(Icons.fact_check),label: Text(avsMessage822(context,'gui.0e1fe6e92ff7af4c'))),
           Text(u.mobileProbeStatus496),
           if(u.mobileProbe496?['source']=='apk-wheelhouse498')SelectableText(const JsonEncoder.withIndent('  ').convert(u.mobileProbe496!['tensor497'])),
         ],
         if(platform.embeddedWorkflowIos537)...[
-          TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeIosTorch506Session(context)):null,icon:const Icon(Icons.fact_check),label:const Text('iOS同梱PyTorch・Metalを検査')),
+          TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeIosTorch506Session(context)):null,icon:const Icon(Icons.fact_check),label: Text(avsMessage822(context,'gui.ff43b0e06a5edf71'))),
           Text(u.mobileProbeStatus496),
           if(u.mobileProbe496?['source']=='ios-signed-wheelhouse506')SelectableText(const JsonEncoder.withIndent('  ').convert(u.mobileProbe496!['tensor497'])),
         ],
-        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeMobileTransport492()):null,icon:const Icon(Icons.network_check),label:const Text('同梱CPython内部通信を検査')),
-        if(u.mobileDependencies492!=null)ExpansionTile(title:const Text('モバイル公式依存の実在検査'),children:[
+        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483?()=>unawaited(u.probeMobileTransport492()):null,icon:const Icon(Icons.network_check),label: Text(avsMessage822(context,'gui.74bd93ab05e10505'))),
+        if(u.mobileDependencies492!=null)ExpansionTile(title: Text(avsMessage822(context,'gui.8ec8524347000243')),children:[
           Text('${u.mobileDependencies492!['platform']} / Python ${u.mobileDependencies492!['python']}'),
           SelectableText((u.mobileDependencies492!['issues'] as List).join('\n')),
           SelectableText((u.mobileDependencies492!['modules'] as Map).entries.map((e)=>'${e.key}: ${e.value==true?"検出":"未検出"}').join('\n')),
-          const Text('メタデータ・モジュール位置のみ。ネイティブ読み込みや推論は未検査。'),
+           Text(avsMessage822(context,'gui.352ab13e2efcce12')),
         ]),
       ],
-      if(privateTorchSupported)TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.setupOfficialEnvironment484(context)):null,icon:const Icon(Icons.download),label:const Text('公式実行環境を一括導入・更新')),
-      if(privateTorchSupported||bundledWorkflowAvailable)...[Text(u.managerStatus489),if(u.managerDependencies489?['manager515']==true)ExpansionTile(title:const Text('公式Manager依存の詳細'),children:[SelectableText((u.managerDependencies489!['blockers'] as List).join('\n')),SelectableText((u.managerDependencies489!['issues'] as List).join('\n')),if(u.managerDependencies489!['ios_lock'] is Map)TextButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:const JsonEncoder.withIndent('  ').convert(u.managerDependencies489!['ios_lock']))),icon:const Icon(Icons.copy),label:const Text('iOS署名ビルド用lockをコピー'))]),TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.setupManager489()):null,icon:const Icon(Icons.extension),label:const Text('公式Manager試験環境を導入・自動更新ON')),if(u.managerAutomatic489)TextButton(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.stopManagerAuto489()):null,child:const Text('Manager自動更新OFF'))],
-      if(platform.embeddedWorkflowAndroid537&&bundledWorkflowAvailable)TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.reviewManagerPip519(context)):null,icon:const Icon(Icons.pending_actions),label:const Text('Managerの追加依存要求を確認・取得')),
-      const Text('公式ソース・GUI・対応する依存wheelを自動取得。検証済みPyTorchを再利用。モバイル依存導入・実行と自動切替は未完成。'),
+      if(privateTorchSupported)TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.setupOfficialEnvironment484(context)):null,icon:const Icon(Icons.download),label: Text(avsMessage822(context,'gui.a2f2d1acc370ec2c'))),
+      if(privateTorchSupported||bundledWorkflowAvailable)...[Text(u.managerStatus489),if(u.managerDependencies489?['manager515']==true)ExpansionTile(title: Text(avsMessage822(context,'gui.c40256e2a06e5eb0')),children:[SelectableText((u.managerDependencies489!['blockers'] as List).join('\n')),SelectableText((u.managerDependencies489!['issues'] as List).join('\n')),if(u.managerDependencies489!['ios_lock'] is Map)TextButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:const JsonEncoder.withIndent('  ').convert(u.managerDependencies489!['ios_lock']))),icon:const Icon(Icons.copy),label: Text(avsMessage822(context,'gui.2f5e2989e483847e')))]),TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.setupManager489()):null,icon:const Icon(Icons.extension),label: Text(avsMessage822(context,'gui.febfb320068c82e8'))),if(u.managerAutomatic489)TextButton(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.stopManagerAuto489()):null,child: Text(avsMessage822(context,'gui.34c5b318ddfde879')))],
+      if(platform.embeddedWorkflowAndroid537&&bundledWorkflowAvailable)TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.reviewManagerPip519(context)):null,icon:const Icon(Icons.pending_actions),label: Text(avsMessage822(context,'gui.43bde770a1d21da0'))),
+       Text(avsMessage822(context,'gui.78d7bdd332f761fa')),
     ]);
   });
 }

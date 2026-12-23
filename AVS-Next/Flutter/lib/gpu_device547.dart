@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'graphics_inventory546.dart';
@@ -43,10 +44,10 @@ Future<String> readVulkanReceipt553(Directory job)async{
 Future<int?> chooseGpuOrdinal547(BuildContext context,String backend,{int initial=-1,bool vulkanPhysical=false})async{
   var selected=initial;
   return showDialog<int>(context:context,builder:(c)=>StatefulBuilder(builder:(c,setState)=>AlertDialog(
-    title:Text('${backend.toUpperCase()} GPUを選択'),
+    title:Text(avsFormat822(context,'format.9aa499e69d38eabf',{'v1': (backend.toUpperCase()).toString()})),
     content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(backend=='cuda'?'GPU番号を選び、物理UUIDとモデル演算を検査します。明示選択した通常LLM・WhisperのCUDA UUIDは保存されます。自動選択は従来どおりです。':backend=='metal'?'GPU 0の明示選択は単一GPUを照合できる場合に限り同一OS起動中に保存します。OS再起動後は再選択してください。その他の番号は今回の起動中のみです。':backend=='vulkan'&&vulkanPhysical?'明示選択ではPCI情報と物理UUIDを照合して保存します。照合できないGPUは自動選択を利用してください。':'ランタイム内のGPU番号を指定します。物理UUIDではないため今回の起動中のみ有効です。存在・モデル演算は推論検査で確認します。'),
-      DropdownButton<int>(isExpanded:true,value:selected,items:[const DropdownMenuItem(value:-1,child:Text('自動選択')),for(var i=0;i<64;i++)DropdownMenuItem(value:i,child:Text('GPU $i'))],onChanged:(v){if(v!=null)setState(()=>selected=v);}),
-    ]),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,selected),child:const Text('選択して検査'))],
+      Text(backend=='cuda'?avsMessage822(context,'gui.d71e236f6bda00c6'):backend=='metal'?avsMessage822(context,'gui.3ea77b683798798c'):backend=='vulkan'&&vulkanPhysical?avsMessage822(context,'gui.5f40a21cda36fa55'):avsMessage822(context,'gui.9151bcff51d921ac')),
+      DropdownButton<int>(isExpanded:true,value:selected,items:[ DropdownMenuItem(value:-1,child:Text(avsMessage822(context,'gui.deebb2548e6dc1ad'))),for(var i=0;i<64;i++)DropdownMenuItem(value:i,child:Text('GPU $i'))],onChanged:(v){if(v!=null)setState(()=>selected=v);}),
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,selected),child: Text(avsMessage822(context,'gui.15e2bf814a644365')))],
   )));
 }

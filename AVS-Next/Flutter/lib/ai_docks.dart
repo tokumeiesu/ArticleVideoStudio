@@ -15,6 +15,8 @@ import 'production_jobs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'ai_production.dart';
+import 'avs_language822.dart';
+import 'ai_edit_command_l10n.dart';
 import 'dock_services.dart';
 import 'property_docks.dart';
 import 'speech_production.dart';
@@ -23,40 +25,40 @@ import 'environment_llama_model.dart';
 import 'environment_whisper.dart';
 
 Widget buildAiEditDock(String id)=>const AiEditDock();
-void aiNotice(BuildContext context,Object error)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$error')));
+void aiNotice(BuildContext context,Object error)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsDiagnostic822(context,error.toString()))));
 class LlmCard extends StatefulWidget {
   const LlmCard({super.key,required this.ai,required this.services});final AiProduction ai;final DockServices services;
   @override State<LlmCard> createState()=>_LlmCardState();
 }
 class _LlmCardState extends State<LlmCard>{
-  @override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const Text('内蔵LLM'),FutureBuilder<String?>(future:llamaModelName(),builder:(context,snapshot)=>Text(!llamaAvailable?'内蔵LLM未接続':snapshot.data??'未導入（生成時に共通環境導入）')),Text(bundledLlamaAvailable?'同梱LLM・入力＋出力最大${llamaOutputLimit==4096?16384:4096}トークン／生成${llamaOutputLimit}まで':'テキスト推論・ジョブ終了時に解放'),if(widget.ai.error.isNotEmpty)Text(widget.ai.error),])));
+  @override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[ Text(avsMessage822(context,'gui.475b5e5b30d2b923')),FutureBuilder<String?>(future:llamaModelName(),builder:(context,snapshot)=>Text(!llamaAvailable?avsMessage822(context,'gui.dcd2dcd727b2937d'):snapshot.data??avsMessage822(context,'gui.779f38c0f073252e'))),Text(bundledLlamaAvailable?avsFormat822(context,'format.d2b68b9fd585e943',{'v1': (llamaOutputLimit==4096?16384:4096).toString(), 'v2': (llamaOutputLimit).toString()}):avsMessage822(context,'gui.6578149fe6fdbc2e')),if(widget.ai.error.isNotEmpty)Text(widget.ai.error),])));
 
 }
 class ArticleDraftPanel extends StatelessWidget {
   const ArticleDraftPanel({super.key,required this.services,required this.ai,required this.speech,required this.onApplied});
   final DockServices services;final AiProduction ai;final SpeechProduction speech;final VoidCallback onApplied;
   @override Widget build(BuildContext context){final a=ai,enabled=!a.busy&&!speech.generating&&!services.busy;final selected=services.items('assets').where((x)=>x['id']==services.selectedAssetId&&x['legacy'] is Map&&(x['legacy']['VisionDescription'] is String||x['legacy']['MediaAnalysis'] is Map)).firstOrNull;return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-    const Text('記事・台本制作設定'),const Text('公開HTTPS記事を明示的に取得、または本文を貼り付けます。自動検索・JSページ・リダイレクトは未対応。本文と出典を確認して生成してください。'),
-    TextFormField(key:ValueKey(('url',a.sourceEpoch)),initialValue:a.url,enabled:enabled,maxLength:4096,decoration:const InputDecoration(labelText:'記事URL',border:InputBorder.none),onChanged:a.setUrl),
-    FilledButton.tonalIcon(onPressed:enabled&&a.url.trim().isNotEmpty?()=>a.fetch(services.jobs):null,icon:const Icon(Icons.download),label:const Text('記事本文を取得')),
-    if(a.body.isNotEmpty)Text(a.fetchedUrl.isEmpty?'手動入力・編集済み本文（取得元未確定）':'取得元：${a.fetchedUrl}'),
-    TextFormField(key:ValueKey(('title',a.sourceEpoch)),initialValue:a.title,enabled:enabled,maxLength:512,decoration:const InputDecoration(labelText:'題名・テーマ',border:InputBorder.none),onChanged:a.setTitle),
-    TextFormField(key:ValueKey(('body',a.sourceEpoch)),initialValue:a.body,enabled:enabled,minLines:4,maxLines:10,maxLength:60000,decoration:const InputDecoration(labelText:'資料本文（取得結果を編集可）',border:InputBorder.none),onChanged:a.setBody),
-    if(a.images.isNotEmpty)ExpansionTile(title:Text('記事内の資料画像候補 ${a.images.length}件（未取得）'),children:[for(final url in a.images)ListTile(dense:true,title:Text(url,maxLines:2,overflow:TextOverflow.ellipsis),trailing:IconButton(tooltip:'URLをコピー',onPressed:()=>Clipboard.setData(ClipboardData(text:url)),icon:const Icon(Icons.copy)))]),
-    TextFormField(key:ValueKey(('instruction',a.sourceEpoch)),initialValue:a.instruction,enabled:enabled,minLines:2,maxLines:4,maxLength:2000,decoration:const InputDecoration(labelText:'制作指示（任意）',border:InputBorder.none),onChanged:a.setInstruction),
-    if(selected!=null)Text('台本生成に選択中の素材内容資料を追加: ${selected['name']}（AI解析・未検証）'),
-    FilledButton.tonal(onPressed:services.openDock==null?null:()=>services.openDock!('資料画像検索'),child:const Text('資料画像検索を開く')),
-    LlmCard(ai:a,services:services),Text('話者 ${speech.cast.map((v)=>v?.name??"未選択").join(" / ")}'),
+     Text(avsMessage822(context,'gui.a413271ab80d6629')), Text(avsMessage822(context,'gui.099b69ad004c4f71')),
+    TextFormField(key:ValueKey(('url',a.sourceEpoch)),initialValue:a.url,enabled:enabled,maxLength:4096,decoration: InputDecoration(labelText:avsMessage822(context,'gui.10e66ba130bcc523'),border:InputBorder.none),onChanged:a.setUrl),
+    FilledButton.tonalIcon(onPressed:enabled&&a.url.trim().isNotEmpty?()=>a.fetch(services.jobs):null,icon:const Icon(Icons.download),label: Text(avsMessage822(context,'gui.ab632d77ab24ed76'))),
+    if(a.body.isNotEmpty)Text(a.fetchedUrl.isEmpty?avsMessage822(context,'gui.e54b095f5dd5a7e8'):avsFormat822(context,'format.8b7a6f956c9634cf',{'v1': (a.fetchedUrl).toString()})),
+    TextFormField(key:ValueKey(('title',a.sourceEpoch)),initialValue:a.title,enabled:enabled,maxLength:512,decoration: InputDecoration(labelText:avsMessage822(context,'gui.83254fff9ba12176'),border:InputBorder.none),onChanged:a.setTitle),
+    TextFormField(key:ValueKey(('body',a.sourceEpoch)),initialValue:a.body,enabled:enabled,minLines:4,maxLines:10,maxLength:60000,decoration: InputDecoration(labelText:avsMessage822(context,'gui.2ce64210b1d11f3a'),border:InputBorder.none),onChanged:a.setBody),
+    if(a.images.isNotEmpty)ExpansionTile(title:Text(avsFormat822(context,'ai.article.imageCandidates',{'count':a.images.length})),children:[for(final url in a.images)ListTile(dense:true,title:Text(url,maxLines:2,overflow:TextOverflow.ellipsis),trailing:IconButton(tooltip:avsMessage822(context,'gui.4343b399107114cd'),onPressed:()=>Clipboard.setData(ClipboardData(text:url)),icon:const Icon(Icons.copy)))]),
+    TextFormField(key:ValueKey(('instruction',a.sourceEpoch)),initialValue:a.instruction,enabled:enabled,minLines:2,maxLines:4,maxLength:2000,decoration: InputDecoration(labelText:avsMessage822(context,'gui.462b74a242130abc'),border:InputBorder.none),onChanged:a.setInstruction),
+    if(selected!=null)Text(avsFormat822(context,'ai.script.sourceNote',{'name':selected['name']})),
+    FilledButton.tonal(onPressed:services.openDock==null?null:()=>services.openDock!('資料画像検索'),child: Text(avsMessage822(context,'gui.2779095d1af81a07'))),
+    LlmCard(ai:a,services:services),Text(avsFormat822(context,'format.35928f169d60a59d',{'v1': (speech.cast.map((v)=>v?.name??"未選択").join(" / ")).toString()})),
     FilledButton.icon(onPressed:enabled&&llamaAvailable&&a.body.trim().isNotEmpty&&speech.cast.every((v)=>v!=null)?()async{
       final epoch=a.generation,revision=services.snapshot['revision'],body=a.body,title=a.title,instruction=a.instruction,url=a.url,cast=speech.cast.map((v)=>v?.key).join('|');
       if(!await llamaModelPresent()){if(!context.mounted||!await setupLlamaModel(context))return;}
       if(!context.mounted)return;final latest=DockServices.of(context);if(latest.ai!=a||a.generation!=epoch||latest.snapshot['revision']!=revision||a.busy||speech.generating||a.body!=body||a.title!=title||a.instruction!=instruction||a.url!=url||speech.cast.map((v)=>v?.key).join('|')!=cast)return;
       await a.generate(latest.jobs,speech,material:selected==null?null:materialContext(selected));
-    }:null,icon:const Icon(Icons.auto_awesome),label:const Text('台本を1回生成')),
-    if(a.draft.isNotEmpty)...[const Divider(),Text('台本候補 ${a.draft.length}発話（未反映）'),SelectableText(a.draft.map((t)=>'${String.fromCharCode(65+t.speaker)}: ${t.text}').join('\n')),
-      if(!a.canApply(speech))const Text('話者・会話が変化したか、処理中です。必要なら再生成してください。'),
-      FilledButton(onPressed:enabled&&a.canApply(speech)?()async{final candidate=a.draft;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('会話へ反映'),content:const Text('現在の発話を候補台本で置き換えます。音声生成はまだ実行しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('反映'))]));if(!context.mounted||ok!=true)return;if(identical(candidate,a.draft)&&a.apply(speech)){onApplied();}else{aiNotice(context,'台本または会話が変わりました');}}:null,child:const Text('確認した台本を会話編集へ反映'))],
-    for(final k in [articleJob,draftJob])if(services.jobs.get(k)?.active==true)TextButton.icon(onPressed:()=>services.jobs.cancel(k),icon:const Icon(Icons.stop_circle_outlined),label:const Text('中断')),
+    }:null,icon:const Icon(Icons.auto_awesome),label: Text(avsMessage822(context,'gui.5b001b58e077257d'))),
+    if(a.draft.isNotEmpty)...[const Divider(),Text(avsFormat822(context,'ai.script.draftCount',{'count':a.draft.length})),SelectableText(a.draft.map((t)=>'${String.fromCharCode(65+t.speaker)}: ${t.text}').join('\n')),
+      if(!a.canApply(speech)) Text(avsMessage822(context,'gui.b03a50c991e78087')),
+      FilledButton(onPressed:enabled&&a.canApply(speech)?()async{final candidate=a.draft;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.1dce5b9736aa2eef')),content: Text(avsMessage822(context,'gui.6501183f861aa40b')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.5e0e1efd1bae2265')))]));if(!context.mounted||ok!=true)return;if(identical(candidate,a.draft)&&a.apply(speech)){onApplied();}else{aiNotice(context,'台本または会話が変わりました');}}:null,child: Text(avsMessage822(context,'gui.6c85e6af3e65e946')))],
+    for(final k in [articleJob,draftJob])if(services.jobs.get(k)?.active==true)TextButton.icon(onPressed:()=>services.jobs.cancel(k),icon:const Icon(Icons.stop_circle_outlined),label: Text(avsMessage822(context,'gui.436dc09ad9b04fbf'))),
   ]);}
 }
 
@@ -69,14 +71,14 @@ Future<void> showAiEditSettings941(BuildContext context)=>showDialog<void>(conte
   final prefs=aiEditSettings941;
   return AlertDialog(title:const Text('AI'),content:SizedBox(width:450,child:ListenableBuilder(listenable:prefs,
     builder:(context,_)=>ListView(shrinkWrap:true,children:[
-      SwitchListTile(title:const Text('動画編集案を自動適用'),value:prefs.autoApply,onChanged:(v)=>prefs.update(()=>prefs.autoApply=v)),
-      SwitchListTile(title:const Text('登録済みの音楽・効果音を使う'),value:prefs.allowAudio,onChanged:(v)=>prefs.update(()=>prefs.allowAudio=v)),
-      if(prefs.autoApply)SwitchListTile(title:const Text('適用前に映像を検証'),value:prefs.review,onChanged:(v)=>prefs.update(()=>prefs.review=v)),
+      SwitchListTile(title:Text(avsMessage822(ctx,'gui.986bca8a2c26ff73')),value:prefs.autoApply,onChanged:(v)=>prefs.update(()=>prefs.autoApply=v)),
+      SwitchListTile(title:Text(avsMessage822(ctx,'gui.fc2e140f001b0f66')),value:prefs.allowAudio,onChanged:(v)=>prefs.update(()=>prefs.allowAudio=v)),
+      if(prefs.autoApply)SwitchListTile(title:Text(avsMessage822(ctx,'gui.a6d7d95109099081')),value:prefs.review,onChanged:(v)=>prefs.update(()=>prefs.review=v)),
       if(prefs.autoApply&&prefs.review)...[
-        if(visionDesktopAvailable457)SwitchListTile(title:const Text('視覚モデルで検証'),value:prefs.vision,onChanged:(v)=>prefs.update(()=>prefs.vision=v)),
-        SwitchListTile(title:const Text('検証結果から再計画'),value:prefs.refine,onChanged:(v)=>prefs.update(()=>prefs.refine=v)),
+        if(visionDesktopAvailable457)SwitchListTile(title:Text(avsMessage822(ctx,'gui.0580b8829fdba4fe')),value:prefs.vision,onChanged:(v)=>prefs.update(()=>prefs.vision=v)),
+        SwitchListTile(title:Text(avsMessage822(ctx,'gui.ac1bd5c76e533e80')),value:prefs.refine,onChanged:(v)=>prefs.update(()=>prefs.refine=v)),
       ],
-    ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]);
+    ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(avsMessage822(ctx,'gui.603bc62f3f34e958')))]);
 });
 
 class AiEditDock extends StatefulWidget {const AiEditDock({super.key});@override State<AiEditDock> createState()=>_AiEditDockState();}
@@ -126,7 +128,7 @@ class _AiEditDockState extends State<AiEditDock>{
     bool sameTargets(DockServices current,List<String> ids){final selected=selectedPlacements(current);return selected.length==ids.length&&selected.every((v)=>ids.contains(v['id']));}
     final slideTarget=slideTarget561(s),scope567=deckTargets567(s,instruction.text),deckRequest=deckRequest561(s,instruction.text)&&(!videoMode||!videoSupported||RegExp(r'スライド|プレゼン|PowerPoint|PPTX|\bslides?\b|\bdeck\b',caseSensitive:false).hasMatch(instruction.text));
     final storyRequest926=nodes.isEmpty&&s.items('nodes').isEmpty&&blankStoryRequest926(instruction.text);
-    final storyIntent926=instruction.text.trim();
+    final storyIntent926=avsLocalEditIntent(instruction.text);
     final storyCommand926=storyIntent926=='動画案を適用'||storyIntent926=='動画案を破棄';
     final readyStory926=storyboard926;
     final production925=videoSupported&&nodes.any((v)=>placementAsset(s,v)?['kind']=='video')&&isProductionRequest925(instruction.text);
@@ -186,7 +188,7 @@ class _AiEditDockState extends State<AiEditDock>{
     final allowCaption900=s.writable&&!s.playing&&!a.busy&&!captionBusy900&&cap900!=null;
     final validCaption900=allowCaption900&&pending900!=null&&pending900.draft==cap900&&pending900.rev==s.snapshot['revision']&&pending900.tick==s.snapshot['tick']&&pending900.epoch==s.raster?.controls.projectEpoch;
     final applicable=enabled&&p!=null&&p.id==(n?['id'])&&p.revision==s.snapshot['revision']&&p.tick==s.snapshot['tick'];
-    final localIntent923=instruction.text.trim();
+    final localIntent923=avsLocalEditIntent(instruction.text);
     final permissionCommand925=timelinePermissionCommand925(localIntent923);
 
     final localCommand923=const {'クリップ編集案を適用','クリップ編集案を破棄','カット案を適用','カット案を破棄','テロップ案を適用','テロップ案を破棄',
@@ -200,69 +202,69 @@ class _AiEditDockState extends State<AiEditDock>{
       highlightPreview,
       digestPreview,
       if(pendingBatch902!=null)Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        if(languageDraft903)const Text('ローカルAIの下書き'),
-        Text('まとめて編集：'+pendingBatch902.count.toString()+'件（未適用）'),
-        Text('動画：'+(nodes.length==1?(nodes.single['name']?.toString()??pendingBatch902.video.id):pendingBatch902.video.id)+' ／ '+pendingBatch902.video.summary),
-        if(batchPreview902!=null)for(final row in (batchPreview902!['changes'] as List).whereType<Map>())_agentChange437(row,batchRate902),
-        if(pendingBatch902.caption!=null)Text('テロップ：'+pendingBatch902.caption!+' ／ '+pendingBatch902.style.label+' ／ '+
-          (pendingBatch902.video.tick/batchRate902).toStringAsFixed(3)+' 秒から '+(pendingBatch902.captionDuration/batchRate902).toStringAsFixed(3)+' 秒（直下）'),
+        if(languageDraft903)Text(avsMessage822(context,'gui.8db32415a40245eb')),
+        Text(avsFormat822(context,'ai.batch.pending',{'count':pendingBatch902.count})),
+        Text(avsMessage822(context,'gui.436c465e2ea4625a')+(nodes.length==1?(nodes.single['name']?.toString()??pendingBatch902.video.id):pendingBatch902.video.id)+' ／ '+pendingBatch902.video.summary),
+        if(batchPreview902!=null)for(final row in (batchPreview902!['changes'] as List).whereType<Map>())_agentChange437(context,row,batchRate902),
+        if(pendingBatch902.caption!=null)Text(avsMessage822(context,'gui.e64e0c34b9ac5d67')+pendingBatch902.caption!+' ／ '+pendingBatch902.style.label+' ／ '+
+          (pendingBatch902.video.tick/batchRate902).toStringAsFixed(3)+avsMessage822(context,'gui.592fb0866c90c263')+(pendingBatch902.captionDuration/batchRate902).toStringAsFixed(3)+avsMessage822(context,'gui.3e611b04fe707e47')),
         if(pendingBatch902.speech!=null)...[
-          Text('読み上げ：'+pendingBatch902.speech!+' ／ '+(pendingBatch902.video.tick/batchRate902).toStringAsFixed(3)+' 秒から（'+
-            (pendingBatch902.folder==null?'直下':(s.items('nodes').where((v)=>v['id']==pendingBatch902.folder).firstOrNull?['name']?.toString()??'フォルダー'))+'）'),
+          Text(avsMessage822(context,'gui.744f1534bfa6fb86')+pendingBatch902.speech!+' ／ '+(pendingBatch902.video.tick/batchRate902).toStringAsFixed(3)+avsMessage822(context,'gui.005802e8d5237b15')+
+            (pendingBatch902.folder==null?avsMessage822(context,'gui.01b63eb6e3556d37'):(s.items('nodes').where((v)=>v['id']==pendingBatch902.folder).firstOrNull?['name']?.toString()??avsMessage822(context,'gui.541308c0ed0efca8')))+'）'),
           if(voice901!=null)DropdownButton<int>(isExpanded:true,value:slot901,
             items:[for(final slot in available901)DropdownMenuItem(value:slot,child:Text(cast901[slot]!.provider+' / '+cast901[slot]!.name,overflow:TextOverflow.ellipsis))],
             onChanged:batchBusy902?null:(slot){if(slot!=null)setState(()=>narrationSlot901=slot);})
-          else TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child:const Text('音声・会話で話者を設定')),
+          else TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child:Text(avsMessage822(context,'gui.6306c3d8ffeaacaf'))),
         ],
-        if(batchBusy902)...[const LinearProgressIndicator(),if(pendingBatch902.speech!=null)TextButton(onPressed:()=>s.jobs.cancel(speechJob),child:const Text('合成を中断'))],
-        if(!batchValid902&&!batchBusy902)const Text('選択・再生位置・配置先・話者を確認してください。変更後は指示を送り直してください。'),
-        const Text('「まとめて編集案を適用」または「まとめて編集案を破棄」と入力してください。'),
+        if(batchBusy902)...[const LinearProgressIndicator(),if(pendingBatch902.speech!=null)TextButton(onPressed:()=>s.jobs.cancel(speechJob),child:Text(avsMessage822(context,'gui.46be114f8406591c')))],
+        if(!batchValid902&&!batchBusy902) Text(avsMessage822(context,'gui.35f3af7e61b1cd08')),
+         Text(avsMessage822(context,'gui.8293dc4a21abec6d')),
       ]))),
       if(narrate901!=null)Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('読み上げの下書き・未配置'),
+        Text(avsMessage822(context,'gui.5d7c9fedab2865b2')),
         SelectableText(narrate901.text),
-        Text('配置：'+(narrate901.tick/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+' 秒 ／ '+
-          (narrate901.folder==null?'タイムライン直下':(s.items('nodes').where((v)=>v['id']==narrate901.folder).firstOrNull?['name']?.toString()??'フォルダー'))),
+        Text(avsMessage822(context,'gui.899d460662447c26')+(narrate901.tick/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+avsMessage822(context,'gui.fb76b640b72cd99f')+
+          (narrate901.folder==null?avsMessage822(context,'gui.15dce105e2d30e7f'):(s.items('nodes').where((v)=>v['id']==narrate901.folder).firstOrNull?['name']?.toString()??avsMessage822(context,'gui.541308c0ed0efca8')))),
         if(voice901!=null) DropdownButton<int>(isExpanded:true,value:slot901,
           items:[for(final slot in available901)DropdownMenuItem(value:slot,child:Text(cast901[slot]!.provider+' / '+cast901[slot]!.name,overflow:TextOverflow.ellipsis))],
           onChanged:narrationBusy901?null:(slot){if(slot!=null)setState(()=>narrationSlot901=slot);})
-        else TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child:const Text('音声・会話で話者を設定')),
+        else TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child:Text(avsMessage822(context,'gui.6306c3d8ffeaacaf'))),
         if(!narrationBusy901&&(narrate901.tick!=s.snapshot['tick']||narrate901.revision!=s.snapshot['revision']||
           narrate901.folder!=s.narrationFolder901||narrate901.projectEpoch!=s.raster?.controls.projectEpoch))
-          const Text('配置位置またはプロジェクトが変わりました。指示を送り直してください。'),
-        if(narrationBusy901)...[const LinearProgressIndicator(),TextButton(onPressed:()=>s.jobs.cancel(speechJob),child:const Text('合成を中断'))],
-        const Text('「読み上げ案を適用」または「読み上げ案を破棄」と入力してください。'),
+           Text(avsMessage822(context,'gui.46af727e343df63e')),
+        if(narrationBusy901)...[const LinearProgressIndicator(),TextButton(onPressed:()=>s.jobs.cancel(speechJob),child:Text(avsMessage822(context,'gui.46be114f8406591c')))],
+         Text(avsMessage822(context,'gui.b5c1e36cfe9a5773')),
       ]))),
       if(pending900!=null)Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('テロップの下書き・未適用'),
+        Text(avsMessage822(context,'gui.aa6c93345f677f36')),
         Text(pending900.text),
-        Text('開始 '+(pending900.tick/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+' 秒 ／ '+(pending900.duration/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+' 秒 ／ '+pending900.style.label),
-        if(!validCaption900&&!captionBusy900)const Text('再生位置やプロジェクトが変わりました。指示を送り直してください。'),
-        const Text('「テロップ案を適用」「テロップ案を破棄」「読み上げ原稿へ追記」と入力できます。'),
+        Text(avsMessage822(context,'gui.4fbe51574e390778')+(pending900.tick/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+avsMessage822(context,'gui.fb76b640b72cd99f')+(pending900.duration/((s.project['tick_rate'] as int?)??1000)).toStringAsFixed(3)+avsMessage822(context,'gui.fb76b640b72cd99f')+pending900.style.label),
+        if(!validCaption900&&!captionBusy900) Text(avsMessage822(context,'gui.6a272a8294f87e29')),
+         Text(avsMessage822(context,'gui.f94cada68f30c141')),
       ]))),
-      if(deckRequest&&deckNarrationRequested567(instruction.text))... [Text('ナレーション話者：${s.speech?.cast.whereType<SpeechVoice>().map((v)=>v.name).join(" / ")??"未設定"}'),TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child:const Text('共通音声・会話で話者を設定'))],
+      if(deckRequest&&deckNarrationRequested567(instruction.text))... [Text(avsFormat822(context,'format.9dbe3d74740524eb',{'v1': (s.speech?.cast.whereType<SpeechVoice>().map((v)=>v.name).join(" / ")??avsMessage822(context,'gui.ad7e1d8deb50265b')).toString()})),TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('音声・会話'),child: Text(avsMessage822(context,'gui.e915347a568093a5')))],
       for(final message in history)_editBubble(context,message.$1,message.$2),
       if(a.busy)const LinearProgressIndicator(),
       if(storyBusy926)const LinearProgressIndicator(),
       if(readyStory926!=null)Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(
         crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text('未適用の動画案：${readyStory926.prepared.draft['name']}'),
+          Text(avsFormat822(context,'ai.story.pending',{'name':readyStory926.prepared.draft['name']})),
           for(final (i,row) in (readyStory926.prepared.draft['scenes'] as List<Map<String,dynamic>>).indexed)...[
             Image.memory(readyStory926.prepared.frames[i],height:94,fit:BoxFit.contain),
-            Text('${i+1}. ${row['title']} ／ ${row['seconds']}秒'),
+            Text(avsFormat822(context,'ai.story.cardDuration',{'index':i+1,'title':row['title'],'seconds':row['seconds']})),
           ],
-          Text(readyStory926.prepared.audio==null?'無音':'ローカル生成BGM付き'),
-          Text(readyStory926.visual==null?'生成画像の寸法・不透明度・明暗を確認しました。視覚LLMは未使用です。':'視覚LLMの生成フレーム所見：${readyStory926.visual}'),
-          const Text('「動画案を適用」または「動画案を破棄」と入力してください。'),
+          Text(readyStory926.prepared.audio==null?avsMessage822(context,'gui.349e6a5d3078b3f1'):avsMessage822(context,'gui.3d127fb129b90ef1')),
+          Text(readyStory926.visual==null?avsMessage822(context,'gui.48dfbca47454e20f'):avsFormat822(context,'format.794b8e0ca8782192',{'v1': (readyStory926.visual).toString()})),
+           Text(avsMessage822(context,'gui.0d16c7086158f2b3')),
         ]))),
-      if(vp!=null)...[const Text('「クリップ編集案を適用」または「クリップ編集案を破棄」と入力できます。'),if(a.quickVideo899)const Text('定型編集の差分・未適用'),if(a.quickVideo899&&nodes.length==1)Text('対象：'+(nodes.single['name']?.toString()??vp.targets.single)),Text(vp.summary),if(a.videoPreview437!=null)...[Text('事前検証成功（${a.videoAttempts437}回目の計画）'),for(final row in (a.videoPreview437!['changes'] as List).whereType<Map>())_agentChange437(row,(s.project['tick_rate'] as int?)??1000)],FilledButton.tonalIcon(onPressed:validPlan(s,vp)&&llamaAvailable?()=>reviewPlan446(vp):null,icon:const Icon(Icons.fact_check_outlined),label:const Text('編集前後の映像を試験描画・AI評価')),if(a.reviewDecision447!=null)Text(a.reviewDecision447!),if(identical(a.reviewedPlan446,vp))...[_reviewResult446(a.reviewFrames446,a.reviewComment446??'',stale:!validPlan(s,vp),vision:a.reviewVision459)],if(a.quickVideo899)const Text('「カット案を適用」または「カット案を破棄」と入力してください。')else if(!timelineChat924)...[
-        FilledButton(onPressed:validPlan(s,vp)?()=>applyPlan(vp):null,child:const Text('編集を適用')),
-        TextButton(onPressed:a.busy?null:a.clearVideo435,child:const Text('計画を破棄'))]],
+      if(vp!=null)...[ Text(avsMessage822(context,'gui.2b707fd3ad45e13d')),if(a.quickVideo899)Text(avsMessage822(context,'gui.002bd0225d6e4342')),if(a.quickVideo899&&nodes.length==1)Text(avsMessage822(context,'gui.d762362fc42c4490')+(nodes.single['name']?.toString()??vp.targets.single)),Text(vp.summary),if(a.videoPreview437!=null)...[Text(avsFormat822(context,'ai.video.validationPassed',{'attempt':a.videoAttempts437})),for(final row in (a.videoPreview437!['changes'] as List).whereType<Map>())_agentChange437(context,row,(s.project['tick_rate'] as int?)??1000)],FilledButton.tonalIcon(onPressed:validPlan(s,vp)&&llamaAvailable?()=>reviewPlan446(vp):null,icon:const Icon(Icons.fact_check_outlined),label:Text(avsMessage822(context,'gui.2ab4eeeaa8109f07'))),if(a.reviewDecision447!=null)Text(a.reviewDecision447!),if(identical(a.reviewedPlan446,vp))...[_reviewResult446(context,a.reviewFrames446,a.reviewComment446??'',stale:!validPlan(s,vp),vision:a.reviewVision459)],if(a.quickVideo899) Text(avsMessage822(context,'gui.de610a0931b157ca'))else if(!timelineChat924)...[
+        FilledButton(onPressed:validPlan(s,vp)?()=>applyPlan(vp):null,child:Text(avsMessage822(context,'gui.544d27d1e92e9251'))),
+        TextButton(onPressed:a.busy?null:a.clearVideo435,child:Text(avsMessage822(context,'gui.d7bcb9c4533bd1db')))]],
       if(p!=null)...[const Divider(),
-        if(!applicable)const Text('選択・時間・編集履歴が変化したため適用できません。'),
-        FilledButton(onPressed:applicable?()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('変形提案を適用'),content:const Text('表示された変形だけを変更します。共通Undoで取り消せます。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('適用'))]));if(!context.mounted||ok!=true)return;final current=DockServices.of(context);if(!identical(a.proposal,p)||a.busy||!current.writable||current.playing){aiNotice(context,'編集状態が変わりました');return;}try{current.execute(p.command);a.clearProposal();}catch(e){aiNotice(context,e);}}:null,child:const Text('確認して適用')),TextButton(onPressed:a.busy?null:a.clearProposal,child:const Text('提案を破棄'))],
-      if(s.jobs.get(editJob)?.active==true)TextButton.icon(onPressed:()=>s.jobs.cancel(editJob),icon:const Icon(Icons.stop_circle_outlined),label:const Text('中断')),
-    ])),Padding(padding:const EdgeInsets.all(8),child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[Expanded(child:TextField(controller:instruction,enabled:(!a.busy||permission925)&&(!storyBusy926||permission925)&&!highlightChat.chatHighlightBusy923&&!savedEditBusy923&&!digestChat.chatWorking923,onChanged:(_)=>setState((){}),maxLength:2000,minLines:1,maxLines:5,decoration:InputDecoration(hintText:'編集指示を入力',filled:true,fillColor:Theme.of(context).colorScheme.surfaceContainerHigh,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),counterText:''))),IconButton.filled(tooltip:'送信',onPressed:!highlightChat.chatHighlightBusy923&&!savedEditBusy923&&!digestChat.chatWorking923&&!batchBusy902&&!preparingLanguage903&&!captionBusy900&&!narrationBusy901&&
+        if(!applicable)Text(avsMessage822(context,'gui.467250191ccc8cfb')),
+        FilledButton(onPressed:applicable?()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsMessage822(context,'gui.81306243925ea985')),content:Text(avsMessage822(context,'gui.e86edbf2618b3ff1')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]));if(!context.mounted||ok!=true)return;final current=DockServices.of(context);if(!identical(a.proposal,p)||a.busy||!current.writable||current.playing){aiNotice(context,'編集状態が変わりました');return;}try{current.execute(p.command);a.clearProposal();}catch(e){aiNotice(context,e);}}:null,child:Text(avsMessage822(context,'gui.1aa1ba18eb401911'))),TextButton(onPressed:a.busy?null:a.clearProposal,child:Text(avsMessage822(context,'gui.e132495dfe6a4b81')))],
+      if(s.jobs.get(editJob)?.active==true)TextButton.icon(onPressed:()=>s.jobs.cancel(editJob),icon:const Icon(Icons.stop_circle_outlined),label:Text(avsMessage822(context,'gui.9d00198bd8f6f216'))),
+    ])),Padding(padding:const EdgeInsets.all(8),child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[Expanded(child:TextField(controller:instruction,enabled:(!a.busy||permission925)&&(!storyBusy926||permission925)&&!highlightChat.chatHighlightBusy923&&!savedEditBusy923&&!digestChat.chatWorking923,onChanged:(_)=>setState((){}),maxLength:2000,minLines:1,maxLines:5,decoration:InputDecoration(hintText:avsMessage822(context,'gui.a2404032dd8cfffb'),filled:true,fillColor:Theme.of(context).colorScheme.surfaceContainerHigh,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),counterText:''))),IconButton.filled(tooltip:avsMessage822(context,'gui.5ca1a42055c26820'),onPressed:!highlightChat.chatHighlightBusy923&&!savedEditBusy923&&!digestChat.chatWorking923&&!batchBusy902&&!preparingLanguage903&&!captionBusy900&&!narrationBusy901&&
         (permissionCommand925!=null?(permissionCommand925==false||!a.busy&&!storyBusy926):storyCommand926||storyRequest926?(!storyBusy926&&!a.busy&&!s.playing&&s.writable):localCommand923?(!a.busy):digestRequest923!=null||savedEditRequest923!=null||highlightRequest923!=null?!a.busy:requestLanguage903?(batchReady902&&a.batchLlamaAvailable903&&instruction.text.trim().isNotEmpty):requestBatch902?batchReady902:narrationRequest901!=null?canStage901:((captionRequest900!=null&&allowCaption900)||(s.writable&&!s.playing&&!a.busy&&(quick!=null||quickError!=null))||(enabled&&llamaAvailable)))?()async{
         if(permissionCommand925!=null){
           setState((){permission925=permissionCommand925;permissionEpoch925++;instruction.clear();
@@ -324,7 +326,7 @@ class _AiEditDockState extends State<AiEditDock>{
           return;
         }
         if(localCommand923){
-          setState((){history.add((localIntent923,true));if(history.length>30)history.removeAt(0);instruction.clear();});
+          setState((){history.add((instruction.text.trim(),true));if(history.length>30)history.removeAt(0);instruction.clear();});
           void reply(String text){if(mounted)setState(()=>history.add((text,false)));}
           try{
             switch(localIntent923){
@@ -332,26 +334,26 @@ class _AiEditDockState extends State<AiEditDock>{
                 if(vp==null||!validPlan(s,vp))throw StateError('有効なクリップ編集案がありません。');
                 applyPlan(vp);
               case 'クリップ編集案を破棄':
-                a.clearVideo435();reply('クリップ編集案を破棄しました。');
+                a.clearVideo435();reply(avsMessage822(context,'ai.reply.ff134b7acc'));
               case 'カット案を適用':
                 if(vp==null||!a.quickVideo899||!validPlan(s,vp))throw StateError('現在の対象と位置に合うカット案がありません。');
                 applyPlan(vp);
               case 'カット案を破棄':
                 if(a.quickVideo899)a.clearVideo435();
-                reply('カット案を破棄しました。');
+                reply(avsMessage822(context,'ai.reply.e12bee8e82'));
               case 'テロップ案を適用':
                 if(!validCaption900)throw StateError('現在の位置に合うテロップ案がありません。');
                 setState(()=>captionBusy900=true);
                 try{await createCaption900(context,pending900.text,pending900.duration,pending900.style);
                   if(mounted)setState(()=>captionPending900=null);
-                  reply('テロップをタイムラインに追加しました。');
+                  reply(avsMessage822(context,'ai.reply.2353a0a1d7'));
                 }finally{if(mounted)setState(()=>captionBusy900=false);}
               case 'テロップ案を破棄':
-                setState(()=>captionPending900=null);reply('テロップ案を破棄しました。');
+                setState(()=>captionPending900=null);reply(avsMessage822(context,'ai.reply.3c8b266060'));
               case '読み上げ原稿へ追記':
                 if(!validCaption900||s.speech==null||s.openDock==null)throw StateError('追加できるテロップ案がありません。');
                 if(!s.speech!.addTurn(0,text:pending900.text))throw StateError('読み上げ原稿に追加できません。');
-                s.openDock!('音声・会話');reply('既存原稿はそのまま、読み上げ原稿へ追記しました。');
+                s.openDock!('音声・会話');reply(avsMessage822(context,'ai.reply.5c1511b26e'));
               case 'このテロップの読み上げ案を作る':
                 if(!validCaption900||!canStage901)throw StateError('有効なテロップ案がありません。');
                 setState(()=>narrationPending901=NarrationDraft901(pending900.text,pending900.rev,pending900.tick,s.narrationFolder901,pending900.epoch));
@@ -360,24 +362,24 @@ class _AiEditDockState extends State<AiEditDock>{
                 setState(()=>narrationBusy901=true);
                 try{await s.applyNarration901!(narrate901,voice901);
                   if(mounted)setState(()=>narrationPending901=null);
-                  reply('読み上げを共通タイムラインに配置しました。');
+                  reply(avsMessage822(context,'ai.reply.9716961317'));
                 }finally{if(mounted)setState(()=>narrationBusy901=false);}
               case '読み上げ案を破棄':
-                setState(()=>narrationPending901=null);reply('読み上げ案を破棄しました。');
+                setState(()=>narrationPending901=null);reply(avsMessage822(context,'ai.reply.ae04087cb5'));
               case 'まとめて編集案を適用':
                 if(!batchValid902)throw StateError('現在の素材・位置・話者に合うまとめて編集案がありません。');
                 setState(()=>batchBusy902=true);
                 try{await s.applyEditBatch902!(pendingBatch902,voice901);
                   if(mounted)setState((){batch902=null;batchPreview902=null;});
-                  reply('まとめて編集を適用しました。Undoでまとめて取り消せます。');
+                  reply(avsMessage822(context,'ai.reply.6518954aff'));
                 }finally{if(mounted)setState(()=>batchBusy902=false);}
               case 'まとめて編集案を破棄':
-                setState((){batch902=null;batchPreview902=null;});reply('まとめて編集案を破棄しました。');
+                setState((){batch902=null;batchPreview902=null;});reply(avsMessage822(context,'ai.reply.ea998eaa19'));
               case '音声合成を中断':
                 s.jobs.cancel(speechJob);
             }
-          }on ProductionCancelled{reply('編集中の変更を適用せず、中断しました。');}
-          catch(e){reply('適用できませんでした：$e');}
+          }on ProductionCancelled{reply(avsMessage822(context,'ai.reply.3d31f33258'));}
+          catch(e){reply(avsFormat822(context,'ai.reply.applyError',{'detail':avsDiagnostic822(context,e.toString())}));}
           return;
         }
         if(digestRequest923!=null){
@@ -511,22 +513,65 @@ class _AiEditDockState extends State<AiEditDock>{
 }
 Widget _editBubble(BuildContext context,String message,bool user){final c=Theme.of(context).colorScheme;return Align(alignment:user?Alignment.centerRight:Alignment.centerLeft,child:Card(color:user?c.primaryContainer:c.surfaceContainerHigh,child:Padding(padding:const EdgeInsets.all(12),child:SelectableText(message,style:TextStyle(color:user?c.onPrimaryContainer:c.onSurface)))));}
 
-Widget _agentChange437(Map row,int rate){
+Widget _agentChange437(BuildContext context,Map row,int rate){
  final before=row['before'] as Map?,after=row['after'] as Map?;
- String time(Map? value,String k)=>value==null?'—':'${((value[k] as num)/rate).toStringAsFixed(3)}秒';
- return Card(child:ListTile(title:Text('${(after??before)?['name']??"素材"}'),subtitle:Text('開始 ${time(before,"start")} → ${time(after,"start")}\n長さ ${time(before,"duration")} → ${time(after,"duration")}\n素材開始 ${time(before,"source_in")} → ${time(after,"source_in")}\nレーン ${before?["lane_name"]??before?["lane"]??"なし"} → ${after?["lane_name"]??after?["lane"]??"なし"}\n速度・フェード ${before?["media"]??"既定"} → ${after?["media"]??"既定"}\n変形 ${before?["transform"]??"—"} → ${after?["transform"]??"—"}\nキーフレーム ${_agentKeys441(before,rate)} → ${_agentKeys441(after,rate)}\n表示 ${before?["visible"]??"—"} → ${after?["visible"]??"—"}\nレーン音量 ${before?["lane_gain"]??"—"} → ${after?["lane_gain"]??"—"}')));
+ final ui=AvsUi822.of(context);
+ String time(Map? value,String k)=>value==null?'—':ui.message('ai.preview.seconds',{'value':((value[k] as num)/rate).toStringAsFixed(3)});
+ String pair(String id,Object? first,Object? second)=>ui.message(id,{'before':first,'after':second});
+ final none=ui.message('ai.preview.none'),defaultValue=ui.message('ai.preview.default');
+ return Card(child:ListTile(title:Text((after??before)?['name']?.toString()??ui.message('ai.preview.media')),subtitle:Text([
+   pair('ai.preview.changeStart',time(before,'start'),time(after,'start')),
+   pair('ai.preview.changeDuration',time(before,'duration'),time(after,'duration')),
+   pair('ai.preview.changeSourceIn',time(before,'source_in'),time(after,'source_in')),
+   pair('ai.preview.changeTrack',before?['lane_name']??before?['lane']??none,after?['lane_name']??after?['lane']??none),
+   pair('ai.preview.changeTiming',before?['media']??defaultValue,after?['media']??defaultValue),
+   pair('ai.preview.changeTransform',before?['transform']??'—',after?['transform']??'—'),
+   pair('ai.preview.changeKeys',_agentKeys441(ui,before,rate),_agentKeys441(ui,after,rate)),
+   pair('ai.preview.changeVisible',before?['visible']??'—',after?['visible']??'—'),
+   pair('ai.preview.changeGain',before?['lane_gain']??'—',after?['lane_gain']??'—'),
+ ].join('\n'))));
 }
 
-String _agentKeys441(Map? node,int rate){
- final raw=node?['transform_keys'];if(raw is! List||raw.isEmpty)return 'なし';
- final rows=raw.whereType<Map>().take(8).map((k){final t=k['tick'],channels=k['channels'],transform=k['transform'];final active=channels is List?channels:const ['x','y','scale_x','scale_y','rotation','opacity'];
-  final values=active.map((c){final v=transform is Map?(transform[c]??(c=='scale_x'||c=='scale_y'?transform['scale']:null)):null;return '$c=${v is num?v.toStringAsFixed(3):"?"}';}).join('/');
-  final ease=(k['ease_out'] as List?)??const [];return '${t is num?(t/rate).toStringAsFixed(3):"?"}秒 $values${ease.isEmpty?"":" $ease"}';}).join('、');
- return '$rows${raw.length>8?" …（全${raw.length}件）":""}（素材時間）';
+String _agentKeys441(AvsUi822 ui,Map? node,int rate){
+ final raw=node?['transform_keys'];if(raw is! List||raw.isEmpty)return ui.message('ai.preview.none');
+ final rows=raw.whereType<Map>().take(8).map((k){
+  final t=k['tick'],channels=k['channels'],transform=k['transform'];
+  final active=channels is List?channels:const ['x','y','scale_x','scale_y','rotation','opacity'];
+  final values=active.map((c){
+   final v=transform is Map?(transform[c]??(c=='scale_x'||c=='scale_y'?transform['scale']:null)):null;
+   return '$c='+(v is num?v.toStringAsFixed(3):'?');
+  }).join('/');
+  final ease=(k['ease_out'] as List?)??const [];
+  return ui.message('ai.preview.seconds',{'value':t is num?(t/rate).toStringAsFixed(3):'?'})+' '+values+(ease.isEmpty?'':' '+ease.toString());
+ }).join(ui.message('ai.preview.keySep'));
+ return ui.message('ai.preview.keyTiming',{'rows':rows,'total':raw.length>8?ui.message('ai.preview.keyTotal',{'count':raw.length}):''});
 }
 
-Widget _reviewResult446(List<ReviewPair446> pairs,String comment,{required bool stale,List<Map<String,dynamic>> vision=const []}){
+Widget _reviewResult446(BuildContext context,List<ReviewPair446> pairs,String comment,{required bool stale,List<Map<String,dynamic>> vision=const []}){
+ final ui=AvsUi822.of(context);
  String pct(Object? v)=>v==null?'—':'$v%';
- Widget frame(String label,ReviewFrame446 f)=>Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label),AspectRatio(aspectRatio:16/9,child:ColoredBox(color:Colors.black,child:f.png==null?const Center(child:Text('空白',style:TextStyle(color:Colors.white))):Image.memory(f.png!,fit:BoxFit.contain))),Text('素材 ${f.metrics['layers']} / 暗部 ${pct(f.metrics['dark_pct'])} / 明部 ${pct(f.metrics['bright_pct'])}',style:const TextStyle(fontSize:11))]));
- return Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text(stale?'評価結果（現在の編集状態とは不一致）':'映像の技術評価'),Text(vision.isEmpty?'静止画サンプルのみ。暗部・空白は演出の場合があります。視覚理解や音声評価ではありません。':'技術測定と視覚説明（最大2時点）。全編・動き・音声の評価ではありません。'),if(vision.isNotEmpty)ExpansionTile(title:const Text('視覚解析の根拠（未検証）'),children:[for(final v in vision)ListTile(title:Text('${v["seconds"]}秒・${v["side"]=="before"?"変更前":"変更後"}'),subtitle:Text('${v["text"]}\n推論経路: ${v["backend460"]??"cpu"}（mmproj ${v["backend460"]=="metal"?"Metal":"CPU"}）'))]),SelectableText(comment),for(final p in pairs)...[const Divider(),Text('${p.seconds.toStringAsFixed(3)}秒（タイムライン絶対時刻）'),Row(crossAxisAlignment:CrossAxisAlignment.start,children:[frame('変更前',p.before),const SizedBox(width:4),frame('変更後',p.after)])]])));
+ Widget frame(String label,ReviewFrame446 f)=>Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   Text(label),
+   AspectRatio(aspectRatio:16/9,child:ColoredBox(color:Colors.black,child:f.png==null?
+     Center(child:Text(ui.message('ai.review.blank'),style:const TextStyle(color:Colors.white))):
+     Image.memory(f.png!,fit:BoxFit.contain))),
+   Text(ui.message('ai.review.metrics',{'layers':f.metrics['layers'],'dark':pct(f.metrics['dark_pct']),'bright':pct(f.metrics['bright_pct'])}),style:const TextStyle(fontSize:11)),
+ ]));
+ final before=ui.message('ai.review.before'),after=ui.message('ai.review.after');
+ return Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+   Text(ui.message(stale?'ai.review.stale':'ai.review.heading')),
+   Text(ui.message(vision.isEmpty?'ai.review.samples':'ai.review.visionSamples')),
+   if(vision.isNotEmpty)ExpansionTile(title:Text(ui.message('ai.review.visionEvidence')),children:[
+     for(final v in vision)ListTile(
+       title:Text(ui.message('ai.review.frameTime',{'seconds':v['seconds'],'side':v['side']=='before'?before:after})),
+       subtitle:Text(ui.message('ai.review.inference',{'comment':v['text'],'backend':v['backend460']??'cpu','projection':v['backend460']=='metal'?'Metal':'CPU'})),
+     ),
+   ]),
+   SelectableText(comment),
+   for(final p in pairs)...[
+    const Divider(),Text(ui.message('ai.review.timelineTime',{'seconds':p.seconds.toStringAsFixed(3)})),
+    Row(crossAxisAlignment:CrossAxisAlignment.start,children:[frame(before,p.before),const SizedBox(width:4),frame(after,p.after)]),
+   ],
+ ])));
 }
+

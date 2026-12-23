@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'jizura_mv833.dart';
 import 'jizura_preview829.dart';
 import 'media_analysis_metadata555.dart';
@@ -81,7 +82,7 @@ class _PlayViewDockState extends State<PlayViewDock>{
         tool(Icons.select_all,'範囲選択：ドラッグで複数素材を選択',editable&&!inspect&&!painting?()=>changeMode(()=>rangeMode=!rangeMode):null,selected:rangeMode),
         tool(Icons.transform,'素材・姿勢編集',selected==null||s.openDock==null?null:()=>s.openDock!('素材・姿勢編集')),
         widget.options,
-        SizedBox(width:96,child:Text(s.transport.preparingAudio?'音声準備中…':'${(s.transport.tick/s.transport.rate).toStringAsFixed(3)} s',maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.bodySmall)),
+        SizedBox(width:96,child:Text(s.transport.preparingAudio?avsMessage822(context,'gui.18f4aa3c2b75228b'):'${(s.transport.tick/s.transport.rate).toStringAsFixed(3)} s',maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.bodySmall)),
       ]);
     }
     return controls==null?buildControls():ListenableBuilder(listenable:controls,builder:(_,__)=>buildControls());
@@ -177,12 +178,12 @@ class _PlayViewDockState extends State<PlayViewDock>{
                 child:Row(mainAxisSize:MainAxisSize.min,children:[
                   Padding(padding:const EdgeInsets.only(left:9),
                     child:Text(rigidPreviewVisible882(s.snapshot,s.transport.tick)
-                        ?'剛体プレビュー（未ベイク）':'剛体プレビュー範囲外',
+                        ?avsMessage822(context,'gui.39e41b353116112b'):avsMessage822(context,'gui.a31f30897981e0a9'),
                       style:TextStyle(color:Theme.of(context).colorScheme.onInverseSurface))),
                   IconButton(
                     key:const ValueKey('play-rigid-draft-clear882'),
                     iconSize:16,
-                    tooltip:'剛体プレビューを終了',
+                    tooltip:avsMessage822(context,'gui.7c613d93d776b0da'),
                     color:Theme.of(context).colorScheme.onInverseSurface,
                     visualDensity:VisualDensity.compact,
                     onPressed:s.busy?null:()=>s.command({'op':'clear_scene_rigid_preview882'}),

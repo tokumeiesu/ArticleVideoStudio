@@ -182,8 +182,8 @@ class _AvsAppState extends State<AvsApp>{
         Text(t('表示言語'),style:Theme.of(ctx).textTheme.titleMedium),
         DropdownButton<AvsLanguage822>(key:const ValueKey('avs-display-language'),value:language,isExpanded:true,items:[
           DropdownMenuItem(value:AvsLanguage822.system,child:Text(t('端末設定に合わせる'))),
-          const DropdownMenuItem(value:AvsLanguage822.japanese,child:Text('日本語')),
-          const DropdownMenuItem(value:AvsLanguage822.english,child:Text('English')),
+           for(final choice in AvsLanguage822.values.skip(1))
+             DropdownMenuItem(value:choice,child:Text(choice.displayName)),
         ],onChanged:(v){if(v!=null)update(()=>apply(newLanguage:v));}),
         const Divider(height:28),
         ListTile(leading:const Icon(Icons.system_update_alt),title:Text(t('環境の導入・検証')),subtitle:Text(t('全機能共通の自動セットアップ')),trailing:const Icon(Icons.chevron_right),onTap:()=>showEnvironmentSetup(ctx,jobs:jobs)),
@@ -245,7 +245,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   final Map<String,Map<String,PreviewViewSettings>> previewViews={};
   PreviewViewSettings previewView(String name)=>previewViews[preset]?[name]??const PreviewViewSettings();
   void changePreviewView(String name,PreviewViewSettings value)=>layoutChange(()=>previewViews.putIfAbsent(preset,()=>{})[name]=value);
-  Widget previewOptions(String name)=>PopupMenuButton<String>(tooltip:'このプレビューの表示設定',icon:const Icon(Icons.tune),onSelected:(v){final current=previewView(name);changePreviewView(name,v=='gpu'?current.copyWith(preferGpu:!current.preferGpu):v=='hints'?current.copyWith(showHints:!current.showHints):const PreviewViewSettings());},itemBuilder:(_)=>[CheckedPopupMenuItem(value:'gpu',checked:previewView(name).preferGpu,child:const Text('GPUを優先（画像のみの場合）')),CheckedPopupMenuItem(value:'hints',checked:previewView(name).showHints,child:const Text('操作ガイドを表示')),const PopupMenuItem(value:'reset',child:Text('この表示設定を初期化'))]);
+  Widget previewOptions(String name)=>PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.e1ff2947fca28f05'),icon:const Icon(Icons.tune),onSelected:(v){final current=previewView(name);changePreviewView(name,v=='gpu'?current.copyWith(preferGpu:!current.preferGpu):v=='hints'?current.copyWith(showHints:!current.showHints):const PreviewViewSettings());},itemBuilder:(_)=>[CheckedPopupMenuItem(value:'gpu',checked:previewView(name).preferGpu,child: Text(avsMessage822(context,'gui.b310f441b7fc4f9a'))),CheckedPopupMenuItem(value:'hints',checked:previewView(name).showHints,child: Text(avsMessage822(context,'gui.581736342d880cf2'))), PopupMenuItem(value:'reset',child:Text(avsMessage822(context,'gui.886cb6ee76542cc4')))]);
   TimelineViewSettings get timelineView=>timelineSettings('タイムライン');
   final Map<String,int> columnSettings={}; final Map<String,double> heightSettings={};
   bool profileReady=false; Timer? layoutTimer; String? pendingLayout; Future<void> layoutWrite=Future.value();
@@ -339,15 +339,15 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(mounted)setState((){showTimelineMarkers843=readMarkerVisibility843(data);showSceneKeys846=data['hideSceneKeys846']!=true;timelineFolderScopes.clear();timelineFolderScopes.addAll(retainedFolderScopes??const <(String,String),String>{});gesture=null;gesturePlacement=null;floatingLayouts.clear();floatingLayouts.addAll(floats);inactiveSplits.clear();inactiveSplits.addAll(rawInactive.cast<String>());splitLayouts.clear();splitLayouts.addAll(splits);dockWidths.clear();dockWidths.addAll(widths);layouts.clear();layouts.addAll(next);dockSizes.clear();dockSizes.addAll(sizes);timelineDockViews.clear();timelineDockViews.addAll({for(final e in prefs.entries)(e.key,'タイムライン'):e.value});previewViews.clear();previewViews.addAll(previewPrefs);poolViews.clear();poolViews.addAll(poolPrefs);columnSettings.clear();columnSettings.addAll(cols);heightSettings.clear();heightSettings.addAll(heights);dockContentKeys.clear();dockLayerKey=GlobalKey<FloatingDockLayerState>();gesture=null;preset=data['preset'] as String;});
   }
   Future<void> addWorkspace()async{if(layouts.length>=maxWorkspaceCount){setState(()=>error='ワークスペースは最大40件です');return;}final name=await ask('ワークスペース名','新規ワークスペース');if(name==null||!mounted)return;try{final n=checkedWorkspaceName(name.trim());if(layouts.containsKey(n))throw const FormatException('同名のワークスペースがあります');layoutChange((){layouts[n]=[];preset=n;gesture=null;});}catch(e){setState(()=>error=e.toString());}}
-  Future<void> resetWorkspaceProfile()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('初期配置へ戻す'),content:const Text('ユーザー追加ワークスペースとドック配置・表示設定を初期化します。プロジェクトや登録済み外部ドックは変更しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('初期化'))]));if(ok!=true||!mounted)return;layoutChange((){layouts.clear();layouts.addAll(freshWorkspaces());floatingLayouts.clear();showTimelineMarkers843=false;splitLayouts.clear();splitLayouts.addAll(freshDefaultTrees());inactiveSplits.clear();dockSizes.clear();dockWidths.clear();timelineDockViews.clear();previewViews.clear();poolViews.clear();columnSettings.clear();heightSettings.clear();dockContentKeys.clear();timelineFolderScopes.clear();preset='編集';gesture=null;gesturePlacement=null;});}
+  Future<void> resetWorkspaceProfile()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.3b91bf752fb35ae3')),content: Text(avsMessage822(context,'gui.16f3b1686f880429')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.1a7caec234151169')))]));if(ok!=true||!mounted)return;layoutChange((){layouts.clear();layouts.addAll(freshWorkspaces());floatingLayouts.clear();showTimelineMarkers843=false;splitLayouts.clear();splitLayouts.addAll(freshDefaultTrees());inactiveSplits.clear();dockSizes.clear();dockWidths.clear();timelineDockViews.clear();previewViews.clear();poolViews.clear();columnSettings.clear();heightSettings.clear();dockContentKeys.clear();timelineFolderScopes.clear();preset='編集';gesture=null;gesturePlacement=null;});}
   Future<void> resetCurrentWorkspace()async{
     final name=preset,defaults=workspaceDefaults[name];if(defaults==null)return;
-    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('$name の初期配置に戻す'),content:const Text('このワークスペースのドック配置だけを初期化します。プロジェクトと他のワークスペースは変更しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('初期化'))]));
+    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(ctx,'workspace.reset.confirmTitle',{'name':name})),content: Text(avsMessage822(context,'gui.b678d87b00c2574f')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.1a7caec234151169')))]));
     if(ok!=true||!mounted||preset!=name)return;
     layoutChange((){layouts[name]=List.of(defaults);floatingLayouts.remove(name);splitLayouts.remove(name);final tree=defaultWorkspaceTree(name);if(tree!=null)splitLayouts[name]=tree;inactiveSplits.remove(name);dockSizes.remove(name);dockWidths.remove(name);columnSettings.remove(name);heightSettings.remove(name);dockLayerKey=GlobalKey<FloatingDockLayerState>();});
   }
   Future<void> importWorkspace()=>guarded(()async{final f=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'AVS workspace JSON',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);if(f==null||!mounted)return;if(await f.length()>maxProfileBytes)throw const FormatException('ファイル上限');final b=WorkspaceBundle.parse(jsonDecode(await f.readAsString()),dockNames);if(layouts.length>=maxWorkspaceCount||layouts.containsKey(b.name))throw const FormatException('同名またはワークスペース数上限');if(!mounted)return;checkRelayBatch(b.manifests);replaceRelayRegistry({...externalManifests,for(final m in b.manifests)(m['id'] as String):m});layoutChange((){layouts[b.name]=List.of(b.docks);floatingLayouts[b.name]=List.of(b.floating);splitLayouts[b.name]=b.tree;timelineDockViews[(b.name,'タイムライン')]=b.timeline;previewViews[b.name]=Map.of(b.previews);poolViews[b.name]=b.pool;columnSettings[b.name]=b.columns;heightSettings[b.name]=b.height;dockSizes[b.name]=Map.of(b.sizes);dockWidths[b.name]=Map.of(b.widths);if(!b.split)inactiveSplits.add(b.name);preset=b.name;gesture=null;});});
-  Future<void> exportWorkspace()=>guarded(()async{final names=layouts[preset]!;final b=WorkspaceBundle(preset,List.of(names),DockNode.sync(splitLayouts[preset]??DockNode.initial(docked,columns),docked),List.of(floating),timelineView,previews:previewViews[preset]??const {},pool:poolView,manifests:[for(final id in names)if(externalManifests.containsKey(id))externalManifests[id]!],columns:columns,height:dockHeight,sizes:{for(final e in (dockSizes[preset]??<String,double>{}).entries)if(names.contains(e.key))e.key:e.value},widths:{for(final e in (dockWidths[preset]??<String,double>{}).entries)if(names.contains(e.key))e.key:e.value},split:splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset));final root=Directory('${(await applicationDataRoot()).path}/exports');await root.create(recursive:true);final f=File('${root.path}/workspace-${DateTime.now().microsecondsSinceEpoch}.json');await f.writeAsString(jsonEncode(b.toJson()),flush:true);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText('書き出し: ${f.path}')));});
+  Future<void> exportWorkspace()=>guarded(()async{final names=layouts[preset]!;final b=WorkspaceBundle(preset,List.of(names),DockNode.sync(splitLayouts[preset]??DockNode.initial(docked,columns),docked),List.of(floating),timelineView,previews:previewViews[preset]??const {},pool:poolView,manifests:[for(final id in names)if(externalManifests.containsKey(id))externalManifests[id]!],columns:columns,height:dockHeight,sizes:{for(final e in (dockSizes[preset]??<String,double>{}).entries)if(names.contains(e.key))e.key:e.value},widths:{for(final e in (dockWidths[preset]??<String,double>{}).entries)if(names.contains(e.key))e.key:e.value},split:splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset));final root=Directory('${(await applicationDataRoot()).path}/exports');await root.create(recursive:true);final f=File('${root.path}/workspace-${DateTime.now().microsecondsSinceEpoch}.json');await f.writeAsString(jsonEncode(b.toJson()),flush:true);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText(avsFormat822(context,'format.9d40e03f45bdb5b9',{'v1': (f.path).toString()}))));});
   void checkRelayBatch(Iterable<Json> values){final additions=<String>{};for(final m in values){final id=m['id'] as String;final existing=externalManifests[id];if(existing!=null&&jsonEncode(existing)!=jsonEncode(m))throw const FormatException('外部ドックIDが競合');if(existing==null)additions.add(id);}if(externalManifests.length+additions.length>63)throw const FormatException('外部ドック数上限');}
   void replaceRelayRegistry(Map<String,Json> manifests){
     edits.execute({'op':'replace_external_docks','manifests':manifests.values.toList()});
@@ -358,7 +358,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final source=preset;
     String? name;
     if(action=='delete'){
-      final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('ワークスペースを削除'),content:Text('「$source」の配置・表示設定を削除します。プロジェクトや素材は変更しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('削除'))]));
+      final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.a0dbbbb48cb8a344')),content:Text(avsFormat822(ctx,'workspace.remove.confirmBody',{'name':source})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.8deafb711f09a3a2')))]));
       if(ok!=true||!mounted)return;
     }else{
       name=await ask(action=='duplicate'?'複製先の名前':'新しいワークスペース名',action=='duplicate'?'$source コピー':source);
@@ -377,7 +377,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final ordered=dropWorkspaceTab(layouts,source,target);
     layoutChange((){layouts.clear();layouts.addAll(ordered);});
   }
-  Widget workspaceMenu()=>PopupMenuButton<String>(tooltip:'ワークスペース追加・設定',icon:const Icon(Icons.add),onSelected:(v){switch(v){case 'add':addWorkspace();break;case 'moveLeft':moveActiveWorkspace(-1);break;case 'moveRight':moveActiveWorkspace(1);break;case 'duplicate':manageWorkspace('duplicate');break;case 'rename':manageWorkspace('rename');break;case 'delete':manageWorkspace('delete');break;case 'import':importWorkspace();break;case 'export':exportWorkspace();break;case 'resetCurrent':resetCurrentWorkspace();break;case 'reset':resetWorkspaceProfile();break;case 'columns1':case 'columns2':case 'columns3':case 'columns4':layoutChange(()=>columns=int.parse(v.substring(7)));break;case 'sizes':layoutChange((){dockSizes.remove(preset);dockWidths.remove(preset);});break;}},itemBuilder:(_)=>[const PopupMenuItem(value:'add',child:Text('名前を付けて追加')),PopupMenuItem(value:'duplicate',enabled:layouts.length<maxWorkspaceCount,child:const Text('現在の配置を複製')),PopupMenuItem(value:'rename',enabled:!workspaceDefaults.containsKey(preset),child:const Text('名前を変更')),PopupMenuItem(value:'delete',enabled:!workspaceDefaults.containsKey(preset),child:const Text('現在のワークスペースを削除')),PopupMenuItem(value:'moveLeft',enabled:presets.indexOf(preset)>0,child:const ListTile(dense:true,leading:Icon(Icons.arrow_back),title:Text('タブを左へ移動'))),PopupMenuItem(value:'moveRight',enabled:presets.indexOf(preset)<presets.length-1,child:const ListTile(dense:true,leading:Icon(Icons.arrow_forward),title:Text('タブを右へ移動'))),const PopupMenuDivider(),PopupMenuItem(value:'import',child:Text('ワークスペースを取り込む')),PopupMenuItem(value:'export',child:Text('ワークスペースを書き出す')),for(final n in [1,2,3,4])CheckedPopupMenuItem(value:'columns$n',checked:columns==n,child:Text('ドック列 $n')),PopupMenuItem(value:'sizes',child:Text('個別サイズ解除')),PopupMenuItem(value:'resetCurrent',enabled:workspaceDefaults.containsKey(preset),child:Text('現在のワークスペースを初期配置に戻す')),PopupMenuItem(value:'reset',child:Text('全ワークスペースを初期配置に戻す'))]);
+  Widget workspaceMenu()=>PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.3cdc37ec03ed1183'),icon:const Icon(Icons.add),onSelected:(v){switch(v){case 'add':addWorkspace();break;case 'moveLeft':moveActiveWorkspace(-1);break;case 'moveRight':moveActiveWorkspace(1);break;case 'duplicate':manageWorkspace('duplicate');break;case 'rename':manageWorkspace('rename');break;case 'delete':manageWorkspace('delete');break;case 'import':importWorkspace();break;case 'export':exportWorkspace();break;case 'resetCurrent':resetCurrentWorkspace();break;case 'reset':resetWorkspaceProfile();break;case 'columns1':case 'columns2':case 'columns3':case 'columns4':layoutChange(()=>columns=int.parse(v.substring(7)));break;case 'sizes':layoutChange((){dockSizes.remove(preset);dockWidths.remove(preset);});break;}},itemBuilder:(_)=>[ PopupMenuItem(value:'add',child:Text(avsMessage822(context,'gui.b1e7d975d89fc072'))),PopupMenuItem(value:'duplicate',enabled:layouts.length<maxWorkspaceCount,child: Text(avsMessage822(context,'gui.1a77cd295366f892'))),PopupMenuItem(value:'rename',enabled:!workspaceDefaults.containsKey(preset),child: Text(avsMessage822(context,'gui.ee79f73475ccf6ed'))),PopupMenuItem(value:'delete',enabled:!workspaceDefaults.containsKey(preset),child: Text(avsMessage822(context,'gui.5f482c6a53c4cb1c'))),PopupMenuItem(value:'moveLeft',enabled:presets.indexOf(preset)>0,child: ListTile(dense:true,leading:Icon(Icons.arrow_back),title:Text(avsMessage822(context,'gui.1d3f520a64a4b5e1')))),PopupMenuItem(value:'moveRight',enabled:presets.indexOf(preset)<presets.length-1,child: ListTile(dense:true,leading:Icon(Icons.arrow_forward),title:Text(avsMessage822(context,'gui.a4fe048cca97da51')))),const PopupMenuDivider(),PopupMenuItem(value:'import',child:Text(avsMessage822(context,'gui.164d9dd072f129f5'))),PopupMenuItem(value:'export',child:Text(avsMessage822(context,'gui.a3176f1d0db8825a'))),for(final n in [1,2,3,4])CheckedPopupMenuItem(value:'columns$n',checked:columns==n,child:Text(avsFormat822(context,'format.9a4a4455d9253efa',{'v1': (n).toString()}))),PopupMenuItem(value:'sizes',child:Text(avsMessage822(context,'gui.f92ab6d2b94c3c36'))),PopupMenuItem(value:'resetCurrent',enabled:workspaceDefaults.containsKey(preset),child:Text(avsMessage822(context,'gui.f039653a5f02f1db'))),PopupMenuItem(value:'reset',child:Text(avsMessage822(context,'gui.e92b174ce4aa3bfe')))]);
   bool get running=>transport.running;
   int get timelineEnd=>transport.timelineEnd;
   void stop()=>transport.stop();
@@ -387,11 +387,11 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Future<bool> confirmDryFxExport()async{
     if(!hasExternalFx)return true;
     if(!mounted)return false;
-    return await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('保存済み外部FXが未接続'),content:const Text('保存済みの外部FXは自動実行しません。外部FXを含めるにはミキサーから承認して復元してください。FXなしで出力しますか？'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('外部FXなしで出力'))]))??false;
+    return await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.690e59135f31c7a7')),content: Text(avsMessage822(context,'gui.9d90bd7f429e2132')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.b4b30d71e79e5de3')))]))??false;
   }
   Future<bool> confirmWetFxExport(String format,DawLiveInsert? main,List<DawLanePreviewInsert> inserts,List<DawTimelineInstrument> instruments,List<DawBusPreviewInsert> buses)async{
     if(!mounted)return false;
-    return await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('外部FX付き$format 書き出し'),content:Text('現在承認済みの接続 ${inserts.length+buses.length+(main==null?0:1)} 個とライブ楽器 ${instruments.length} 配置を新しいインスタンスで実行します。ライブ楽器の途中再生は配置先頭から事前処理します。未復元の保存済み設定は含みません。48kHzステレオ・音声は選択範囲全体、既知の固定遅延を段ごとに補正します。余韻の延長なし。BUS・RETURN・レーン・MAINの固定遅延補正に対応。遅延BUSは段別PCM準備を行います。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('出力'))]))??false;
+    return await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(ctx,'export.externalFx.title',{'format':format})),content:Text(avsFormat822(context,'format.d71dde5f49b4d33f',{'v1': (inserts.length + buses.length + (main == null ? 0 : 1)).toString(), 'v2': (instruments.length).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.179bc4c65654b3d6')))]))??false;
   }
   List<DawLanePreviewInsert> snapshotLaneFx()=>[for(final fx in transport.lanePreviewInserts)DawLanePreviewInsert(fx.lane,fx.config.exportSnapshot())];
   void exportWave()=>guarded(()async{
@@ -404,7 +404,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     else if(!await confirmDryFxExport())return;
     final dir=Directory('${(await applicationDataRoot()).path}/exports');await dir.create(recursive:true);final path='${dir.path}/mix-${DateTime.now().microsecondsSinceEpoch}.wav';
     if(!mounted)return;
-    if(wet){await productionJobs.run('export.audio.fx',(r)=>renderDawFxWave(snapshot,start,duration,path,main:main,inserts:inserts,instruments:instruments,busInserts:buses,progress:r.report));if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('外部FX付きWAV: $path')));}
+    if(wet){await productionJobs.run('export.audio.fx',(r)=>renderDawFxWave(snapshot,start,duration,path,main:main,inserts:inserts,instruments:instruments,busInserts:buses,progress:r.report));if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.85c95304291fe001',{'v1': (path).toString()}))));}
     else{final result=await productionJobs.run<Json>('export.audio',(_)=>runAudioJob({'op':'render_wave','path':path,'start':start,'duration':duration},project:snapshot));if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(result['message'] as String)));}
   });
   void group() async {final ids=List.of(selection);final name=await ask('フォルダー名','新規フォルダー');if(name!=null&&mounted)command({'op':'group','ids':ids,'name':name});}
@@ -430,7 +430,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   void command(Json cmd){try{execute(cmd);}catch(e){if(mounted)setState(()=>error=e.toString());}}
   void select(String id,bool multi)=>command(edits.selectionCommand(id,multi));
   Future<void> guarded(Future<void> Function() f) async {if(busy)return;setState(()=>busy=true);try{await f();}catch(e){if(mounted)setState(()=>error=e.toString());}finally{if(mounted)setState(()=>busy=false);}}
-  Future<String?> ask(String title,String initial) async {final c=TextEditingController(text:initial);try{return await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:TextField(controller:c,autofocus:true,onSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child:const Text('確定'))]));}finally{c.dispose();}}
+  Future<String?> ask(String title,String initial) async {final c=TextEditingController(text:initial);try{return await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:TextField(controller:c,autofocus:true,onSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));}finally{c.dispose();}}
   void addFolder(bool child,{String? scope}) async {
     final parent=child?node(scope??(selection.isEmpty?null:selection.last)):null;
     if(!writable||lanes.isEmpty)return;
@@ -451,7 +451,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   // All editors select from the same folder list. Purpose selects the consumer, never filters the data.
   Future<void> chooseFolder(String kind) async {
     final candidates=nodes.where(isFolderNode).toList();final rev=state['revision'];
-    final id=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('対象フォルダーを指定'),content:SizedBox(width:360,child:candidates.isEmpty?const Text('先にタイムラインでフォルダーを作成してください。'):ListView(shrinkWrap:true,children:[for(final n in candidates)ListTile(leading:const Icon(Icons.folder_outlined),title:Text(n['name']),subtitle:Text(n['id']),onTap:()=>Navigator.pop(ctx,n['id'] as String))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))]));
+    final id=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.bf45c1e291800d34')),content:SizedBox(width:360,child:candidates.isEmpty? Text(avsMessage822(context,'gui.94702df57bdc8958')):ListView(shrinkWrap:true,children:[for(final n in candidates)ListTile(leading:const Icon(Icons.folder_outlined),title:Text(n['name']),subtitle:Text(n['id']),onTap:()=>Navigator.pop(ctx,n['id'] as String))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))]));
     if(!mounted||id==null||state['revision']!=rev||!isFolderNode(node(id)))return;
     if(kind=='hierarchy'){focusHierarchy(id);}else{bindEditorFolder(id,kind);}
   }
@@ -993,10 +993,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     int outputDuration()=>rangeEnd()-rangeStart();
     final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update){
       final duration=outputDuration();
-      return AlertDialog(title:const Text('GPU映像書き出し'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+      return AlertDialog(title: Text(avsMessage822(context,'gui.20900d8a5eae28f9')),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
         Wrap(spacing:6,children:[for(final item in [('h264','MP4 / H.264 + AAC'),('hevc','MP4 / HEVC + AAC'),('avi','AVI（MJPEG＋PCM）'),('png','PNG連番')])ChoiceChip(label:Text(item.$2),selected:format==item.$1,onSelected:!mediaMp4Supported&&(item.$1=='h264'||item.$1=='hevc')?null:(_)=>update((){format=item.$1;if(!eightK()&&width>3840)width=3840;}))]),
-        Text(movie()?'画像・AVSV・AVSM・再生互換AVI＋WAV/Opus/MIDI音声。一般動画は素材追加時に互換変換。':'画像・AVSV・AVSM・再生互換AVI。音声は出力しません。'),
-        if(movie()&&activeFx&&!selectIsolated)const Text('承認済み外部FX・ライブ楽器を含めます（長時間は一時ディスク容量が必要）。'),
+        Text(movie()?avsMessage822(context,'gui.03e977c4199b4bc5'):avsMessage822(context,'gui.a102b8f81c69bc5c')),
+        if(movie()&&activeFx&&!selectIsolated) Text(avsMessage822(context,'gui.d368fab90476ed7c')),
         Wrap(spacing:6,children:[for(final f in [24,25,30,48,50,60,120])ChoiceChip(label:Text('$f fps'),selected:fps==f,onSelected:(_)=>update(()=>fps=f))]),
         Wrap(spacing:6,children:[for(final w in [640,960,1280,1920,2560,3840,if(eightK())7680])ChoiceChip(label:Text('$w × ${w*9~/16}'),selected:width==w,onSelected:(_)=>update(()=>width=w))]),
         DigestExportRangeControl917(digest:digest,enabled:selectDigest,rate:tickRate,
@@ -1004,15 +1004,15 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
           isolated:selectIsolated,isolationError:isolationError,
           onIsolatedChanged:approvedIsolation==null?null:(v)=>update((){selectIsolated=v;if(!v)resetSidecars919();})),
         if(!selectDigest&&movie())DropdownButtonFormField<String>(initialValue:captionMode943,
-          decoration:const InputDecoration(labelText:'字幕の出力'),
+          decoration: InputDecoration(labelText:avsMessage822(context,'gui.8c180537b5aaf6f1')),
           items:[for(final (id,label) in [('burn','映像に焼き込む（既定）'),('both-srt','焼き込み ＋ 別SRT'),('srt','別SRTのみ'),('both-vtt','焼き込み ＋ 別WebVTT'),('vtt','別WebVTTのみ')])
             DropdownMenuItem(value:id,child:Text(label))],onChanged:(v)=>update(()=>captionMode943=v??'burn')),
         if(selectIsolated)DigestSidecarControl919(plan:sidecars919,rate:tickRate,
           subtitles:includeSrt919,chapters:includeChapters919,error:sidecarError919,
           onSubtitles:(v)=>update(()=>includeSrt919=v),onChapters:(v)=>update(()=>includeChapters919=v)),
         if(digestError!=null)Text(digestError),
-        Text('開始 ${(rangeStart()/tickRate).toStringAsFixed(3)} s / 終了 ${(rangeEnd()/tickRate).toStringAsFixed(3)} s / 長さ ${(duration.clamp(0,3600000000)/tickRate).toStringAsFixed(3)} s / ${((duration.clamp(0,3600000000)*fps+tickRate-1)~/tickRate)} フレーム'),
-      ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:outputDuration()<=0?null:()=>Navigator.pop(ctx,true),child:Text(selectDigest?'保存先を確認':'出力'))]);
+        Text(avsFormat822(context,'format.b15ae6213aeeb713',{'v1': ((rangeStart() / tickRate).toStringAsFixed(3)).toString(), 'v2': ((rangeEnd() / tickRate).toStringAsFixed(3)).toString(), 'v3': ((duration.clamp(0, 3600000000) / tickRate).toStringAsFixed(3)).toString(), 'v4': (((duration.clamp(0, 3600000000) * fps + tickRate - 1) ~/ tickRate)).toString()})),
+      ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:outputDuration()<=0?null:()=>Navigator.pop(ctx,true),child:Text(selectDigest?avsMessage822(context,'gui.acef6112625a5441'):avsMessage822(context,'gui.179bc4c65654b3d6')))]);
     }));
     if(accepted!=true||!mounted)return;
     final start=rangeStart(),duration=outputDuration();
@@ -1043,10 +1043,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
         ?'\n同梱: ${[if(includeSrt919)'SRT字幕',if(includeChapters919)'チャプター時刻テキスト'].join(' / ')}（出力冒頭を0秒とします）'
         :'';
       final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-        title:const Text('ダイジェストを書き出す'),
-        content:Text('$detail\n保存先: ${digestParent!.path}\nこの中に新しいAVS-Digestフォルダーを作ります。$modeNote$sidecarNote'),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),
-          FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('書き出す'))]));
+        title: Text(avsMessage822(context,'gui.eae9a269bcf9b473')),
+        content:Text(avsFormat822(context,'format.139055b1e9c557dc',{'v1': (detail).toString(), 'v2': (digestParent!.path).toString(), 'v3': (modeNote).toString(), 'v4': (sidecarNote).toString()})),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+          FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.0e72903d705f4dac')))]));
       if(confirmed!=true||!mounted)return;
       recheckDigest();
     }
@@ -1300,7 +1300,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Future<void> importPhotoPsd(XFile file,int revision,int at)async{
     if(await file.length()>128*1024*1024)throw StateError('PSDは128 MiB以下です');
     if(!mounted)return;
-    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Photoshop PSDを開く'),content:const Text('RGB 8bitの通常ラスターのみ対応します。レイヤー・透明度・不透明度・表示状態を保持しますが、ICCプロファイルや文書メタデータは移植されません。未対応のレイヤー構造は読み込みを拒否します。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('開く'))]));
+    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.3f070bf0d6206f55')),content: Text(avsMessage822(context,'gui.95a0a6ad7ca0322b')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.3b3a39d56026e917')))]));
     if(accepted!=true||!mounted)return;
     bool valid()=>mounted&&session?.writable==true&&state['revision']==revision&&tick==at&&!running&&!rasterControls.editing&&!rasterControls.hasDraft&&!rasterControls.hasCompositeDraft;
     if(!valid())throw StateError('プロジェクトが変更されました');
@@ -1325,7 +1325,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(state['revision']!=revision||imageFolder!=folder||running||rasterControls.hasDraft||rasterControls.hasCompositeDraft)throw StateError('書き出し対象が変更されました');
     if(!path.toLowerCase().endsWith('.psd'))path='$path.psd';
     final result=session!.exportPhotoPsd(folder,path,revision);
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText('PSD（${result['layers']} レイヤー）: $path')));
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText(avsFormat822(context,'format.dfc86768c66a0c38',{'v1': (result['layers']).toString(), 'v2': (path).toString()}))));
   });
   void exportPhotoFlat929()=>guarded(()async{
     final folder=imageFolder,revision=state['revision'] as int,epoch=rasterControls.projectEpoch;
@@ -1333,15 +1333,15 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(folder==null||!valid())return;
     final options=await showDialog<(String,int)>(context:context,builder:(ctx){
       var format='png',quality=90.0;
-      return StatefulBuilder(builder:(ctx,change)=>AlertDialog(title:const Text('画像を書き出し'),
+      return StatefulBuilder(builder:(ctx,change)=>AlertDialog(title: Text(avsMessage822(context,'gui.8e998fb3a3a9ac03')),
         content:SizedBox(width:340,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-          DropdownButton<String>(value:format,items:const [DropdownMenuItem(value:'png',child:Text('PNG（透明を保持）')),DropdownMenuItem(value:'jpeg',child:Text('JPEG（白背景）'))],
+          DropdownButton<String>(value:format,items: [DropdownMenuItem(value:'png',child:Text(avsMessage822(context,'gui.d3dbcad1abc307e8'))),DropdownMenuItem(value:'jpeg',child:Text(avsMessage822(context,'gui.f550813f841aff5e')))],
             onChanged:(v){if(v!=null)change(()=>format=v);}),
-          if(format=='jpeg')...[Text('画質 ${quality.round()}'),Slider(min:1,max:100,divisions:99,value:quality,onChanged:(v)=>change(()=>quality=v))],
-          const Text('表示中の、等倍・通常合成の静止画像レイヤーをドキュメントの原寸で書き出します。'),
+          if(format=='jpeg')...[Text(avsFormat822(context,'format.e3bb24c7cd0d3057',{'v1': (quality.round()).toString()})),Slider(min:1,max:100,divisions:99,value:quality,onChanged:(v)=>change(()=>quality=v))],
+           Text(avsMessage822(context,'gui.776fb940feeb9424')),
         ])),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('キャンセル')),
-          FilledButton(onPressed:()=>Navigator.pop(ctx,(format,quality.round())),child:const Text('書き出し…'))],
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+          FilledButton(onPressed:()=>Navigator.pop(ctx,(format,quality.round())),child: Text(avsMessage822(context,'gui.01cc88827ff6fcfe')))],
       ));
     });
     if(options==null||!valid())return;
@@ -1423,7 +1423,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final source=await readPhoto935(layer['path'] as String);
     final result=await processPhoto935(source,{'op':'subject'});
     if(!mounted||imageFolder!=folder||imageLayerId!=id||rasterControls.projectEpoch!=epoch||state['revision']!=revision||running||rasterControls.editing||rasterControls.hasDraft||rasterControls.hasCompositeDraft)return;
-    if(!result.changed){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('PhotoCraftの内蔵処理で被写体を選択できませんでした。')));return;}
+    if(!result.changed){ScaffoldMessenger.of(context).showSnackBar( SnackBar(content:Text(avsMessage822(context,'gui.cd32b9662ad24dee'))));return;}
     rasterControls.setSelection(PhotoCanvasSelection(id,'mask935',const [],mask935:PhotoMask935(source.w,source.h,result.data)));
     showDock('画像キャンバス');
   });
@@ -1442,7 +1442,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       else{final location=await getSaveLocation(suggestedName:'contents.png',acceptedTypeGroups:[const XTypeGroup(label:'PNG',extensions:['png'],uniformTypeIdentifiers:['public.png'])]);out=location?.path;}
       if(out==null)return;if(!valid())throw StateError('書き出し対象が変更されました');
       if(!out.toLowerCase().endsWith('.png'))out='$out.png';session!.exportPhotoSmart(id,out,revision);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText('スマートオブジェクトの内容: $out')));return;
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText(avsFormat822(context,'format.7593d14b6be94066',{'v1': (out).toString()}))));return;
     }
     if(action=='edit'){
       if(!smart)throw StateError('スマートオブジェクトを選択してください');
@@ -1706,10 +1706,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       doc=gltf?await MeshGltf.decode(bytes,binary:binary,onBoneChannels868:(m)=>selectedMask868=m,selectAction866:(names)async{
         if(!mounted)throw const _CancelActionImport866();
         final chosen=await showDialog<int>(context:context,builder:(ctx)=>SimpleDialog(
-          title:const Text('アクションを選択'),
+          title: Text(avsMessage822(context,'gui.157d075e59d66607')),
           children:[for(var i=0;i<names.length;i++)SimpleDialogOption(
             onPressed:()=>Navigator.pop(ctx,i),child:Text('${i+1}. ${names[i]}')),
-            SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))],
+            SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))],
         ));
         if(chosen==null)throw const _CancelActionImport866();
         actionLabel866=names[chosen];names867=names;chosen867=chosen;
@@ -1738,7 +1738,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final actionInfo=choices867==null?'':bank867==null?' このファイルはアクションを個別に取り込みます。':' すべての対応アクションを保存します。配置後のクリップを右クリック／長押しで切り替えられます。';
     final importedSkin=gltf&&doc.skin!=null;
     final details=doc.shapeKeys852.isNotEmpty?'Basisとシェイプキーを保持し、値のアニメーションを編集可能なキーに変換します。${importedSkin?'骨格とウェイトも保持します。':''} 既存のタイムラインで一緒に再生できます。':importedSkin?'骨格の親子とウェイトを保持します。アニメーション付きの場合は、AVSのボーンキーへ変換されます。読み込み後は素材プールから既存のタイムラインに置いて再生できます。別のアクションは同じファイルをもう一度読み込み、共通タイムラインに独立して配置できます。':gltf?'静的シーンの親子TRSと複数プリミティブを単一メッシュに統合します。UV・面別材質・ベースカラー／法線／ORM画像を保持します。AO強度はORMに焼き込みます。画像は最大1024px、データ画像は不透明のみ、色画像のアルファは白合成、近傍・クランプ描画です。頂点法線・接線・階層・材質名は非保持（光沢・発光は近似）。外部ファイル、行列、透過材質、発光画像、アニメーションは未対応。':'グループを単一メッシュに統合します。UVは全角に設定されている場合のみ保持します。法線・MTL・テクスチャは保持しません。';
-    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('$format ジオメトリ取り込み'),content:Text('${source.name}\n頂点 ${doc.vertices.length} / 三角形 ${doc.faces.length}\n境界ボックスの中心を原点に移動し、最長辺を2に正規化します。$details$actionInfo 元ファイルは変更しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('取り込む'))]));
+    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(context,'format.3259e6288e346890',{'v1': (format).toString()})),content:Text(avsFormat822(context,'format.4398f0d717ffcee2',{'v1': (source.name).toString(), 'v2': (doc.vertices.length).toString(), 'v3': (doc.faces.length).toString(), 'v4': (details).toString(), 'v5': (actionInfo).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.f726bcd217c48577')))]));
     if(accepted!=true||!mounted)return;
     if(state['revision']!=revision)throw StateError('編集中にプロジェクトが変更されました');
     final parent=Directory('${(await applicationDataRoot()).path}/assets');await parent.create(recursive:true);final dir=await parent.createTemp('mesh-import-');final file=File('${dir.path}/mesh.avsm');var registered=false;
@@ -1757,10 +1757,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(library!=null){
       if(!mounted)return;
       final go=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
-        title:Text(binary?'全アクションをGLBに書き出す':'全アクションをglTFに書き出す'),
-        content:SingleChildScrollView(child:Text('元の名前のまま各アクションを別々に書き出します。30 fps、各アクションの素材時刻0秒から最終キーまで。クリップのトリムやNLAの合成は含めません。\n\n${library.names.join('\n')}')),
-        actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),
-          FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('書き出す'))]));
+        title:Text(binary?avsMessage822(context,'gui.c05b32b65bdb1af6'):avsMessage822(context,'gui.8a60592ec1d25e88')),
+        content:SingleChildScrollView(child:Text(avsFormat822(context,'format.04e66d10e21ba3bc',{'v1': (library.names.join('\n')).toString()}))),
+        actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+          FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.0e72903d705f4dac')))]));
       if(go!=true||!mounted)return;
     }
     final nla=library!=null||raw[overlayKey868]==null?null:MeshNlaBake870(doc,raw[overlayKey868]);
@@ -1780,7 +1780,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final format=binary?'GLB':'glTF';
     final root=Directory('${(await applicationDataRoot()).path}/exports');await root.create(recursive:true);final dir=await root.createTemp('mesh-');final file=File('${dir.path}/mesh.${binary?'glb':'gltf'}');
     try{await file.writeAsBytes(bytes,flush:true);}catch(_){await dir.delete(recursive:true);rethrow;}
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$format${motion==null?'':'（アニメーション）'}: ${file.path}')));
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$format${motion==null?'':avsMessage822(context,'gui.32e00b31cd9819fa')}: ${file.path}')));
   });
   void exportMeshObj({String? placement})=>guarded(()async{
     final a=placement==null?selectedMesh:meshForPlacement(placement);if(a==null)return;final doc=await readMesh(a);
@@ -1788,7 +1788,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(doc.environment!=null)throw StateError('HDR環境付きOBJ出力は未対応です。AVSMで保存してください。');
     final root=Directory('${(await applicationDataRoot()).path}/exports');await root.create(recursive:true);final dir=await root.createTemp('mesh-');final file=File('${dir.path}/mesh.obj');
     try{await file.writeAsString(MeshObj.encode(doc),flush:true);}catch(_){await dir.delete(recursive:true);rethrow;}
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('OBJ（${doc.uv==null?'形状のみ':'形状・UV'}）: ${file.path}')));
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('OBJ（${doc.uv==null?avsMessage822(context,'gui.4e4199097d0748c4'):avsMessage822(context,'gui.446aa8b550fb90f8')}）: ${file.path}')));
   });
   Json? meshForPlacement(String id){final aId=node(id)?['asset'];for(final a in assets){if(a['id']==aId&&a['kind']=='model3d'&&a['legacy'] is Map&&a['legacy']['mesh_profile']==true)return a;}return null;}
   Json? get selectedMesh {if(project['read_only']==true)return null;for(final a in assets){if(a['id']==assetId&&a['kind']=='model3d'&&a['legacy'] is Map&&a['legacy']['mesh_profile']==true)return a;}return null;}
@@ -1893,7 +1893,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Future<void> _writeProject597(String path,Json data)async{final file=File(path),tmp=File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');final backup=File('${tmp.path}.backup');var committed=false;try{await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(data),flush:true);if(await file.exists())await file.copy(backup.path);try{await tmp.rename(file.path);committed=true;}catch(_){if(await backup.exists()&&!await file.exists())await backup.copy(file.path);rethrow;}}finally{if(await tmp.exists())await tmp.delete();if(committed&&await backup.exists())await backup.delete();}}
   void newProject()=>guarded(()async{final path=await chooseProjectPath('新規プロジェクト');if(path==null||!mounted)return;final name=path.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'(\.avsnext)?\.json$',caseSensitive:false),'');final draft=Core();Json fresh;try{fresh=Map<String,dynamic>.from(draft.call({'op':'new'})['project'] as Map);fresh['name']=name;draft.call({'op':'load','project':fresh});}finally{draft.close();}await writeProject(path,fresh);if(!mounted)return;execute({'op':'load','project':fresh});setState((){projectPath=path;modelingStartupPending=true;});});
   void renameProject()=>guarded(()async{final name=await ask('プロジェクト名',projectName);if(name==null||name.trim().isEmpty||!mounted)return;execute({'op':'rename_project','name':name.trim(),'expected_revision':state['revision']});});
-  void save()=>guarded(()async{final path=projectPath??await chooseProjectPath(projectName);if(path==null||!mounted)return;await writeProject(path,project);if(mounted){setState(()=>projectPath=path);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('保存: $path')));}});
+  void save()=>guarded(()async{final path=projectPath??await chooseProjectPath(projectName);if(path==null||!mounted)return;await writeProject(path,project);if(mounted){setState(()=>projectPath=path);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.16ad0fb6e0a174e9',{'v1': (path).toString()}))));}});
   void load()=>guarded(()async{final files=await pickFiles590(project:true);if(files.isEmpty||!mounted)return;final f=files.single;flushProjectSave597();await projectWriteTail597;if(!mounted)return;if(await f.length()>32*1024*1024)throw StateError('32 MiB limit');final data=jsonDecode(await f.readAsString());if(!mounted)return;stop();execute({'op':'load','project':data});setState(()=>projectPath=f.path);});
   void importLegacy()=>guarded(()async{final f=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'Foundation bundle',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);if(f==null||!mounted)return;if(await f.length()>32*1024*1024)throw StateError('32 MiB limit');command({'op':'import_legacy','bundle':jsonDecode(await f.readAsString())});});
   void loadDock()=>guarded(()async{final f=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'Dock manifest',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);if(f==null||!mounted)return;if(await f.length()>65536)throw StateError('64 KiB limit');final m=validateRelayManifest(jsonDecode(await f.readAsString()));if(!mounted)return;installRelay(m);showDock(m['id'] as String);});
@@ -1924,14 +1924,14 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     layoutChange((){revealedDock=name;floating.removeWhere((f)=>f.name==name);splitLayouts[preset]=next;inactiveSplits.remove(preset);});
   }
   void toggleFolderTimeLock(String id){final n=node(id);if(!writable||n==null||n['asset']!=null||!hierarchyEditable(id))return;command({'op':'set_folder_time_lock','id':id,'locked':n['time_locked']!=true,'expected_revision':state['revision']});}
-  Widget folderActions(Json n)=>PopupMenuButton<String>(tooltip:'フォルダー操作',onSelected:(action){final id=n['id'] as String;
+  Widget folderActions(Json n)=>PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.621ada93dd786528'),onSelected:(action){final id=n['id'] as String;
     if(action.startsWith('timeline:')||action.startsWith('duplicate:')){final placement=action.substring(action.indexOf(':')+1);if(!poolPlacementTargets.contains(placement)||node(id)==null||node(id)?['asset']!=null)return;if(action.startsWith('timeline:')){openTimelineFolder(id,placement:placement);}else if(writable&&hierarchyEditable(id)){final parent=timelineFolder(placement);if(parent==id||(parent!=null&&insideFolder(nodes,parent,id)))return;command({'op':'duplicate_folder','id':id,'parent':parent,'tick':tick,'expected_revision':state['revision']});}return;}
     switch(action){case 'hierarchy':focusHierarchy(id);showDock('階層・フォルダー');break;case 'image':bindEditorFolder(id,'image');showDock('画像キャンバス');break;case 'puppet':bindEditorFolder(id,'puppet');showDock('2Dモデリング');break;case 'scene':bindEditorFolder(id,'scene');showDock('3Dプリミティブ');break;
       case 'time_lock':toggleFolderTimeLock(id);break;
       case 'capture_asset':captureFolderAsset(id);break;
       case 'visibility':command({'op':'set_node_visibility','id':id,'visible':n['visible']==false,'expected_revision':state['revision']});break;
-    }},itemBuilder:(_)=>[const PopupMenuItem(value:'hierarchy',child:Text('階層管理で開く')),for(final placement in poolPlacementTargets)PopupMenuItem(value:'timeline:$placement',child:Text('$placement で開く')),const PopupMenuItem(value:'image',child:Text('画像レイヤー／キャンバスに指定')),const PopupMenuItem(value:'scene',child:Text('3Dモデリングで開く')),
-      if(writable)...[PopupMenuItem(value:'time_lock',enabled:hierarchyEditable(n['id'] as String),child:Text(n['time_locked']==true?'時間固定を解除':'フォルダー時間固定')),PopupMenuItem(value:'capture_asset',enabled:hierarchyEditable(n['id'] as String),child:const Text('フォルダーを素材として登録')),for(final placement in poolPlacementTargets)PopupMenuItem(value:'duplicate:$placement',enabled:hierarchyEditable(n['id'] as String)&&timelineFolder(placement)!=n['id']&&(timelineFolder(placement)==null||!insideFolder(nodes,timelineFolder(placement)!,n['id'] as String)),child:Text('複製 → ${poolPlacementLabel(placement)}')),PopupMenuItem(value:'visibility',child:Text(n['visible']==false?'表示':'非表示'))]]);
+    }},itemBuilder:(_)=>[ PopupMenuItem(value:'hierarchy',child:Text(avsMessage822(context,'gui.2f1bbb5bb17a875f'))),for(final placement in poolPlacementTargets)PopupMenuItem(value:'timeline:$placement',child:Text(avsFormat822(context,'format.6429cf2067fe48d2',{'v1': (placement).toString()}))), PopupMenuItem(value:'image',child:Text(avsMessage822(context,'gui.732e735782aa7329'))), PopupMenuItem(value:'scene',child:Text(avsMessage822(context,'gui.828a8f0d56cd54f4'))),
+      if(writable)...[PopupMenuItem(value:'time_lock',enabled:hierarchyEditable(n['id'] as String),child:Text(n['time_locked']==true?avsMessage822(context,'gui.d48db4a8a3869ffc'):avsMessage822(context,'gui.dc7b1dde431f06a7'))),PopupMenuItem(value:'capture_asset',enabled:hierarchyEditable(n['id'] as String),child: Text(avsMessage822(context,'gui.55861697e2997d81'))),for(final placement in poolPlacementTargets)PopupMenuItem(value:'duplicate:$placement',enabled:hierarchyEditable(n['id'] as String)&&timelineFolder(placement)!=n['id']&&(timelineFolder(placement)==null||!insideFolder(nodes,timelineFolder(placement)!,n['id'] as String)),child:Text(avsFormat822(context,'format.a9f2e506e4117116',{'v1': (poolPlacementLabel(placement)).toString()}))),PopupMenuItem(value:'visibility',child:Text(n['visible']==false?avsMessage822(context,'gui.92b0b1833a5bb8af'):avsMessage822(context,'gui.66a5fb46490f3ab1')))]]);
   bool hierarchyEditable(String id)=>projectTransfer.editable(id);
   bool canDropHierarchy(HierarchyDrag drag,String? parent,{bool expand=false})=>writable&&projectTransfer.canReparent(drag,parent,expand:expand);
   void dropHierarchy(HierarchyDrag drag,String? parent){
@@ -1943,7 +1943,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   List<Widget> hierarchyRows(String? root,{bool scene=false}){
     final rows=<Widget>[];final byAsset={for(final a in assets)a['id']:a};
     final children=hierarchyChildren(nodes,assets,'original');
-    rows.add(hierarchyDrop(root,Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),child:Row(children:[const Icon(Icons.account_tree_outlined,size:18),const SizedBox(width:6),Expanded(child:Text(root==null?'ルート':node(root)?['name']??'フォルダー',overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.labelMedium))]))));
+    rows.add(hierarchyDrop(root,Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),child:Row(children:[const Icon(Icons.account_tree_outlined,size:18),const SizedBox(width:6),Expanded(child:Text(root==null?avsMessage822(context,'gui.4c427363807501aa'):node(root)?['name']??avsMessage822(context,'gui.541308c0ed0efca8'),overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.labelMedium))]))));
     void visit(String? parent,int depth){for(final n in children[parent]??const <Json>[]){
       final id=n['id'] as String;final folder=n['asset']==null;
       final kind=byAsset[n['asset']]?['kind'];final editable=writable&&hierarchyEditable(id);
@@ -1963,7 +1963,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Future<void> moveHierarchy(String id,String? scope) async {
     final rev=state['revision'];final n=node(id);if(n==null)return;
     final choices=nodes.where((f)=>f['asset']==null&&f['id']!=id&&!insideFolder(nodes,f['id'] as String,id)&&(scope==null||f['id']==scope||insideFolder(nodes,f['id'] as String,scope))).toList();
-    final dest=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('移動先フォルダー'),content:SizedBox(width:360,child:ListView(shrinkWrap:true,children:[if(scope==null)ListTile(title:const Text('ルート'),onTap:()=>Navigator.pop(ctx,'')),for(final f in choices)ListTile(title:Text(f['name']),subtitle:Text(f['id']),onTap:()=>Navigator.pop(ctx,f['id'] as String))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))]));
+    final dest=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.a329716d72fad7e7')),content:SizedBox(width:360,child:ListView(shrinkWrap:true,children:[if(scope==null)ListTile(title: Text(avsMessage822(context,'gui.4c427363807501aa')),onTap:()=>Navigator.pop(ctx,'')),for(final f in choices)ListTile(title:Text(f['name']),subtitle:Text(f['id']),onTap:()=>Navigator.pop(ctx,f['id'] as String))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))]));
     if(mounted&&dest!=null&&state['revision']==rev)command({'op':'reparent','id':id,'parent':dest.isEmpty?null:dest,'expected_revision':rev});
   }
   Widget focusedHierarchy()=>HierarchyDock(onFocusTimeline:(id)=>openTimelineFolder(id),onChooseFolder:()=>chooseFolder('hierarchy'),onCreate:(id)=>addFolder(true,scope:id),onCapture:captureFolderAsset);
@@ -1971,8 +1971,8 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final inScope=scope!=null&&selection.isNotEmpty&&selection.every((id)=>id==scope||insideFolder(nodes,id,scope));
     if(compact)return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       modelingPanelTitle(context,'シーンコレクション',Icons.account_tree_outlined),
-      SizedBox(height:30,child:Row(children:[const SizedBox(width:6),const Icon(Icons.folder_outlined,size:15),const SizedBox(width:5),Expanded(child:Text(node(scope)?['name']??'フォルダー未指定',overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12))),modelingIcon('対象フォルダーを指定',Icons.folder_open_outlined,()=>chooseFolder(kind)),modelingIcon('子フォルダー作成',Icons.create_new_folder_outlined,writable&&scope!=null&&hierarchyEditable(scope)?()=>addFolder(true,scope:scope):null)])),
-      Expanded(child:ListView(padding:EdgeInsets.zero,children:scope==null?const [Padding(padding:EdgeInsets.all(8),child:Text('フォルダーを指定するか、追加からシーンを作成',style:TextStyle(fontSize:11)))]:[...auxiliary,...hierarchyRows(scope,scene:true)])),
+      SizedBox(height:30,child:Row(children:[const SizedBox(width:6),const Icon(Icons.folder_outlined,size:15),const SizedBox(width:5),Expanded(child:Text(node(scope)?['name']??avsMessage822(context,'gui.083dc248f9be9f2d'),overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12))),modelingIcon('対象フォルダーを指定',Icons.folder_open_outlined,()=>chooseFolder(kind)),modelingIcon('子フォルダー作成',Icons.create_new_folder_outlined,writable&&scope!=null&&hierarchyEditable(scope)?()=>addFolder(true,scope:scope):null)])),
+      Expanded(child:ListView(padding:EdgeInsets.zero,children:scope==null? [Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.2767799f98bb8aa0'),style:TextStyle(fontSize:11)))]:[...auxiliary,...hierarchyRows(scope,scene:true)])),
       if(scope!=null)SizedBox(height:30,child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[
         modelingIcon('選択素材を配置',Icons.add_to_photos_outlined,writable&&assetId!=null&&hierarchyEditable(scope)?()=>placeInto(scope):null),
         modelingIcon('名前変更',Icons.edit_outlined,writable&&inScope&&selection.length==1?()async{final id=selection.single,rev=state['revision'];final n=await ask('名前',node(id)!['name']);if(n!=null&&mounted&&rev==state['revision'])command({'op':'rename','id':id,'name':n});}:null),
@@ -1982,7 +1982,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
         modelingIcon('選択削除',Icons.delete_outline,writable&&inScope?()=>command({'op':'delete','ids':selection}):null),
       ])))
     ]);
-    return Column(children:[Row(children:[Expanded(child:Text(node(scope)?['name']??'フォルダー未指定',overflow:TextOverflow.ellipsis)),if(scope!=null)icon(node(scope)?['time_locked']==true?Icons.lock:Icons.lock_open,'フォルダー時間固定／解除',writable&&hierarchyEditable(scope)?()=>toggleFolderTimeLock(scope):null),icon(Icons.folder_open_outlined,'対象フォルダーを指定',()=>chooseFolder(kind))]),
+    return Column(children:[Row(children:[Expanded(child:Text(node(scope)?['name']??avsMessage822(context,'gui.083dc248f9be9f2d'),overflow:TextOverflow.ellipsis)),if(scope!=null)icon(node(scope)?['time_locked']==true?Icons.lock:Icons.lock_open,'フォルダー時間固定／解除',writable&&hierarchyEditable(scope)?()=>toggleFolderTimeLock(scope):null),icon(Icons.folder_open_outlined,'対象フォルダーを指定',()=>chooseFolder(kind))]),
       Wrap(children:[
       icon(Icons.account_tree_outlined,'子フォルダー作成',writable&&scope!=null&&hierarchyEditable(scope)?()=>addFolder(true,scope:scope):null),icon(Icons.add_to_photos_outlined,'選択素材をこのフォルダーに配置',scope!=null&&writable&&assetId!=null&&hierarchyEditable(scope)?()=>placeInto(scope):null),
       icon(Icons.edit_outlined,'名前変更',writable&&inScope&&selection.length==1?()async{final id=selection.single;final rev=state['revision'];final n=await ask('名前',node(id)!['name']);if(n!=null&&mounted&&rev==state['revision'])command({'op':'rename','id':id,'name':n});}:null),
@@ -1991,7 +1991,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       if(kind=='scene')icon(Icons.edit,'選択配置の3D形状を編集',writable&&inScope&&selection.length==1&&meshForPlacement(selection.single)!=null?()=>editMesh(create:false,placement:selection.single):null),
       ]),
       if(kind=='scene'&&scope!=null)SceneParentControls(folder:scope),
-      Expanded(child:ListView(children:scope==null?const [Padding(padding:EdgeInsets.all(12),child:Text('対象フォルダーを指定してください'))]:hierarchyRows(scope,scene:kind=='scene')))]);
+      Expanded(child:ListView(children:scope==null? [Padding(padding:EdgeInsets.all(12),child:Text(avsMessage822(context,'gui.f89364f563fdd094')))]:hierarchyRows(scope,scene:kind=='scene')))]);
   }
   Future<void> captureFolderAsset(String id) async {
     final source=node(id);if(!writable||source==null||source['asset']!=null)return;
@@ -2003,7 +2003,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final dir=Directory('${(await applicationDataRoot()).path}/folder-assets');await dir.create(recursive:true);
     final path='${dir.path}/folder-${DateTime.now().microsecondsSinceEpoch}.avs-folder.json';
     final temp=File('$path.tmp');try{await temp.writeAsString(jsonEncode({'format':'avs-folder-asset','version':1,'asset':asset}),flush:true);await temp.rename(path);}finally{if(await temp.exists())await temp.delete();}
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText('素材情報保存: $path（メディアは参照）')));
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:SelectableText(avsFormat822(context,'format.cb77f88720cd6545',{'v1': (path).toString()}))));
   });
   Future<void> importFolderAsset() async {
     if(!writable)return;final revision=state['revision'];
@@ -2091,7 +2091,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     }return KeyEventResult.handled;
   }
   Widget preview([String placement='プレイビュー'])=>PlayViewDock(key:previewChrome590(placement).key,chrome:previewChrome590(placement),fitGeneration:previewFitGeneration,settings:previewView(placement),onSettings:(v)=>changePreviewView(placement,v),options:previewOptions(placement),jizuraShared829:placement=='プレイビュー');
-  Widget exportDock()=>ListView(children:[ListTile(title:const Text('映像・音声出力'),subtitle:Text('全タイムライン • ${(tick/rate).toStringAsFixed(3)}秒から')),FilledButton.tonalIcon(onPressed:writable?exportSequence:null,icon:const Icon(Icons.movie_creation_outlined),label:const Text('映像書き出し設定')),TextButton.icon(onPressed:writable?exportWave:null,icon:const Icon(Icons.save_alt),label:const Text('WAV出力')),TextButton.icon(onPressed:writable?exportOpus:null,icon:const Icon(Icons.compress),label:const Text('Opus出力'))]);
+  Widget exportDock()=>ListView(children:[ListTile(title: Text(avsMessage822(context,'gui.9fc49a66650a656d')),subtitle:Text(avsFormat822(context,'format.37727aee1d81f993',{'v1': ((tick / rate).toStringAsFixed(3)).toString()}))),FilledButton.tonalIcon(onPressed:writable?exportSequence:null,icon:const Icon(Icons.movie_creation_outlined),label: Text(avsMessage822(context,'gui.fd588a0296b46d2e'))),TextButton.icon(onPressed:writable?exportWave:null,icon:const Icon(Icons.save_alt),label: Text(avsMessage822(context,'gui.67d3906a0935c870'))),TextButton.icon(onPressed:writable?exportOpus:null,icon:const Icon(Icons.compress),label: Text(avsMessage822(context,'gui.3772488e975bb941')))]);
   void dragStart(Json n,double width,int maxTick,bool trim,{bool leftTrim=false,bool? captureLane,required String placement,List<TimelineFolderRow>? rows,Map<Object,int> afterRowUnits=const {}}){
     if(!writable||width<=0||gesture!=null)return;
     final id=n['id'] as String;
@@ -2229,17 +2229,17 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     setState((){final ids=timelineExpandedFolders.putIfAbsent((preset,placement),()=> <String>{});if(!ids.add(id))ids.remove(id);if(hierarchyFolder==null||!insideFolder(nodes,id,hierarchyFolder!))hierarchyFolder=id;});
   }
   List<PopupMenuEntry<String>> timelineFolderMenu(String id)=>[
-    const PopupMenuItem(value:'focus',child:Text('階層管理で開く')),
-    const PopupMenuItem(value:'image',child:Text('画像キャンバスで開く')),
-    const PopupMenuItem(value:'puppet',child:Text('2Dモデリングで開く')),
-    const PopupMenuItem(value:'scene',child:Text('3Dモデリングで開く')),
-    const PopupMenuItem(value:'expand',child:Text('展開／折りたたみ')),
-    const PopupMenuItem(value:'expand_all',child:Text('配下のフォルダーをすべて開く')),
-    const PopupMenuItem(value:'collapse_all',child:Text('配下のフォルダーをすべて閉じる')),
-    const PopupMenuItem(value:'only',child:Text('このフォルダーだけ表示')),
-    const PopupMenuItem(value:'all',child:Text('全タイムラインを表示')),
-    PopupMenuItem(value:'child',enabled:writable&&hierarchyEditable(id),child:const Text('子フォルダー作成')),
-    PopupMenuItem(value:'capture',enabled:writable&&hierarchyEditable(id),child:const Text('素材プールへ登録')),
+     PopupMenuItem(value:'focus',child:Text(avsMessage822(context,'gui.2f1bbb5bb17a875f'))),
+     PopupMenuItem(value:'image',child:Text(avsMessage822(context,'gui.9a1d09d87bb4f9e3'))),
+     PopupMenuItem(value:'puppet',child:Text(avsMessage822(context,'gui.387d7283881ddd99'))),
+     PopupMenuItem(value:'scene',child:Text(avsMessage822(context,'gui.828a8f0d56cd54f4'))),
+     PopupMenuItem(value:'expand',child:Text(avsMessage822(context,'gui.81c8323b289ddb3b'))),
+     PopupMenuItem(value:'expand_all',child:Text(avsMessage822(context,'gui.5b9239c866006d7f'))),
+     PopupMenuItem(value:'collapse_all',child:Text(avsMessage822(context,'gui.12cbb8b39bf253fd'))),
+     PopupMenuItem(value:'only',child:Text(avsMessage822(context,'gui.e0881f325a60e078'))),
+     PopupMenuItem(value:'all',child:Text(avsMessage822(context,'gui.a0d2bbf7769f7f26'))),
+    PopupMenuItem(value:'child',enabled:writable&&hierarchyEditable(id),child: Text(avsMessage822(context,'gui.79440fea7fb99ec3'))),
+    PopupMenuItem(value:'capture',enabled:writable&&hierarchyEditable(id),child: Text(avsMessage822(context,'gui.12ba7098db319224'))),
   ];
   Json? timelineAsset(Json n){for(final a in assets){if(a['id']==n['asset'])return a;}return null;}
   bool timelineIsMedia(Json n)=>['audio','video'].contains(timelineAsset(n)?['kind']);
@@ -2248,20 +2248,20 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final asset=timelineAsset(n);
     final action=asset?['legacy'] is Map?asset!['legacy']['gltf_action867']:null;
     if(action is String)return [PopupMenuItem(value:'action867',enabled:writable&&!running&&hierarchyEditable(n['id'] as String),
-      child:Text('アクション: $action…',overflow:TextOverflow.ellipsis)),
-      PopupMenuItem(value:'nla868',enabled:writable&&!running&&hierarchyEditable(n['id'] as String),child:Text('NLA: アクションの重ね合わせ${asset!['legacy']['gltf_nla_count869'] is int?' (${asset['legacy']['gltf_nla_count869']})':''}…',overflow:TextOverflow.ellipsis)),
-      PopupMenuItem(value:'library_glb871',enabled:!running,child:const Text('全アクションをGLBに書き出す…')),
-      PopupMenuItem(value:'library_gltf871',enabled:!running,child:const Text('全アクションをglTFに書き出す…')),
+      child:Text(avsFormat822(context,'format.32ce337ae0e8aae5',{'v1': (action).toString()}),overflow:TextOverflow.ellipsis)),
+      PopupMenuItem(value:'nla868',enabled:writable&&!running&&hierarchyEditable(n['id'] as String),child:Text(avsFormat822(context,'format.74c6bdcc54067332',{'v1': (asset!['legacy']['gltf_nla_count869'] is int ? ' (${asset['legacy']['gltf_nla_count869']})' : '').toString()}),overflow:TextOverflow.ellipsis)),
+      PopupMenuItem(value:'library_glb871',enabled:!running,child: Text(avsMessage822(context,'gui.39c4e4a795d25c28'))),
+      PopupMenuItem(value:'library_gltf871',enabled:!running,child: Text(avsMessage822(context,'gui.b9a912a85c867351'))),
       if(asset['legacy']['gltf_nla868']!=null)...[
-        PopupMenuItem(value:'bake_glb870',enabled:!running,child:const Text('NLAをGLBに焼き付け…')),
-        PopupMenuItem(value:'bake_gltf870',enabled:!running,child:const Text('NLAをglTFに焼き付け…')),
+        PopupMenuItem(value:'bake_glb870',enabled:!running,child: Text(avsMessage822(context,'gui.7471de635bd430f2'))),
+        PopupMenuItem(value:'bake_gltf870',enabled:!running,child: Text(avsMessage822(context,'gui.cf8aa623a24feb4d'))),
       ]];
     if(asset==null||!timelineIsMedia(n))return const [];
     final enabled=writable&&!running&&hierarchyEditable(n['id'] as String),p=clipMedia(n),video=asset['kind']=='video';
-    return [if(video)PopupMenuItem(value:'separate_audio',enabled:enabled&&p['audio_disabled']!=true,child:const Text('音声を分離')),
-      PopupMenuItem(value:'speed',enabled:enabled,child:const Text('速度変更…')),
+    return [if(video)PopupMenuItem(value:'separate_audio',enabled:enabled&&p['audio_disabled']!=true,child: Text(avsMessage822(context,'gui.d09dbee589c4376b'))),
+      PopupMenuItem(value:'speed',enabled:enabled,child: Text(avsMessage822(context,'gui.a954cb20ed6ef5bf'))),
       if(video)...[const PopupMenuDivider(),for(final item in [('split','画像＋波形'),('frames','時間に応じた画像のみ'),('wave','音声波形のみ')])CheckedPopupMenuItem(value:'display_${item.$1}',checked:(p['display']??'split')==item.$1,enabled:enabled,child:Text(item.$2))],
-      PopupMenuItem(value:'reset_fades',enabled:enabled,child:const Text('フェードをリセット'))];
+      PopupMenuItem(value:'reset_fades',enabled:enabled,child: Text(avsMessage822(context,'gui.94af56e72c41b3be')))];
   }
   void chooseClipAction867(String id,{bool nla868=false})=>guarded(()async{
     final asset=meshForPlacement(id);
@@ -2280,10 +2280,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     }else{
     final active=bank['active'] as int,list=bank['actions'] as List;
     final selected=await showDialog<int>(context:context,builder:(ctx)=>SimpleDialog(
-      title:const Text('アクションを切り替え'),
+      title: Text(avsMessage822(context,'gui.96d295f5ff176c15')),
       children:[for(var i=0;i<list.length;i++)SimpleDialogOption(
         onPressed:()=>Navigator.pop(ctx,i),child:Text('${i==active?'✓ ':''}${list[i]['name']}')),
-        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))],
+        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))],
     ));
     if(selected==null||selected==active||!valid())return;
     final (doc,nextBank)=GltfActionBank867.change(raw,selected);
@@ -2303,7 +2303,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Future<void> clipSpeed(String id)async{
     final n=node(id);if(n==null||!writable||running)return;final p=clipMedia(n),rev=state['revision'];
     var a=(p['speed_start'] as num? ?? 1).toDouble(),b=(p['speed_end'] as num? ?? 1).toDouble();bool ramp=a!=b,preserve=p['preserve_pitch']==true;
-    final answer=await showDialog<(double,double,bool)>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,change)=>AlertDialog(title:const Text('クリップの速度'),content:SizedBox(width:320,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[SwitchListTile(title:const Text('速度ランプ（始点／終点）'),value:ramp,onChanged:(v)=>change(()=>ramp=v)),Text('${ramp?'開始':'一定速度'} ${a.toStringAsFixed(3)}×'),Slider(min:.125,max:8,value:a,onChanged:(v)=>change(()=>a=v)),if(ramp)...[Text('終了 ${b.toStringAsFixed(3)}×'),Slider(min:.125,max:8,value:b,onChanged:(v)=>change(()=>b=v))],TextButton(onPressed:()=>change((){a=1;b=1;ramp=false;}),child:const Text('等速に戻す')),SwitchListTile(title:const Text('音程を維持（WSOLA）'),subtitle:const Text('0.5〜2倍推奨・音声によって音質が異なります'),value:preserve,onChanged:(v)=>change(()=>preserve=v)),const Text('元の素材区間を維持してクリップの長さを変更します。OFFでは音程も変化します。')]))) ,actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,(a,ramp?b:a,preserve)),child:const Text('適用'))])));
+    final answer=await showDialog<(double,double,bool)>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,change)=>AlertDialog(title: Text(avsMessage822(context,'gui.1379507fd9496e16')),content:SizedBox(width:320,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[SwitchListTile(title: Text(avsMessage822(context,'gui.343633ee5aeb0d15')),value:ramp,onChanged:(v)=>change(()=>ramp=v)),Text('${ramp?avsMessage822(context,'gui.f5c3bdbb2a5e3c5a'):avsMessage822(context,'gui.e3ceed7de9d4efc7')} ${a.toStringAsFixed(3)}×'),Slider(min:.125,max:8,value:a,onChanged:(v)=>change(()=>a=v)),if(ramp)...[Text(avsFormat822(context,'format.f3933a0c51fef195',{'v1': (b.toStringAsFixed(3)).toString()})),Slider(min:.125,max:8,value:b,onChanged:(v)=>change(()=>b=v))],TextButton(onPressed:()=>change((){a=1;b=1;ramp=false;}),child: Text(avsMessage822(context,'gui.15bc9bcd4a183004'))),SwitchListTile(title: Text(avsMessage822(context,'gui.27ca262992c5e3cb')),subtitle: Text(avsMessage822(context,'gui.7b81df60bf8a09f1')),value:preserve,onChanged:(v)=>change(()=>preserve=v)), Text(avsMessage822(context,'gui.c6665b832354d446'))]))) ,actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,(a,ramp?b:a,preserve)),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))])));
     if(answer!=null&&mounted&&state['revision']==rev)command({'op':'set_clip_media','id':id,'speed_start':answer.$1,'speed_end':answer.$2,'preserve_pitch':answer.$3,'expected_revision':rev});
   }
   void timelineClipAction(String placement,String id,String action){
@@ -2362,13 +2362,13 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final at=tick;final revision=state['revision'];
     final value=Map<String,dynamic>.from((state['selection_properties'] as Map)[id] as Map);
     var v=((value[field.$1]??value['scale']) as num).toDouble().clamp(field.$3,field.$4).toDouble();
-    final result=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:Text('${field.$2} キーフレーム'),content:Column(mainAxisSize:MainAxisSize.min,children:[Text(v.toStringAsFixed(3)),Slider(min:field.$3,max:field.$4,value:v,onChanged:(n)=>setLocal(()=>v=n))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,v),child:const Text('保存'))])));
+    final result=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:Text(avsFormat822(context,'format.58f911e96d72799f',{'v1': (field.$2).toString()})),content:Column(mainAxisSize:MainAxisSize.min,children:[Text(v.toStringAsFixed(3)),Slider(min:field.$3,max:field.$4,value:v,onChanged:(n)=>setLocal(()=>v=n))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,v),child: Text(avsMessage822(context,'gui.80b89d5ebaad6bbf')))])));
     if(!mounted||result==null||state['revision']!=revision)return;
     command({'op':'set_transform_channel','id':id,'tick':at,'channel':field.$1,'value':result,'expected_revision':revision});
   }
   Widget transformChannelRow(String id,(String,String,double,double) field,List<int> ticks,int origin,int span,{double rowHeight=TimelineGesture.laneHeight}){
     final canEdit=canEditTransformKey(id);final n=node(id)!;final revision=state['revision'] as int;final editable=writable&&!running&&hierarchyEditable(id);final modes={for(final at in ticks)at:channelEaseAt(n,field.$1,at)};final before=adjacentTransformKey(ticks,tick,false),after=adjacentTransformKey(ticks,tick,true);
-    return SizedBox(height:rowHeight,child:Row(children:[SizedBox(width:timelineHeaderWidth,child:Row(children:[const SizedBox(width:8),Expanded(child:Text(field.$2,overflow:TextOverflow.ellipsis)),PopupMenuButton<String>(tooltip:'${field.$2} キー操作',onSelected:(v){if(v=='add'){editTransformChannel(field,id);}else if(v=='delete'&&canEditTransformKey(id)){command({'op':'delete_transform_channel','id':id,'tick':tick,'channel':field.$1,'expected_revision':state['revision']});}else if(v=='prev'&&before!=null){seek(before);}else if(v=='next'&&after!=null){seek(after);}},itemBuilder:(_)=>[PopupMenuItem(value:'add',enabled:canEdit,child:const Text('再生位置に追加・編集')),PopupMenuItem(value:'delete',enabled:canEdit&&ticks.contains(tick),child:const Text('このチャンネルのキー削除')),PopupMenuItem(value:'prev',enabled:before!=null,child:const Text('前のキー')),PopupMenuItem(value:'next',enabled:after!=null,child:const Text('次のキー'))],icon:const Icon(Icons.more_vert,size:18))])),Expanded(child:LayoutBuilder(builder:(ctx,c){final width=c.maxWidth;return SizedBox(height:rowHeight,child:Stack(children:[Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(color:Theme.of(context).colorScheme.surfaceContainerLow,borderRadius:BorderRadius.circular(5)))),if(width>0&&span>0)Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:KeyCurvePainter(ticks,modes,origin,span,Theme.of(context).colorScheme.tertiary)))),if(width>0&&span>0)...[for(final at in visibleTransformKeyMarkers(ticks,origin,span,width))Positioned(left:((at-origin)*width/span-10).clamp(0.0,math.max(0.0,width-20)).toDouble(),top:0,width:20,height:rowHeight,child:TimelineChannelMarker(key:ValueKey((id,field.$1,at)),at:at,rate:rate,width:width,span:span,mode:modes[at]!,editable:editable,hasNext:ticks.last>at,onSeek:()=>seek(at),onMove:(to,copy)=>command({'op':'move_transform_channel','id':id,'channel':field.$1,'from':at,'to':to,'copy':copy,'expected_revision':revision}),onEase:(mode)=>command({'op':'set_transform_ease','id':id,'channel':field.$1,'tick':at,'mode':mode,'expected_revision':revision}))),if(tick>=origin&&tick<origin+span)Positioned(left:((tick-origin)*width/span).clamp(0.0,math.max(0.0,width-2)).toDouble(),top:0,bottom:0,width:2,child:const IgnorePointer(child:ColoredBox(color:Color(0xffffdf84))))]]));}))]));
+    return SizedBox(height:rowHeight,child:Row(children:[SizedBox(width:timelineHeaderWidth,child:Row(children:[const SizedBox(width:8),Expanded(child:Text(field.$2,overflow:TextOverflow.ellipsis)),PopupMenuButton<String>(tooltip:avsFormat822(context,'format.b252ce843a7ecf9c',{'v1': (field.$2).toString()}),onSelected:(v){if(v=='add'){editTransformChannel(field,id);}else if(v=='delete'&&canEditTransformKey(id)){command({'op':'delete_transform_channel','id':id,'tick':tick,'channel':field.$1,'expected_revision':state['revision']});}else if(v=='prev'&&before!=null){seek(before);}else if(v=='next'&&after!=null){seek(after);}},itemBuilder:(_)=>[PopupMenuItem(value:'add',enabled:canEdit,child: Text(avsMessage822(context,'gui.ca955dcb32d57414'))),PopupMenuItem(value:'delete',enabled:canEdit&&ticks.contains(tick),child: Text(avsMessage822(context,'gui.812001a0aae026da'))),PopupMenuItem(value:'prev',enabled:before!=null,child: Text(avsMessage822(context,'gui.8581ba67fa943fa5'))),PopupMenuItem(value:'next',enabled:after!=null,child: Text(avsMessage822(context,'gui.e7f75bf18a5e7844')))],icon:const Icon(Icons.more_vert,size:18))])),Expanded(child:LayoutBuilder(builder:(ctx,c){final width=c.maxWidth;return SizedBox(height:rowHeight,child:Stack(children:[Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(color:Theme.of(context).colorScheme.surfaceContainerLow,borderRadius:BorderRadius.circular(5)))),if(width>0&&span>0)Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:KeyCurvePainter(ticks,modes,origin,span,Theme.of(context).colorScheme.tertiary)))),if(width>0&&span>0)...[for(final at in visibleTransformKeyMarkers(ticks,origin,span,width))Positioned(left:((at-origin)*width/span-10).clamp(0.0,math.max(0.0,width-20)).toDouble(),top:0,width:20,height:rowHeight,child:TimelineChannelMarker(key:ValueKey((id,field.$1,at)),at:at,rate:rate,width:width,span:span,mode:modes[at]!,editable:editable,hasNext:ticks.last>at,onSeek:()=>seek(at),onMove:(to,copy)=>command({'op':'move_transform_channel','id':id,'channel':field.$1,'from':at,'to':to,'copy':copy,'expected_revision':revision}),onEase:(mode)=>command({'op':'set_transform_ease','id':id,'channel':field.$1,'tick':at,'mode':mode,'expected_revision':revision}))),if(tick>=origin&&tick<origin+span)Positioned(left:((tick-origin)*width/span).clamp(0.0,math.max(0.0,width-2)).toDouble(),top:0,bottom:0,width:2,child:const IgnorePointer(child:ColoredBox(color:Color(0xffffdf84))))]]));}))]));
   }
   SceneKeyTrack846? get selectedSceneTrack846=>sceneKeyTrack846(project,selection.length==1?selection.single:null);
   Json? sceneTrackCommand846(SceneKeyTrack846? row,bool remove)=>
@@ -2422,30 +2422,30 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final selectedChannelNode=selection.length==1?node(selection.single):null;
     final keys=timelineTransformKeys(nodes);final selectedKeys=selectedTransformKeyTicks(keys,selection);final previousKey=adjacentTransformKey(selectedKeys,tick,false),nextKey=adjacentTransformKey(selectedKeys,tick,true);
     return WideDockToolbar(controls:[
-        IconButton(tooltip:'極細レーン表示',isSelected:timelineView.compact,icon:const Icon(Icons.compress),onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(compact:!timelineView.compact))),
+        IconButton(tooltip:avsMessage822(context,'gui.35b3f804b59cc1c8'),isSelected:timelineView.compact,icon:const Icon(Icons.compress),onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(compact:!timelineView.compact))),
         icon(Icons.arrow_upward,'親フォルダーへ',scope==null?null:()=>setTimelineFolder(placement,node(scope)?['parent'] as String?)),
-        SizedBox(width:92,child:Text(node(scope)?['name']??'全タイムライン',maxLines:1,overflow:TextOverflow.ellipsis)),
+        SizedBox(width:92,child:Text(node(scope)?['name']??avsMessage822(context,'gui.2d504d48781f99db'),maxLines:1,overflow:TextOverflow.ellipsis)),
         DockZoomSlider(value:timelineView.zoom,min:0.25,max:8,label:'${(timelineView.zoom*100).round()}%',onChanged:(v)=>updateTimelineSettings(placement,timelineView.copyWith(zoom:v))),
         icon(Icons.create_new_folder_outlined,'フォルダー作成',writable?()=>addFolder(scope!=null,scope:scope):null),
-        IconButton(tooltip:'テンポ・拍子トラック ON/OFF',isSelected:timelineView.showTempo,onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(showTempo:!timelineView.showTempo)),icon:const Icon(Icons.music_note)),
-        IconButton(tooltip:'コードトラック ON/OFF',isSelected:timelineView.showChord,onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(showChord:!timelineView.showChord)),icon:const Icon(Icons.queue_music)),
-        IconButton(tooltip:'マーカートラック ON/OFF',key:const ValueKey('timeline-markers-toggle843'),isSelected:showTimelineMarkers843,
+        IconButton(tooltip:avsMessage822(context,'gui.969ca455d7de9798'),isSelected:timelineView.showTempo,onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(showTempo:!timelineView.showTempo)),icon:const Icon(Icons.music_note)),
+        IconButton(tooltip:avsMessage822(context,'gui.5d2b84595ed43a73'),isSelected:timelineView.showChord,onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(showChord:!timelineView.showChord)),icon:const Icon(Icons.queue_music)),
+        IconButton(tooltip:avsMessage822(context,'gui.b43ad8e1b47fe4cc'),key:const ValueKey('timeline-markers-toggle843'),isSelected:showTimelineMarkers843,
           onPressed:(){setState(()=>showTimelineMarkers843=!showTimelineMarkers843);scheduleLayout();},icon:const Icon(Icons.flag_outlined)),
-        PopupMenuButton<String>(key:const ValueKey('preview-range-menu848'),tooltip:'プレビュー範囲',
+        PopupMenuButton<String>(key:const ValueKey('preview-range-menu848'),tooltip:avsMessage822(context,'gui.a1fbc1b8d5d75e0b'),
           enabled:writable&&!running&&gesture==null,onSelected:(d)=>previewRangeMenu848(d,placement),
           icon:Icon(Icons.select_all,color:range848?.enabled==true?Theme.of(context).colorScheme.primary:null),
           itemBuilder:(_)=>[
-            const PopupMenuItem(value:'arm',child:Text('ドラッグで範囲を設定 (P)')),
-            PopupMenuItem(value:'start',enabled:tick<(range848?.end??transport.timelineEnd),child:const Text('開始を再生位置に設定')),
-            PopupMenuItem(value:'end',enabled:tick>(range848?.start??0),child:const Text('終了を再生位置に設定')),
-            CheckedPopupMenuItem(value:'toggle',enabled:range848!=null,checked:range848?.enabled==true,child:const Text('範囲内だけプレビュー')),
-            PopupMenuItem(value:'clear',enabled:range848!=null,child:const Text('範囲を解除 (Alt+P)')),
+             PopupMenuItem(value:'arm',child:Text(avsMessage822(context,'gui.51e93ce126d7cf94'))),
+            PopupMenuItem(value:'start',enabled:tick<(range848?.end??transport.timelineEnd),child: Text(avsMessage822(context,'gui.900781735bfb762d'))),
+            PopupMenuItem(value:'end',enabled:tick>(range848?.start??0),child: Text(avsMessage822(context,'gui.e8d1f4c1b0fe5158'))),
+            CheckedPopupMenuItem(value:'toggle',enabled:range848!=null,checked:range848?.enabled==true,child: Text(avsMessage822(context,'gui.24429c697973cf1e'))),
+            PopupMenuItem(value:'clear',enabled:range848!=null,child: Text(avsMessage822(context,'gui.7afe0b71b1f13956'))),
           ]),
-        if(selectedSceneTrack846!=null)IconButton(tooltip:'3D姿勢キートラック ON/OFF',isSelected:showSceneKeys846,
+        if(selectedSceneTrack846!=null)IconButton(tooltip:avsMessage822(context,'gui.d0aa71edc508cf70'),isSelected:showSceneKeys846,
           onPressed:(){setState(()=>showSceneKeys846=!showSceneKeys846);scheduleLayout();},icon:const Icon(Icons.diamond_outlined)),
         if(selectedSceneTrack846!=null&&!sceneRelativeKeys(selectedSceneTrack846!.node))icon(Icons.show_chart,'3Dグラフエディター（Fカーブ）',writable&&!running&&gesture==null?()=>unawaited(openSceneCurves851()):null),
         if(showTimelineMarkers843)icon(Icons.add_location_alt_outlined,'再生位置にマーカーを追加 (M)',writable&&!running?()=>unawaited(markerAction843('add',null)):null),
-        IconButton(tooltip:'レーン捕捉（縦ドラッグ）',isSelected:timelineView.captureLane,icon:const Icon(Icons.lock_outline),selectedIcon:const Icon(Icons.swap_vert),onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(captureLane:!timelineView.captureLane))),
+        IconButton(tooltip:avsMessage822(context,'gui.58a874ad2bc6f788'),isSelected:timelineView.captureLane,icon:const Icon(Icons.lock_outline),selectedIcon:const Icon(Icons.swap_vert),onPressed:()=>updateTimelineSettings(placement,timelineView.copyWith(captureLane:!timelineView.captureLane))),
         icon(Icons.restart_alt,'このタイムラインの表示設定を初期化',()=>resetTimelineSettings(placement)),
         icon(Icons.skip_previous,'選択素材・フォルダーの前のキー',previousKey==null?null:()=>seek(previousKey)),
         icon(Icons.skip_next,'選択素材・フォルダーの次のキー',nextKey==null?null:()=>seek(nextKey)),
@@ -2453,9 +2453,9 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
         icon(Icons.arrow_drop_down,'再生位置にキーフレームを追加',canEditTransformKey()&&!selectedKeys.contains(tick)?addTransformKey:null),
         icon(Icons.remove_circle_outline,'再生位置の変形キーを削除',canEditTransformKey()&&selectedKeys.contains(tick)?()=>command({'op':'delete_transform_key','id':selection.single,'tick':tick,'expected_revision':state['revision']}):null),
         icon(Icons.add,'レーン追加',writable?addLane:null),
-        if(selection.length==1&&isFolderNode(node(selection.single)))PopupMenuButton<String>(tooltip:'選択フォルダーの操作',icon:const Icon(Icons.unfold_more),itemBuilder:(_)=>timelineFolderMenu(selection.single),onSelected:(action)=>timelineFolderAction(placement,selection.single,action)),
+        if(selection.length==1&&isFolderNode(node(selection.single)))PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.265eb36b03309ada'),icon:const Icon(Icons.unfold_more),itemBuilder:(_)=>timelineFolderMenu(selection.single),onSelected:(action)=>timelineFolderAction(placement,selection.single,action)),
         icon(Icons.add_to_photos_outlined,'選択素材をこのタイムラインに配置',writable&&assetId!=null&&assets.any((a)=>a['id']==assetId)?()=>placeInto(timelineFolder(placement)):null),
-        if(writable&&selection.isNotEmpty)PopupMenuButton<String>(tooltip:'選択素材のレーン移動',icon:const Icon(Icons.swap_vert),onSelected:(lane)=>command({'op':'move_lane','ids':selection,'lane':lane,'expected_revision':state['revision']}),itemBuilder:(_)=>[for(final lane in lanes)PopupMenuItem(value:lane['id'] as String,child:Text(lane['name']))]),
+        if(writable&&selection.isNotEmpty)PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.8a291250c6765350'),icon:const Icon(Icons.swap_vert),onSelected:(lane)=>command({'op':'move_lane','ids':selection,'lane':lane,'expected_revision':state['revision']}),itemBuilder:(_)=>[for(final lane in lanes)PopupMenuItem(value:lane['id'] as String,child:Text(lane['name']))]),
         icon(Icons.keyboard_double_arrow_left,'選択を0.1秒左へ',writable&&selection.isNotEmpty?()=>command({'op':'move','ids':selection,'delta':-(rate/10).round()}):null),
         icon(Icons.keyboard_double_arrow_right,'選択を0.1秒右へ',writable&&selection.isNotEmpty?()=>command({'op':'move','ids':selection,'delta':(rate/10).round()}):null),
         icon(Icons.call_split,'再生ヘッドで選択クリップを分割',canSplit?splitAtHead:null),
@@ -2588,7 +2588,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
               Expanded(child:LayoutBuilder(builder:(ctx,c)=>laneView(row.lane,c.maxWidth,maxTick,origin,timelineView.captureLane,placement,row.scope,rows,keys,channelRowUnits))),
             ]))),
             if(channelRowUnits.containsKey(row.key)&&channelKeys!=null&&channelNode!=null)...[
-              SizedBox(height:rowHeight,child:Row(children:[Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Text('変形チャンネル：${channelNode["name"]}',overflow:TextOverflow.ellipsis))),icon(Icons.expand_less,'チャンネルを折りたたむ',gesture!=null?null:()=>setState(()=>timelineChannelPanels.remove((preset,placement))))])),
+              SizedBox(height:rowHeight,child:Row(children:[Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Text(avsFormat822(context,'format.ec1bec3d73d660e7',{'v1': (channelNode["name"]).toString()}),overflow:TextOverflow.ellipsis))),icon(Icons.expand_less,'チャンネルを折りたたむ',gesture!=null?null:()=>setState(()=>timelineChannelPanels.remove((preset,placement))))])),
               for(final field in transformChannels)transformChannelRow(channelNode['id'] as String,field,channelKeys[field.$1]!,origin,maxTick,rowHeight:rowHeight),
             ],
           ]])),
@@ -2598,7 +2598,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
           Positioned(top:occupiedHeight589,left:timelineHeaderWidth,right:0,bottom:0,child:DragTarget<InstrumentDrag>(
             onWillAcceptWithDetails:(_)=>writable&&!running&&scale>0&&(scope==null||hierarchyEditable(scope)),
             onAcceptWithDetails:(d){final p=marqueePoint584(key,d.offset);if(p==null||!writable||running||scale<=0||(scope!=null&&!hierarchyEditable(scope)))return;final at=math.max(0,origin+((p.dx-timelineHeaderWidth)/scale).round().clamp(0,math.max(0,maxTick-1)).toInt());createInstrumentMidi(d.data,scope:scope,start:at,newLaneBottom589:true);},
-            builder:(_,accepted,__)=>timelineMarqueeBackground584(placement,ColoredBox(color:accepted.isEmpty?Colors.transparent:Theme.of(context).colorScheme.tertiaryContainer,child:accepted.isEmpty?const SizedBox.expand():const Align(alignment:Alignment.topCenter,child:Padding(padding:EdgeInsets.all(8),child:Text('新しいレイヤーに楽器を追加'))))))),
+            builder:(_,accepted,__)=>timelineMarqueeBackground584(placement,ColoredBox(color:accepted.isEmpty?Colors.transparent:Theme.of(context).colorScheme.tertiaryContainer,child:accepted.isEmpty?const SizedBox.expand(): Align(alignment:Alignment.topCenter,child:Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.d18d3962925c1b99')))))))),
           if(marquee!=null)Positioned.fromRect(rect:marquee,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:Theme.of(context).colorScheme.primary.withValues(alpha:.14),border:Border.all(color:Theme.of(context).colorScheme.primary,width:1.5))))),
         ]))));
       })),
@@ -2653,11 +2653,11 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
               child:Opacity(opacity:g!=null&&((!g.trim&&g.ids.contains(n['id'])&&!hasSelectedAncestor(n,g.ids.toSet()))||(g.trim&&g.id==n['id']))?0.25:1,
                 child:DecoratedBox(decoration:BoxDecoration(color:selection.contains(n['id'])?colors.primary:colors.secondaryContainer,borderRadius:BorderRadius.circular(5)),child:timelineClipContent(n,scale,rowHeight,selection.contains(n['id'])?colors.onPrimary:colors.onSecondaryContainer,expanded))))),
             if(timelineClippedHead(clipping,n)>0)
-              Positioned(left:0,top:0,bottom:0,width:timelineClippedHead(clipping,n)*scale,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:colors.surface.withValues(alpha:0.65),borderRadius:BorderRadius.circular(5)),child:Center(child:Text('範囲外',maxLines:1,overflow:TextOverflow.clip,style:TextStyle(fontSize:10,color:colors.onSurface)))))),
+              Positioned(left:0,top:0,bottom:0,width:timelineClippedHead(clipping,n)*scale,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:colors.surface.withValues(alpha:0.65),borderRadius:BorderRadius.circular(5)),child:Center(child:Text(avsMessage822(context,'gui.7bce2f0c2d279aca'),maxLines:1,overflow:TextOverflow.clip,style:TextStyle(fontSize:10,color:colors.onSurface)))))),
             if(timelineClippedTail(clipping,n)>0)
-              Positioned(right:0,top:0,bottom:0,width:math.min(timelineClippedTail(clipping,n),(n['duration'] as int)-timelineClippedHead(clipping,n))*scale,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:colors.surface.withValues(alpha:0.65),borderRadius:BorderRadius.circular(5)),child:Center(child:Text('範囲外',maxLines:1,overflow:TextOverflow.clip,style:TextStyle(fontSize:10,color:colors.onSurface)))))),
+              Positioned(right:0,top:0,bottom:0,width:math.min(timelineClippedTail(clipping,n),(n['duration'] as int)-timelineClippedHead(clipping,n))*scale,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:colors.surface.withValues(alpha:0.65),borderRadius:BorderRadius.circular(5)),child:Center(child:Text(avsMessage822(context,'gui.7bce2f0c2d279aca'),maxLines:1,overflow:TextOverflow.clip,style:TextStyle(fontSize:10,color:colors.onSurface)))))),
             if(n['asset']==null&&((n['duration'] as int)*scale)>=56)
-              Positioned(left:12,top:0,bottom:0,width:24,child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>toggleTimelineFolder(placement,n['id'] as String),child:Tooltip(message:'展開／折りたたみ',child:Icon(expanded.contains(n['id'])?Icons.expand_more:Icons.chevron_right,size:20,color:selection.contains(n['id'])?colors.onPrimary:colors.onSecondaryContainer)))),
+              Positioned(left:12,top:0,bottom:0,width:24,child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>toggleTimelineFolder(placement,n['id'] as String),child:Tooltip(message:avsMessage822(context,'gui.81c8323b289ddb3b'),child:Icon(expanded.contains(n['id'])?Icons.expand_more:Icons.chevron_right,size:20,color:selection.contains(n['id'])?colors.onPrimary:colors.onSecondaryContainer)))),
             if(writable&&n['time_locked']!=true&&((n['duration'] as int)*scale)>=16)
               Positioned(left:0,top:timelineIsMedia(n)&&rowHeight>=32?12:0,bottom:0,width:math.min(12.0,(n['duration'] as int)*scale/3),child:MouseRegion(cursor:SystemMouseCursors.resizeLeftRight,child:GestureDetector(behavior:HitTestBehavior.opaque,onHorizontalDragStart:(_)=>dragStart(n,width,maxTick,true,leftTrim:true,captureLane:captureLane,placement:placement),onHorizontalDragUpdate:(d)=>dragUpdate(placement,n['id'],d.delta.dx),onHorizontalDragEnd:(_)=>dragEnd(placement,n['id']),onHorizontalDragCancel:()=>dragCancel(placement,n['id']),child:Center(child:Container(width:3,height:math.min(20.0,rowHeight-10),color:selection.contains(n['id'])?colors.onPrimary:Colors.transparent))))),
             if(writable&&n['time_locked']!=true&&((n['duration'] as int)*scale)>=8)
@@ -2668,7 +2668,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       // Markers share the existing time axis; folder markers summarize descendants.
       if(g==null&&scale>0)for(final n in laneNodes.where((n)=>n['lane']==lane['id']&&n['parent']==scope))
         for(final at in visibleTransformKeyMarkers(keys[n['id']]??const <int>[],origin,maxTick,width))
-          Positioned(left:((at-origin)*scale-8).clamp(0.0,math.max(0.0,width-16)).toDouble(),top:0,width:16,height:12,child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:(){select(n['id'],HardwareKeyboard.instance.isShiftPressed||HardwareKeyboard.instance.isControlPressed||HardwareKeyboard.instance.isMetaPressed);if(n['asset']==null&&(hierarchyFolder==null||!insideFolder(nodes,n['id'] as String,hierarchyFolder!)))focusHierarchy(n['id'] as String);seek(at);},child:Tooltip(message:'${n['asset']==null?'子孫キー':'変形キー'} ${(at/rate).toStringAsFixed(3)}秒',child:Icon(Icons.arrow_drop_down,size:16,color:const Color(0xffffdf84))))),
+          Positioned(left:((at-origin)*scale-8).clamp(0.0,math.max(0.0,width-16)).toDouble(),top:0,width:16,height:12,child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:(){select(n['id'],HardwareKeyboard.instance.isShiftPressed||HardwareKeyboard.instance.isControlPressed||HardwareKeyboard.instance.isMetaPressed);if(n['asset']==null&&(hierarchyFolder==null||!insideFolder(nodes,n['id'] as String,hierarchyFolder!)))focusHierarchy(n['id'] as String);seek(at);},child:Tooltip(message:avsFormat822(context,'format.e139cfde22568a1c',{'v1': (n['asset']==null?avsMessage822(context,'gui.b8ee4dd330008897'):avsMessage822(context,'gui.80bc74c45a13d912')).toString(), 'v2': ((at/rate).toStringAsFixed(3)).toString()}),child:Icon(Icons.arrow_drop_down,size:16,color:const Color(0xffffdf84))))),
       if(g!=null&&dropAt==null) for(final n in laneNodes.where((n)=>n['parent']==scope&&(g.trim?g.id==n['id']:g.ids.contains(n['id'])&&!hasSelectedAncestor(n,g.ids.toSet()))&&ghostLane(n,g)==lane['id']))
         Positioned(left:((g.trim?g.trimmedStart:(n['start'] as int)+g.delta)-origin)*scale,top:5,bottom:5,width:math.max(1.0,(g.trim?g.trimmedDuration:n['duration'] as int)*scale),child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:colors.primary.withValues(alpha:0.75),borderRadius:BorderRadius.circular(5)),child:Center(child:Text(n['name'],overflow:TextOverflow.clip,maxLines:1,style:TextStyle(fontSize:11,color:colors.onPrimary)))))),
       if(g!=null&&dropAt!=null&&dropSource!=null&&g.dropFolder==scope&&g.dropLane==lane['id'])
@@ -2724,46 +2724,46 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       String portalMode=waylandCapture?'':scopedCapture?'application':systemDisplay?'':'monitor';
       int windowIndex=localWindowPicker?-2:-1,audioIndex=-1;
       final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(
-        title:const Text('画面・アプリキャプチャーを開始'),
+        title: Text(avsMessage822(context,'gui.be1f331ab22bc37e')),
         content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          const Text('共有する映像がAVSに表示されます。通知や個人情報が映り込む場合があります。録画・配信は開始されません。'),
+           Text(avsMessage822(context,'gui.0e0598b8feeef029')),
           if(localWindowPicker)...[
-            const SizedBox(height:12),const Text('映像ソース'),
+            const SizedBox(height:12), Text(avsMessage822(context,'gui.bd960d584eec162d')),
             RadioGroup<int>(groupValue:windowIndex,onChanged:(v)=>update((){windowIndex=v??-2;if(windowIndex<0&&audioIndex==-2)audioIndex=-1;}),
-               child:Column(children:[const RadioListTile<int>(value:-1,title:Text('画面全体'),secondary:Icon(Icons.monitor),dense:true),
+               child:Column(children:[ RadioListTile<int>(value:-1,title:Text(avsMessage822(context,'gui.3b3e45e4a7b19ece')),secondary:Icon(Icons.monitor),dense:true),
                 SizedBox(height:155,child:ListView(children:[for(var i=0;i<windows.length;i++)
                  RadioListTile<int>(value:i,dense:true,secondary:const Icon(Icons.web_asset),
                    title:Text(windows[i].title,maxLines:1,overflow:TextOverflow.ellipsis))]))])) ,
             if(x11WindowCapture)...[
-              Text(x11Options.unavailable??(windows.isEmpty?'取得できるアプリがありません。':'X11では対象が閉じる、最小化する、縮小する場合に取得が止まることがあります。')),
-              const Text('画面全体への自動切替は行いません。'),
+              Text(x11Options.unavailable??(windows.isEmpty?avsMessage822(context,'gui.b8d75d5fa1d1f894'):avsMessage822(context,'gui.9f0aa973b59def1a'))),
+               Text(avsMessage822(context,'gui.1e827065ac1c2b31')),
             ],
           ],
           if(captureWindowPicker538)...[
-            if(!options.wgc)const Text('Windowsの互換取り込みで選択したウィンドウだけを取得します。非対応のアプリでは映像が出ないことがあります。画面全体には切り替えません。'),
-            const SizedBox(height:12),const Text('音声入力デバイス（任意）'),
-            DropdownButton<int>(isExpanded:true,value:audioIndex,items:[const DropdownMenuItem(value:-1,child:Text('音声なし')),if(windowIndex>=0&&windowsProcessAudioAvailable)const DropdownMenuItem(value:-2,child:Text('選択アプリの再生音声 (WASAPI)')),for(var i=0;i<options.audioDevices.length;i++)DropdownMenuItem(value:i,child:Text('${options.audioDevices[i].name} (${i+1})',overflow:TextOverflow.ellipsis))],onChanged:(v)=>update(()=>audioIndex=v??-1)),
-            if(audioIndex==-2)const Text('選択したアプリのPIDと子プロセスの再生音声を取得します。Windows 10 Build 20348以降の対応環境が必要です。取得に失敗しても全体音声には切り替えません。')else const Text('DirectShowの独立音声入力です。選択したアプリ専用音声ではありません。AVSの出力を含む入力は音声が循環するため選択しないでください。'),
+            if(!options.wgc) Text(avsMessage822(context,'gui.3877783cef3875b4')),
+            const SizedBox(height:12), Text(avsMessage822(context,'gui.56a98a6118bd9ae2')),
+            DropdownButton<int>(isExpanded:true,value:audioIndex,items:[ DropdownMenuItem(value:-1,child:Text(avsMessage822(context,'gui.7fe903f8d7bf1475'))),if(windowIndex>=0&&windowsProcessAudioAvailable) DropdownMenuItem(value:-2,child:Text(avsMessage822(context,'gui.6582f82a1ec9190a'))),for(var i=0;i<options.audioDevices.length;i++)DropdownMenuItem(value:i,child:Text('${options.audioDevices[i].name} (${i+1})',overflow:TextOverflow.ellipsis))],onChanged:(v)=>update(()=>audioIndex=v??-1)),
+            if(audioIndex==-2) Text(avsMessage822(context,'gui.a3295eefa0211ee5'))else  Text(avsMessage822(context,'gui.6a0b42cede33870a')),
           ],
           if(waylandCapture||scopedCapture||systemDisplay)...[
-            const SizedBox(height:12),const Text('映像ソース'),
-            DropdownButton<String>(isExpanded:true,value:portalMode,items:[if(waylandCapture||systemDisplay)const DropdownMenuItem(value:'',child:Text('映像ソースを選択')),if(systemDisplay)const DropdownMenuItem(value:'system',child:Text('AVS自身の画面')),if(scopedCapture)const DropdownMenuItem(value:'application',child:Text('アプリ全体（OSで選択）')),if(!waylandCapture||waylandScope?.monitor==true)const DropdownMenuItem(value:'monitor',child:Text('画面全体（OSで選択）')),if(!systemDisplay&&(!waylandCapture||waylandScope?.window==true))const DropdownMenuItem(value:'window',child:Text('アプリ・ウィンドウ（OSで選択）'))],onChanged:(v)=>update((){portalMode=v??(waylandCapture||systemDisplay?'':'monitor');if(systemDisplay&&portalMode!='monitor')includeAudio=false;})),
-            if(waylandScope?.embeddedCursor==true)CheckboxListTile(value:waylandCursor,onChanged:(v)=>update(()=>waylandCursor=v==true),contentPadding:EdgeInsets.zero,title:const Text('マウスカーソルを共有に含める')),
+            const SizedBox(height:12), Text(avsMessage822(context,'gui.bd960d584eec162d')),
+            DropdownButton<String>(isExpanded:true,value:portalMode,items:[if(waylandCapture||systemDisplay) DropdownMenuItem(value:'',child:Text(avsMessage822(context,'gui.7c17fd06c03497cb'))),if(systemDisplay) DropdownMenuItem(value:'system',child:Text(avsMessage822(context,'gui.eb6da170972220fb'))),if(scopedCapture) DropdownMenuItem(value:'application',child:Text(avsMessage822(context,'gui.21c1b08c628ae29f'))),if(!waylandCapture||waylandScope?.monitor==true) DropdownMenuItem(value:'monitor',child:Text(avsMessage822(context,'gui.27640c6bc052f1da'))),if(!systemDisplay&&(!waylandCapture||waylandScope?.window==true)) DropdownMenuItem(value:'window',child:Text(avsMessage822(context,'gui.2ba3467ed08791f2')))],onChanged:(v)=>update((){portalMode=v??(waylandCapture||systemDisplay?'':'monitor');if(systemDisplay&&portalMode!='monitor')includeAudio=false;})),
+            if(waylandScope?.embeddedCursor==true)CheckboxListTile(value:waylandCursor,onChanged:(v)=>update(()=>waylandCursor=v==true),contentPadding:EdgeInsets.zero,title: Text(avsMessage822(context,'gui.83811642415b8f2c'))),
             if(waylandCapture&&waylandScope?.error!=null)Text(waylandScope!.error!),
-            if(waylandCapture&&waylandScope?.monitor==true&&waylandScope?.window==false)const Text('このWayland環境ではウィンドウ共有に非対応です。画面全体へは自動で切り替えません。'),
-            const Text('OSの画面共有ダイアログで対象を選択します。非対応時は画面全体へ切り替えません。'),
+            if(waylandCapture&&waylandScope?.monitor==true&&waylandScope?.window==false) Text(avsMessage822(context,'gui.e2fec90b548eb70b')),
+             Text(avsMessage822(context,'gui.a656daa90ce7228e')),
           ],
           if(captureMonitorAudio538)...[
-            const SizedBox(height:12),const Text('音声入力（任意）'),
-            DropdownButton<int>(isExpanded:true,value:audioIndex,items:[const DropdownMenuItem(value:-1,child:Text('音声なし')),if(windowIndex>=0&&linuxProcessAudio)const DropdownMenuItem(value:-2,child:Text('選択アプリの再生音')),for(var i=0;i<linuxAudio.length;i++)DropdownMenuItem(value:i,child:Text(linuxAudio[i].name,overflow:TextOverflow.ellipsis))],onChanged:(v)=>update(()=>audioIndex=v??-1)),
-            if(audioIndex==-2)const Text('選択したアプリの再生音だけを取り込みます。再生前から待機でき、同じアプリが再生を再開すると音声も戻ります。PulseAudio／対応するPipeWireで、対象の音声出力は1つに限ります。全体音声には切り替わりません。')else const Text('再生音声は選択した出力のモニター全体です。AVS自身の音声を含む場合は循環を防ぐため使用しないでください。アプリ専用音声ではありません。'),
+            const SizedBox(height:12), Text(avsMessage822(context,'gui.3b6c1cdc0a105555')),
+            DropdownButton<int>(isExpanded:true,value:audioIndex,items:[ DropdownMenuItem(value:-1,child:Text(avsMessage822(context,'gui.7fe903f8d7bf1475'))),if(windowIndex>=0&&linuxProcessAudio) DropdownMenuItem(value:-2,child:Text(avsMessage822(context,'gui.f46c7eb1b333bdb7'))),for(var i=0;i<linuxAudio.length;i++)DropdownMenuItem(value:i,child:Text(linuxAudio[i].name,overflow:TextOverflow.ellipsis))],onChanged:(v)=>update(()=>audioIndex=v??-1)),
+            if(audioIndex==-2) Text(avsMessage822(context,'gui.18e18c8430d5fcd9'))else  Text(avsMessage822(context,'gui.09f1e87b2ba9c5dc')),
           ],
-          if(captureSystemPicker538&&!scopedCapture)const Text('OSの共有ピッカーで画面・ウィンドウ・アプリを選択します。'),
-          if(systemDisplay)const Text('画面全体はOSの確認後にのみ共有します。別アプリを個別に選ぶことはできません。'),
-          if(captureSelfOnly538&&!systemDisplay)const Text('ReplayKit：AVS自身の画面のみ。別アプリや端末全体の共有には未対応です。再帰的な映像表示になる場合があります。音声は循環防止のため取得しません。'),
-          if(systemDisplayAudio&&portalMode=='monitor')CheckboxListTile(contentPadding:EdgeInsets.zero,value:includeAudio,onChanged:(v)=>update(()=>includeAudio=v==true),title:const Text('再生音声を取得（ScreenCaptureKit）'),subtitle:const Text('画面全体の共有で取得が許可された再生音声です。AVS自身とマイクの音声は含みません。')),
-          if(nativeScreenCapture&&!captureSelfOnly538)CheckboxListTile(contentPadding:EdgeInsets.zero,value:includeAudio,onChanged:(v)=>update(()=>includeAudio=v==true),title:Text(captureNativeAppAudio538?'再生音声も取得（ScreenCaptureKit）':'再生音声も取得（Android 10以降）'),subtitle:Text(captureNativeAppAudio538?'OSで選択した画面・アプリの取得可能な音声。AVS自身とマイクは対象外です。':'共有アプリ以外の取得可能な再生音声も含みます。マイクとAVS自身の音声は対象外です。')),
-        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:windowIndex==-2||((waylandCapture||systemDisplay)&&portalMode.isEmpty)?null:()=>Navigator.pop(ctx,true),child:const Text('開始'))])));
+          if(captureSystemPicker538&&!scopedCapture) Text(avsMessage822(context,'gui.1c5c4392d996488a')),
+          if(systemDisplay) Text(avsMessage822(context,'gui.2d47f14cb30bb2d7')),
+          if(captureSelfOnly538&&!systemDisplay) Text(avsMessage822(context,'gui.ac73428733433e03')),
+          if(systemDisplayAudio&&portalMode=='monitor')CheckboxListTile(contentPadding:EdgeInsets.zero,value:includeAudio,onChanged:(v)=>update(()=>includeAudio=v==true),title: Text(avsMessage822(context,'gui.56794da44fef9393')),subtitle: Text(avsMessage822(context,'gui.75bcccf30ea1e338'))),
+          if(nativeScreenCapture&&!captureSelfOnly538)CheckboxListTile(contentPadding:EdgeInsets.zero,value:includeAudio,onChanged:(v)=>update(()=>includeAudio=v==true),title:Text(captureNativeAppAudio538?avsMessage822(context,'gui.f51881d9532f3a2a'):avsMessage822(context,'gui.09d8866599fe702b')),subtitle:Text(captureNativeAppAudio538?avsMessage822(context,'gui.f05e4a239eb0f809'):avsMessage822(context,'gui.fac6f377ff8aa7a9'))),
+        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:windowIndex==-2||((waylandCapture||systemDisplay)&&portalMode.isEmpty)?null:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.f5c3bdbb2a5e3c5a')))])));
       if(accepted!=true||!mounted)return;
       if(state['revision']!=revision||tick!=start)throw StateError('キャプチャー配置先が変更されました');
       final id=existing??newCaptureId();
@@ -2778,13 +2778,13 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     await guarded(()async{
       final revision=state['revision'],start=tick;String address='';bool transparent=true,webAudio=false;
       final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(
-        title:const Text('Webソースを追加・開始'),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          const Text('コメント表示・HTMLオーバーレイ用URL。独立したブラウザーでページを読み込みます。URL・ログイン情報はプロジェクトに保存しません。'),
+        title: Text(avsMessage822(context,'gui.c3a5a8382108c1c9')),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+           Text(avsMessage822(context,'gui.1961e13493620c06')),
           TextField(autocorrect:false,enableSuggestions:false,keyboardType:TextInputType.url,decoration:const InputDecoration(labelText:'HTTP(S) URL'),onChanged:(v)=>update(()=>address=v)),
-          CheckboxListTile(contentPadding:EdgeInsets.zero,value:transparent,onChanged:(v)=>update(()=>transparent=v==true),title:Text(mobileWebCapturePlatform?'透明背景（試験版・端末依存）':'透明背景（ページ側の背景指定は維持）')),
-          if(webAudioCapturePlatform)CheckboxListTile(contentPadding:EdgeInsets.zero,value:webAudio,onChanged:(v)=>update(()=>webAudio=v==true),title:const Text('Web音声も取り込む（試験版）'),subtitle:const Text('トップページの取得可能なHTML音声・動画のみ。自動再生を許可し、ブラウザーの直接音声出力はミュートします。Androidは対応WebViewが必要です。非対応の場合は音声OFFで開始してください。')),
-          Text(mobileWebCapturePlatform?'768×432 / 最大10 FPS / ${captureMobileWebAudio538?'Web音声は任意（対応WebViewのみ）':'映像のみ'}（試験版）。端末のWebViewを使用します。透明背景・動的描画は端末依存です。Androidではサイトデータが残る場合があります。信頼できるURLのみ指定してください。':'768×432 / 最大10 FPS / 音声は任意（試験版）。Chrome・Chromium・Edgeが必要です。信頼できるURLのみ指定してください。録画・配信は開始しません。'),
-        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:webSourceUri(address)==null?null:()=>Navigator.pop(ctx,true),child:const Text('開始'))])));
+          CheckboxListTile(contentPadding:EdgeInsets.zero,value:transparent,onChanged:(v)=>update(()=>transparent=v==true),title:Text(mobileWebCapturePlatform?avsMessage822(context,'gui.fcba95063a93be67'):avsMessage822(context,'gui.ec68850cb76444c6'))),
+          if(webAudioCapturePlatform)CheckboxListTile(contentPadding:EdgeInsets.zero,value:webAudio,onChanged:(v)=>update(()=>webAudio=v==true),title: Text(avsMessage822(context,'gui.b0e627b013f634e7')),subtitle: Text(avsMessage822(context,'gui.6ac1a77f570ad345'))),
+          Text(mobileWebCapturePlatform?avsFormat822(context,'format.3c601279e6c7a7ad',{'v1': (captureMobileWebAudio538?avsMessage822(context,'gui.0557de13c7f5e8f3'):avsMessage822(context,'gui.90c2f44705665ffc')).toString()}):avsMessage822(context,'gui.15c93ef1482c1961')),
+        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:webSourceUri(address)==null?null:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.f5c3bdbb2a5e3c5a')))])));
       if(accepted!=true||!mounted)return;
       if(state['revision']!=revision||tick!=start)throw StateError('Webソース配置先が変更されました');
       final id=existing??newCaptureId();final url=webSourceUri(address)!;
@@ -2802,7 +2802,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final layers=(((state['composite_preview']??state['preview']) as List?)??[]).cast<Json>();
       final snapshot=transport.liveMonitorSnapshot();
       final result=await probeLiveOutput(layers,snapshot,rate,()=>mounted&&state['revision']==revision&&tick==at&&liveCaptureEpoch==epoch);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('出力検査: 映像 ${result.videoFrames}/60、欠落 ${result.droppedVideo}、音声 ${result.audioFrames}/96000 サンプルフレーム (${result.liveAudio?'ライブ':'無音'})。保存・配信なし。')));
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.12be43dd4bf7aa93',{'v1': (result.videoFrames).toString(), 'v2': (result.droppedVideo).toString(), 'v3': (result.audioFrames).toString(), 'v4': (result.liveAudio?avsMessage822(context,'gui.87f3eb2b6f896cec'):avsMessage822(context,'gui.349e6a5d3078b3f1')).toString()}))));
     });
   }
   Future<void> recoverLiveRecording()async{
@@ -2811,30 +2811,30 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final dir=Directory('${(await applicationDataRoot()).path}/exports');
       final journals=await dir.exists()?await dir.list(followLinks:false).where((f)=>f is File&&f.path.endsWith('.mp4.avsrec')).cast<File>().toList():<File>[];
       journals.sort((a,b)=>b.path.compareTo(a.path));if(!mounted)return;
-      final selected=await showDialog<File>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('録画復旧'),children:[
-        if(journals.isEmpty)const Padding(padding:EdgeInsets.all(16),child:Text('復旧用データはありません。')),
+      final selected=await showDialog<File>(context:context,builder:(ctx)=>SimpleDialog(title: Text(avsMessage822(context,'gui.e6fcedee95eaad02')),children:[
+        if(journals.isEmpty) Padding(padding:EdgeInsets.all(16),child:Text(avsMessage822(context,'gui.737452e9919bfc17'))),
         for(final file in journals)SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,file),child:Text(file.uri.pathSegments.last)),
-        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
       ]));
       if(selected==null||!mounted)return;
-      final action=await showDialog<String>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('復旧形式'),children:[
-        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'mp4'),child:const Text('MP4へ復旧')),
-        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'flv'),child:const Text('Enhanced FLVへ変換（対応設定のみ・配信なし）')),
-        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+      final action=await showDialog<String>(context:context,builder:(ctx)=>SimpleDialog(title: Text(avsMessage822(context,'gui.d22305ab8f88cd44')),children:[
+        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'mp4'),child: Text(avsMessage822(context,'gui.c27a0cbbd50b83b7'))),
+        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'flv'),child: Text(avsMessage822(context,'gui.c908760ee404ddaf'))),
+        SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
       ]));
       if(action==null||!mounted)return;
       final base=selected.path.substring(0,selected.path.length-'.mp4.avsrec'.length);
       if(action=='flv'){
         final destination=File('$base-enhanced-${DateTime.now().microsecondsSinceEpoch}.flv');
         final result=await exportAndroidJournalFlv(selected,destination);
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('FLV保存: ${destination.path} / 映像 ${result['video']} / 音声 ${result['audio']}。ネット送信なし。')));
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.54b331400955bd0b',{'v1': (destination.path).toString(), 'v2': (result['video']).toString(), 'v3': (result['audio']).toString()}))));
         return;
       }
       final destination=File('$base-recovered-${DateTime.now().microsecondsSinceEpoch}.mp4');
       final result=await recoverAndroidRecording(selected,destination);
       if(!mounted)return;
       // Recovery retains original data, including the journal; never overwrite.
-      await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:const Text('録画復旧結果'),content:Text('保存: ${destination.path}\n映像 ${result['video']} / 音声パケット ${result['audio']}\n${result['incompleteTail']==true?'未完了の末尾レコードを除外しました。\n':''}元ファイル・復旧用データは保持しました。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]));
+      await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.e60ba5da150303a4')),content:Text(avsFormat822(context,'format.e14042d4015b6a6a',{'v1': (destination.path).toString(), 'v2': (result['video']).toString(), 'v3': (result['audio']).toString(), 'v4': (result['incompleteTail']==true?avsMessage822(context,'gui.62cf70bf809e92e9'):'').toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));
     });
   }
   LiveOutputStop? _recordStop;
@@ -2848,26 +2848,26 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       var fps=30;bool manualBitrate=false;
       LiveRecordSettings? settings()=>LiveRecordSettings.tryCreate(int.tryParse(widthText),int.tryParse(heightText),fps,int.tryParse(bitrateText),manual:manualBitrate);
       final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(
-        title:Text('$liveRecordingFormat 録画（試験版）'),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(nativeIosRecording?'iOS：HEVC＋AAC、通常MP4またはHybrid MP4（試験版）。外部FX・ライブ楽器は対象外。':nativeAndroidRecording?'Android：MediaCodecの初期化に成功した方式を選択します。AV1は対応エンコーダーが必要です。通常MP4はAndroid 14以降、Hybrid MP4または配信単体はAndroid 10以降。外部FX・ライブ楽器は対象外。':'開始前に指定形式でエンコーダーを実検査します。外部FX・ライブ楽器は対象外。'),
-          Row(children:[Expanded(child:TextFormField(initialValue:widthText,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'幅 (px)'),onChanged:(v)=>update(()=>widthText=v))),const SizedBox(width:12),Expanded(child:TextFormField(initialValue:heightText,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'高さ (px)'),onChanged:(v)=>update(()=>heightText=v)))]),
+        title:Text(avsFormat822(context,'format.2e533b427ee9fe57',{'v1': (liveRecordingFormat).toString()})),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(nativeIosRecording?avsMessage822(context,'gui.311b030386b75d88'):nativeAndroidRecording?avsMessage822(context,'gui.62858b47516b7c8b'):avsMessage822(context,'gui.f88270b3b0396e56')),
+          Row(children:[Expanded(child:TextFormField(initialValue:widthText,keyboardType:TextInputType.number,decoration: InputDecoration(labelText:avsMessage822(context,'gui.88ac71a2ceeb3dd1')),onChanged:(v)=>update(()=>widthText=v))),const SizedBox(width:12),Expanded(child:TextFormField(initialValue:heightText,keyboardType:TextInputType.number,decoration: InputDecoration(labelText:avsMessage822(context,'gui.df8b4d525d93e3e2')),onChanged:(v)=>update(()=>heightText=v)))]),
           DropdownButton<int>(value:fps,items:[for(final n in LiveRecordSettings.frameRates)DropdownMenuItem(value:n,child:Text('$n FPS'))],onChanged:(v)=>update(()=>fps=v??30)),
-          SwitchListTile(value:manualBitrate,onChanged:(v)=>update(()=>manualBitrate=v),title:const Text('映像ビットレートを指定'),subtitle:const Text('OFF：従来の自動品質設定')),
-          if(manualBitrate)TextFormField(initialValue:bitrateText,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'映像ビットレート (kbps)'),onChanged:(v)=>update(()=>bitrateText=v)),
-          const Text('幅・高さ：64～1920の偶数。指定ビットレート：400～50000 kbps。4K・8Kは未対応。'),
-          if(settings()==null)const Text('設定値が範囲外です。',style:TextStyle(color:Colors.red)),
-          CheckboxListTile(value:playTimeline,onChanged:tick<transport.timelineEnd?(v)=>update(()=>playTimeline=v==true):null,title:const Text('現在位置からタイムライン末尾まで再生して録画'),subtitle:const Text('通常素材とライブ音声。末尾で自動停止。OFFは停止位置の連続録画。')),
+          SwitchListTile(value:manualBitrate,onChanged:(v)=>update(()=>manualBitrate=v),title: Text(avsMessage822(context,'gui.8976068433ac5842')),subtitle: Text(avsMessage822(context,'gui.5c8e7a4b9d7d22d6'))),
+          if(manualBitrate)TextFormField(initialValue:bitrateText,keyboardType:TextInputType.number,decoration: InputDecoration(labelText:avsMessage822(context,'gui.f55841a8c14d35e0')),onChanged:(v)=>update(()=>bitrateText=v)),
+           Text(avsMessage822(context,'gui.62b67f5dbff20b35')),
+          if(settings()==null) Text(avsMessage822(context,'gui.a239aed7c357af6c'),style:TextStyle(color:Colors.red)),
+          CheckboxListTile(value:playTimeline,onChanged:tick<transport.timelineEnd?(v)=>update(()=>playTimeline=v==true):null,title: Text(avsMessage822(context,'gui.3e9753552e72417f')),subtitle: Text(avsMessage822(context,'gui.37028f01cb923419'))),
           if(!nativeIosRecording)DropdownButton<bool>(value:hevc,items:const [DropdownMenuItem(value:true,child:Text('HEVC / H.265')),DropdownMenuItem(value:false,child:Text('AV1'))],onChanged:(v)=>update(()=>hevc=v==true)),
-          if(nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items:const [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text('エンコーダー：OS自動選択')),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text('VideoToolbox ハードウェアのみ（試験版）'))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
-          if(nativeIosRecording&&encoderMode==LiveEncoderMode.hardware)SwitchListTile(value:iosDirectAudio,onChanged:(v)=>update(()=>iosDirectAudio=v),title:const Text('AudioToolbox AAC直接エンコード（試験版）'),subtitle:const Text('OFF：従来のAVFoundation AAC。対応しない場合はOFFにしてください。')),
-          if(!nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items:const [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text('エンコーダー：自動（GPU優先）')),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text('ハードウェアのみ')),DropdownMenuItem(value:LiveEncoderMode.software,child:Text('ソフトウェアのみ'))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
-          Text(nativeIosRecording?'自動はOS選択。直接エンコードはハードウェアの確認に失敗した場合は開始できません。':nativeAndroidRecording?'自動は対応エンコーダーの初期化をGPU優先で試行します。Android 9以前はGPU／CPUの明示選択に非対応。':'自動は開始前のローカル検査に合格した方式を選択します。出力開始後の自動切替は行いません。'),
-          const Text('停止位置モードは時間制限なし。録画停止を押すとMP4を確定します。'),
-          if(nativeAndroidRecording)SwitchListTile(value:androidHybrid,onChanged:(v)=>update(()=>androidHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('OFF：従来の通常MP4＋復旧用データ')),
-          if(!nativeIosRecording&&!nativeAndroidRecording)SwitchListTile(value:desktopHybrid,onChanged:(v)=>update(()=>desktopHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('OFF：停止時に通常MP4を確定。異常終了からの復旧は保証されません。')),
-          if(nativeIosRecording)SwitchListTile(value:iosHybrid,onChanged:(v)=>update(()=>iosHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('単一ファイルに断片を保存し、正常停止時に通常MP4へ確定。OFF：従来の通常MP4。')),
-          Text(nativeIosRecording?(iosHybrid?'AVS exportsに保存。中断時の保存はベストエフォートで、復旧を保証しません。確定処理が終わるまで次の録画は開始できません。AV1録画は未対応。HEVC配信は試験版。':'AVS exportsに通常MP4を保存します。異常終了時の復旧、AV1録画は未対応。HEVC配信は試験版。'):nativeAndroidRecording?(androidHybrid?'単一ファイルに断片を保存し、停止時に通常MP4へ確定します。AVS exportsに保存。端末の符号化時刻によっては失敗する場合があります。':'通常MP4と復旧用データをAVS exportsに保存します。録画中は約2倍の容量が必要です。'):'異常終了時は生成済みMP4を保持します。既存ファイルの上書き・ネット配信はしません。'),
-        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:settings()==null?null:()=>Navigator.pop(ctx,true),child:Text(nativeAndroidRecording||nativeIosRecording?'録画開始':'保存先を選択'))])));
+          if(nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items: [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text(avsMessage822(context,'gui.2e6e0c22e90bccf1'))),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text(avsMessage822(context,'gui.b69205c9214b07ed')))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
+          if(nativeIosRecording&&encoderMode==LiveEncoderMode.hardware)SwitchListTile(value:iosDirectAudio,onChanged:(v)=>update(()=>iosDirectAudio=v),title: Text(avsMessage822(context,'gui.1904f234195ebf73')),subtitle: Text(avsMessage822(context,'gui.371d5e442b78c299'))),
+          if(!nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items: [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text(avsMessage822(context,'gui.0b6d6b7365367fba'))),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text(avsMessage822(context,'gui.bdf34a69527f0252'))),DropdownMenuItem(value:LiveEncoderMode.software,child:Text(avsMessage822(context,'gui.b38ddc181f8551ef')))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
+          Text(nativeIosRecording?avsMessage822(context,'gui.07116863e9c2337d'):nativeAndroidRecording?avsMessage822(context,'gui.b91a2a357a72fc0c'):avsMessage822(context,'gui.9c7056a33eaf4527')),
+           Text(avsMessage822(context,'gui.fde40ffe70bbbbe0')),
+          if(nativeAndroidRecording)SwitchListTile(value:androidHybrid,onChanged:(v)=>update(()=>androidHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.34c055a42e847e29'))),
+          if(!nativeIosRecording&&!nativeAndroidRecording)SwitchListTile(value:desktopHybrid,onChanged:(v)=>update(()=>desktopHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.ab41ff68c3302133'))),
+          if(nativeIosRecording)SwitchListTile(value:iosHybrid,onChanged:(v)=>update(()=>iosHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.b95b19ff39e1d17e'))),
+          Text(nativeIosRecording?(iosHybrid?avsMessage822(context,'gui.d5003a9bea854a93'):avsMessage822(context,'gui.95876bfb6ecfc0dc')):nativeAndroidRecording?(androidHybrid?avsMessage822(context,'gui.3779fe5f31d3030e'):avsMessage822(context,'gui.9e2211b631b7b353')):avsMessage822(context,'gui.e6488c2ebe0bdcce')),
+        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:settings()==null?null:()=>Navigator.pop(ctx,true),child:Text(nativeAndroidRecording||nativeIosRecording?avsMessage822(context,'gui.9460e7d84e31bdc8'):avsMessage822(context,'gui.d828bdad666d276a')))])));
       final recordingSettings=settings();
       if(accepted!=true||!mounted||recordingSettings==null)return;
       String? recordingPath;
@@ -2884,8 +2884,8 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final timeline=playTimeline?LiveTimelineRange(project,at,transport.timelineEnd,rate):null;
       final stop=LiveOutputStop();setState(()=>_recordStop=stop);
       try{
-        final result=await recordLiveOutput(layers,transport.liveMonitorSnapshot(),rate,()=>mounted&&state['revision']==revision&&tick==at&&liveCaptureEpoch==epoch,File(recordingPath),hevc:hevc,stop:stop,timeline:timeline,settings:recordingSettings,encoderMode:encoderMode,androidHybrid:androidHybrid,iosDirectAudio:iosDirectAudio,iosHybrid:iosHybrid,desktopHybrid:desktopHybrid,onEncoder:(name){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('選択エンコーダー: $name')));});
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${nativeIosRecording?(iosHybrid?"Hybrid MP4":"MP4"):nativeAndroidRecording?(androidHybrid?"Hybrid MP4":"MP4"):(desktopHybrid?"Hybrid MP4":"MP4")} 保存: $recordingPath / ${result.audioFrames~/48000} 秒 / 描画 ${result.videoFrames}、補間対象 ${result.droppedVideo}')));
+        final result=await recordLiveOutput(layers,transport.liveMonitorSnapshot(),rate,()=>mounted&&state['revision']==revision&&tick==at&&liveCaptureEpoch==epoch,File(recordingPath),hevc:hevc,stop:stop,timeline:timeline,settings:recordingSettings,encoderMode:encoderMode,androidHybrid:androidHybrid,iosDirectAudio:iosDirectAudio,iosHybrid:iosHybrid,desktopHybrid:desktopHybrid,onEncoder:(name){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.97092727dab46d1a',{'v1': (name).toString()}))));});
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.bf6e100d00e69787',{'v1': (nativeIosRecording ? (iosHybrid ? "Hybrid MP4" : "MP4") : nativeAndroidRecording ? (androidHybrid ? "Hybrid MP4" : "MP4") : (desktopHybrid ? "Hybrid MP4" : "MP4")).toString(), 'v2': (recordingPath).toString(), 'v3': (result.audioFrames ~/ 48000).toString(), 'v4': (result.videoFrames).toString(), 'v5': (result.droppedVideo).toString()}))));
       }catch(e){if(nativeIosRecording&&iosHybrid)throw StateError('Hybrid MP4録画が中断しました。保存先候補: $recordingPath（保存・再生は未確認）。$e');rethrow;
       }finally{if(mounted)setState(()=>_recordStop=null);else _recordStop=null;}
     });
@@ -2899,19 +2899,19 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       bool hevc=true,playTimeline=false,recordTogether=nativeIosRecording,androidHybrid=true,iosHybrid=false,desktopHybrid=true;
       var encoderMode=nativeIosRecording?LiveEncoderMode.hardware:LiveEncoderMode.automatic;
       final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(
-        title:const Text('YouTube ライブ配信（試験版）'),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+        title: Text(avsMessage822(context,'gui.b9e1534c9070caa4')),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('${height}p / 30 FPS / $bitrate kbps / AAC 48kHz'),
           if(!nativeIosRecording)DropdownButton<bool>(value:hevc,items:const [DropdownMenuItem(value:true,child:Text('HEVC / H.265')),DropdownMenuItem(value:false,child:Text('AV1'))],onChanged:(v)=>update(()=>hevc=v==true)),
-          if(!nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items:const [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text('エンコーダー：自動（GPU優先）')),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text('ハードウェアのみ')),DropdownMenuItem(value:LiveEncoderMode.software,child:Text('ソフトウェアのみ'))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
-          Text(nativeIosRecording?'iOS：VideoToolbox HEVC＋AudioToolbox AAC（試験版）。配信単独・同時録画を選択できます。':nativeAndroidRecording?'Android：MediaCodec初期化をGPU優先で試行。AV1は対応エンコーダーが必要です。通常MP4はAndroid 14以降、Hybrid MP4または配信単体はAndroid 10以降。':'自動は開始前のローカル検査に合格した方式を選択します。出力開始後の自動切替は行いません。'),
-          CheckboxListTile(value:playTimeline,onChanged:tick<transport.timelineEnd?(v)=>update(()=>playTimeline=v==true):null,title:const Text('現在位置からタイムライン末尾まで配信'),subtitle:const Text('通常素材とライブ音声。末尾で自動停止。OFFは停止位置の連続配信。')),
-          CheckboxListTile(value:recordTogether,onChanged:(v)=>update(()=>recordTogether=v==true),title:Text('同時に$liveRecordingFormatへ録画'),subtitle:Text(nativeIosRecording||nativeAndroidRecording?(recordTogether?'接続成立後の通信障害時は録画のみ継続（再接続なし）。':'録画ファイルは作成しません。通信障害時は配信終了（再接続なし）。'):'配信と同じ品質。通信障害時も録画を継続し、最大5回再接続を試行します。停止操作・録画失敗時は両方終了。')),
-          if(nativeAndroidRecording&&recordTogether)SwitchListTile(value:androidHybrid,onChanged:(v)=>update(()=>androidHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('OFF：通常MP4＋復旧用データ。')),
-          if(!nativeIosRecording&&!nativeAndroidRecording&&recordTogether)SwitchListTile(value:desktopHybrid,onChanged:(v)=>update(()=>desktopHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('OFF：停止時に通常MP4を確定。異常終了からの復旧は保証されません。')),
-          if(nativeIosRecording&&recordTogether)SwitchListTile(value:iosHybrid,onChanged:(v)=>update(()=>iosHybrid=v),title:const Text('Hybrid MP4（試験版）'),subtitle:const Text('OFF：通常MP4。')),
-          Text(nativeIosRecording||nativeAndroidRecording?'公開範囲・自動開始をStudioで確認してください。外部FX・ライブ楽器・バックグラウンド配信は未対応。':'公開範囲と自動開始の設定をStudioで確認してください。外部FX・ライブ楽器は対象外。開始前にエンコーダーを実検査します。'),
-          Text(nativeIosRecording?'キーはログに保存しません。TLS証明書を検証します。初回接続失敗時は開始せず、接続後の失敗時は同時録画のみ継続します。配信単独では終了します。':nativeAndroidRecording?'キーはプロジェクトやAVSのログに保存しません。OS信頼ストア・ホスト名を検証します。配信単独で通信障害が起きた場合は終了します。':'キーはプロジェクトやAVSのログに保存しません。ただしFFmpegの起動引数は同一端末の権限を持つプロセスから閲覧できる場合があります。証明書検証を無効化する代替接続はしません。'),
-        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('確認して送信開始'))])));
+          if(!nativeIosRecording)DropdownButton<LiveEncoderMode>(value:encoderMode,items: [DropdownMenuItem(value:LiveEncoderMode.automatic,child:Text(avsMessage822(context,'gui.0b6d6b7365367fba'))),DropdownMenuItem(value:LiveEncoderMode.hardware,child:Text(avsMessage822(context,'gui.bdf34a69527f0252'))),DropdownMenuItem(value:LiveEncoderMode.software,child:Text(avsMessage822(context,'gui.b38ddc181f8551ef')))],onChanged:(v)=>update(()=>encoderMode=v??LiveEncoderMode.automatic)),
+          Text(nativeIosRecording?avsMessage822(context,'gui.da840559fb70a788'):nativeAndroidRecording?avsMessage822(context,'gui.ec881ff9ecaba578'):avsMessage822(context,'gui.9c7056a33eaf4527')),
+          CheckboxListTile(value:playTimeline,onChanged:tick<transport.timelineEnd?(v)=>update(()=>playTimeline=v==true):null,title: Text(avsMessage822(context,'gui.64ff58b6c739b091')),subtitle: Text(avsMessage822(context,'gui.8d55dd42bd85eb7d'))),
+          CheckboxListTile(value:recordTogether,onChanged:(v)=>update(()=>recordTogether=v==true),title:Text(avsFormat822(context,'format.69d315e49f489aba',{'v1': (liveRecordingFormat).toString()})),subtitle:Text(nativeIosRecording||nativeAndroidRecording?(recordTogether?avsMessage822(context,'gui.b7deda7df6fb1739'):avsMessage822(context,'gui.90464aa6ee10b340')):avsMessage822(context,'gui.5e021e38e8321fbe'))),
+          if(nativeAndroidRecording&&recordTogether)SwitchListTile(value:androidHybrid,onChanged:(v)=>update(()=>androidHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.45a0144596553d11'))),
+          if(!nativeIosRecording&&!nativeAndroidRecording&&recordTogether)SwitchListTile(value:desktopHybrid,onChanged:(v)=>update(()=>desktopHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.ab41ff68c3302133'))),
+          if(nativeIosRecording&&recordTogether)SwitchListTile(value:iosHybrid,onChanged:(v)=>update(()=>iosHybrid=v),title: Text(avsMessage822(context,'gui.0edf2b56ad59df21')),subtitle: Text(avsMessage822(context,'gui.f67db8d7ca13ca6c'))),
+          Text(nativeIosRecording||nativeAndroidRecording?avsMessage822(context,'gui.19330d4634bcb210'):avsMessage822(context,'gui.29b8a9e46c435af8')),
+          Text(nativeIosRecording?avsMessage822(context,'gui.81f6242d85c09a4b'):nativeAndroidRecording?avsMessage822(context,'gui.a6a6b010be01146c'):avsMessage822(context,'gui.5707da00c12289aa')),
+        ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.2837a02ea004d257')))])));
       if(accepted!=true||!mounted||!youtubeSetup.ready||youtubeSetup.revision!=revisionKey||youtubeSetup.height!=height||youtubeSetup.bitrate!=bitrate)return;
       File? simultaneousRecording;
       if(recordTogether&&(nativeAndroidRecording||nativeIosRecording)){
@@ -2929,10 +2929,10 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final layers=(((state['composite_preview']??state['preview']) as List?)??[]).cast<Json>();
       final timeline=playTimeline?LiveTimelineRange(project,at,transport.timelineEnd,rate):null;
       final stop=LiveOutputStop();setState((){_streamStop=stop;if(recordTogether)_recordStop=stop;});
-      final health=LiveNetworkHealth(onEvent:(event){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(switch(event){LiveNetworkEvent.retrying=>'配信接続障害：録画を継続して再試行します',LiveNetworkEvent.recovered=>'配信接続が復旧しました。Studioで確認してください',LiveNetworkEvent.overflow=>'配信キュー満杯：配信用パケットを破棄します',LiveNetworkEvent.detached=>recordTogether?'配信出力終了：ローカル録画のみ継続します':'配信出力終了'})));});
+      final health=LiveNetworkHealth(onEvent:(event){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(switch(event){LiveNetworkEvent.retrying=>avsMessage822(context,'gui.3997fea1b4f04250'),LiveNetworkEvent.recovered=>avsMessage822(context,'gui.6e606c766ca66861'),LiveNetworkEvent.overflow=>avsMessage822(context,'gui.548d2ac1e6e49235'),LiveNetworkEvent.detached=>recordTogether?avsMessage822(context,'gui.ea9363b84c1c69cf'):avsMessage822(context,'gui.f90efb280ab9cc01')})));});
       try{
-        final result=await streamLiveOutput(layers,transport.liveMonitorSnapshot(),rate,()=>mounted&&state['revision']==revision&&tick==at&&liveCaptureEpoch==epoch,target,stop:stop,timeline:timeline,encoderMode:encoderMode,simultaneousRecording:simultaneousRecording,networkHealth:health,androidHybrid:androidHybrid,iosHybrid:iosHybrid,desktopHybrid:desktopHybrid,onEncoder:(name){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('選択エンコーダー: $name')));});
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('配信送信処理終了: ${result.audioFrames~/48000} 秒。公開状態はYouTube Studioで確認してください。${recordTogether?' ${(nativeIosRecording?iosHybrid:nativeAndroidRecording?androidHybrid:desktopHybrid)?'Hybrid MP4':'MP4'}保存済み: ${simultaneousRecording?.path}。':''}${health.detached?' 配信側は途中で終了しました。':health.disrupted?' 配信側に接続障害またはパケット欠落がありました。':''} 合成フレーム省略: ${result.droppedVideo} 枚。')));
+        final result=await streamLiveOutput(layers,transport.liveMonitorSnapshot(),rate,()=>mounted&&state['revision']==revision&&tick==at&&liveCaptureEpoch==epoch,target,stop:stop,timeline:timeline,encoderMode:encoderMode,simultaneousRecording:simultaneousRecording,networkHealth:health,androidHybrid:androidHybrid,iosHybrid:iosHybrid,desktopHybrid:desktopHybrid,onEncoder:(name){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.97092727dab46d1a',{'v1': (name).toString()}))));});
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.ef5659b0982c9d90',{'v1': (result.audioFrames~/48000).toString(), 'v2': (recordTogether?avsFormat822(context,'format.f1f86a16b0eb5dec',{'v1': ((nativeIosRecording?iosHybrid:nativeAndroidRecording?androidHybrid:desktopHybrid)?'Hybrid MP4':'MP4').toString(), 'v2': (simultaneousRecording?.path).toString()}):'').toString(), 'v3': (health.detached?avsMessage822(context,'gui.93d49e6b703301f2'):health.disrupted?avsMessage822(context,'gui.e4c0ec9ac62e60ea'):'').toString(), 'v4': (result.droppedVideo).toString()}))));
       }finally{if(mounted)setState((){_streamStop=null;if(recordTogether)_recordStop=null;});else{_streamStop=null;if(recordTogether)_recordStop=null;}}
     });
   }
@@ -2947,7 +2947,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final reference=previous?['legacy'] is Map?previous!['legacy']['puppet_model_asset607']:null;
       final available=existing==null?candidates:candidates.where((a)=>a['id']==reference).toList();
       if(available.isEmpty)throw StateError('素材プールに元のINX / INPモデルがありません');
-      final model=existing!=null?available.first:await showDialog<Json>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('2Dモデル実演ソース（nijiexpose互換・試験版）'),children:[for(final a in available)SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,a),child:Text('${a['name']}')),SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))]));
+      final model=existing!=null?available.first:await showDialog<Json>(context:context,builder:(ctx)=>SimpleDialog(title: Text(avsMessage822(context,'gui.74ea1d8da2c32438')),children:[for(final a in available)SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,a),child:Text('${a['name']}')),SimpleDialogOption(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))]));
       if(model==null||!mounted)return;
       if(state['revision']!=rev||tick!=at)throw StateError('実演配置先が変更されました');
       final id=existing??newCaptureId(),source=await NijiLive607.open(model['path'] as String);
@@ -2984,8 +2984,8 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Widget _dockBody(String name)=>name=='ピアノロール・歌唱'?PianoRollDock(key:rollChrome.key,chrome:rollChrome):dockHost.build(name,externalManifests.keys);
   Widget externalRelayDock(String id)=>ExternalRelayDock(id:id,manifest:externalManifests[id]!);
   List<Widget> projectActions(BuildContext context){
-    if(_streamStop!=null)return [FilledButton.tonalIcon(onPressed:_streamStop!.requested?null:stopLiveStream,icon:const Icon(Icons.stop_circle),label:Text(_streamStop!.requested?'出力終了中':(_recordStop!=null?'録画・配信停止':'配信停止')))];
-    if(_recordStop!=null)return [FilledButton.tonalIcon(onPressed:_recordStop!.requested?null:stopLiveHybrid,icon:const Icon(Icons.stop_circle),label:Text(_recordStop!.requested?'録画確定中':'録画停止'))];
+    if(_streamStop!=null)return [FilledButton.tonalIcon(onPressed:_streamStop!.requested?null:stopLiveStream,icon:const Icon(Icons.stop_circle),label:Text(_streamStop!.requested?avsMessage822(context,'gui.df7201e8c5b653bf'):(_recordStop!=null?avsMessage822(context,'gui.69bdc594fddcccd7'):avsMessage822(context,'gui.0be1eb4bf5ef0ec1'))))];
+    if(_recordStop!=null)return [FilledButton.tonalIcon(onPressed:_recordStop!.requested?null:stopLiveHybrid,icon:const Icon(Icons.stop_circle),label:Text(_recordStop!.requested?avsMessage822(context,'gui.cb89f68676f8b936'):avsMessage822(context,'gui.c166a66de01876e9')))];
     if(MediaQuery.sizeOf(context).width<1300){return [if(MediaQuery.sizeOf(context).width>=500)SizedBox(width:100,child:TextButton(onPressed:busy||project['read_only']==true?null:renameProject,child:Text(projectName,maxLines:1,overflow:TextOverflow.ellipsis))),icon(Icons.folder_open_outlined,'プロジェクトを開く',busy?null:load),PopupMenuButton<String>(tooltip:avsText822(context,'プロジェクト操作'),onSelected:(v){switch(v){case 'new':newProject();break;case 'rename':renameProject();break;case 'undo':command({'op':'undo'});break;case 'redo':command({'op':'redo'});break;case 'save':save();break;case 'layout_save':saveLayout();break;case 'layout_load':loadLayout();break;case 'load':load();break;case 'legacy':importLegacy();break;}},itemBuilder:(_)=>[
       PopupMenuItem(value:'new',enabled:!busy,child:Text(avsText822(context,'新規'))),
       PopupMenuItem(value:'rename',enabled:!busy&&project['read_only']!=true,child:Text(projectName)),
@@ -3035,7 +3035,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       loadDock:busy?null:loadDock);
   }
 
-  @override Widget build(BuildContext context){if(session==null)return Scaffold(appBar:AppBar(title:const Text('AVS Next — 起動エラー')),body:Padding(padding:const EdgeInsets.all(16),child:SelectableText(error)));if(!profileReady)return const Scaffold(body:Center(child:CircularProgressIndicator()));scheduleModelingStartup();return DockServices(planMultiDigestCues920:planMultiDigestCues920,previewMultiDigest920:previewMultiDigest920,applyMultiDigest920:applyMultiDigest920,previewMultiDigestCaptions921:previewMultiDigestCaptions921,applyMultiDigestCaptions921:applyMultiDigestCaptions921,previewMultiDigestChapters922:previewMultiDigestChapters922,applyMultiDigestChapters922:applyMultiDigestChapters922,checkDigestHeadings916:checkDigestHeadings916,applyHighlightHeadings916:applyHighlightHeadings916,applyDigestNarrationHeadings916:applyDigestNarrationHeadings916,checkDigestChapters915:checkDigestChapters915,applyDigestNarrationChapters915:applyDigestNarrationChapters915,applyHighlightCaptionBatchChapters915:applyHighlightCaptionBatchChapters915,draftDigestNarration914:draftDigestNarration914,prepareDigestNarration913:prepareDigestNarration913,applyDigestNarration913:applyDigestNarration913,discardDigestNarration913:discardDigestNarration913,transcriptHighlightCaptionBatchPreview912:(id,cues,style)=>session!.transcriptHighlightCaptionBatchPreview912(id,cues,style.name),applyHighlightCaptionBatch912:applyHighlightCaptionBatch912,transcriptHighlightBatchPreview911:session!.transcriptHighlightBatchPreview911,transcriptHighlightExtractPreview910:session!.transcriptHighlightExtractPreview910,transcriptHighlightPlan909:session!.transcriptHighlightPlan909,planInnerSilence906:session!.planInnerSilence906,planEdgeSilence905:session!.planEdgeSilence905,applyEditBatch902:applyEditBatch902,narrationFolder901:timelineFolder('タイムライン'),applyNarration901:applyNarration901,caption900:caption900,deckPlan560:session!.deckPlan560,subtitlePlan827:session!.subtitlePlan827,jizuraDraft829:jizuraDraft829,jizuraPlaced830:layouts[preset]?.any((v)=>v=='JIZURA'||v=='JIZURA 演出')==true,createInstrument:(instrument)=>createInstrumentMidi(instrument),openDock:showDock,speech:speech,ai:ai,registerReference:registerReference,registerGenerated:registerGenerated,registerGeneratedVideo443:registerGeneratedVideo443,registerGeneratedAudio470:registerGeneratedAudio470,registerGeneratedMusic463:registerGeneratedMusic463,acceptMedia:acceptMedia,acceptVision:acceptVision,generateSpeech:generateSpeech,modeling:ModelingBindings(sceneTree:(auxiliary)=>tree(scope:sceneFolder,kind:'scene',compact:true,auxiliary:auxiliary),save:saveModelingPlacement,saveNomad:(doc,id,folder,rev,path)=>saveModelingPlacement(doc,id,folder,rev,path,guardCursor:true),createPrimitive:createModelingPrimitive,create:()=>editMesh(create:true),importObj:importObj,importGltf:importGltf,export:(id,format){if(format=='OBJ'){exportMeshObj(placement:id);}else{exportMeshGlb(binary:format=='GLB',placement:id);}}),puppet:PuppetBindings(puppetControls,(bytes,id,folder,revision,path)=>savePuppetPlacement(bytes,id,folder,revision,path),create:createPuppetPlacement606,importPsd617:importPuppetPsd617,append:(bytes,id,folder,revision,path)=>savePuppetPlacement(bytes,id,folder,revision,path,appendTexture:true)),raster:RasterDockBindings(controls:rasterControls,activeId:imageLayerId,chooseFolder:()=>chooseFolder('image'),newDocument:newPhotoDocument,openDocument:openPhotoDocument,exportPsd:exportPhotoPsd,exportFlat929:exportPhotoFlat929,graphic930:editPhotoGraphicLayer930,subject930:selectPhotoSubject930,smartAction:photoSmartAction,addLayer:addImageCanvasLayer,addGradientLayer:addPhotoGradientLayer,saveLayer:saveImageCanvasLayer,pasteLayer:pastePhotoLayer,cropDocument:cropPhotoDocument,mergeLayers:mergePhotoLayers,saveEffect:(png,id,folder,rev,path,recipe)=>saveImageCanvasLayer(png,id,folder,rev,path,photoEffect:recipe),saveComposite:saveCompositePaint),poolActions:PoolActions(importGeneratedOutput510:bindGeneratedOutput510(),importFiles:addAsset,interpolateVideo468:interpolateVideo468,pendingImport:pendingMediaImport,importActive:poolImport454!=null,importPhase:pendingImportPhase454,importProgress456:pendingImportProgress456,cancelImport:poolImport454!=null&&poolImport454!.cancelled==false&&pendingMediaImport!=null&&!busy?cancelPoolImport454:null,repairMedia:repairMedia,repairAllMedia:repairAllMedia,importCompactAudio:importCompactAudio,importFolder:importFolderAsset,view:poolView,changeView:changePoolView,renameFolder:renameFolderAsset,exportFolder:exportFolderAsset,place:(data){final request=projectTransfer.autoPlaceCommand(data,timelineFolder('タイムライン'),tick);if(request!=null&&writable)command(request);}),registerExternalDock:loadDock,jobs:productionJobs,transport:transport,transfers:projectTransfer,focus:session!.focus,changeFolderFocus:(consumer,id){var ok=false;setState((){ok=session!.focus.setFolder(consumer,id);if(ok&&consumer=='image'){imageLayerId=id!=null&&selection.length==1&&folderImageLayers(id).any((l)=>l['id']==selection.single)?selection.single:null;}});return ok;},snapshot:state,selectedAssetId:assetId,busy:busy,execute:execute,command:command,select:select,selectAsset:(id){execute({'op':'select','ids':<String>[]});setState(()=>assetId=id);},child:VocalQueue586(child:JizuraLive835(child:Scaffold(body:Focus(focusNode:_transportFocus941,autofocus:true,onKeyEvent:handleWorkspaceKey,child:SafeArea(child:Column(children:[ExpressiveWorkspaceTabs(names:presets,selected:preset,onReorder:reorderWorkspace,leading:projectActions(context),addAction:workspaceMenu(),onSelected:(p)=>layoutChange((){preset=p;gesture=null;}),actions:[if(capture.anyActive)IconButton(tooltip:avsText822(context,'画面キャプチャーをすべて停止'),color:Theme.of(context).colorScheme.error,icon:const Icon(Icons.stop_circle_outlined),onPressed:()=>capture.stopAll()),if(widget.onSettings!=null)IconButton(tooltip:avsText822(context,'設定'),icon:const Icon(Icons.settings_outlined),onPressed:()=>widget.onSettings!(context,productionJobs)),IconButton(tooltip:avsText822(context,'自由分割'),isSelected:splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset),icon:const Icon(Icons.space_dashboard_outlined),selectedIcon:const Icon(Icons.space_dashboard),onPressed:floating.isNotEmpty?null:()=>layoutChange((){final v=!(splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset));if(v){splitLayouts.putIfAbsent(preset,()=>DockNode.fromGrid(docked,columns,MediaQuery.sizeOf(context).width,dockHeight,dockSizes[preset]??const {},dockWidths[preset]??const {}));inactiveSplits.remove(preset);}else{inactiveSplits.add(preset);}})),IconButton(tooltip:avsText822(context,'ドック一覧'),icon:const Icon(Icons.widgets_outlined),onPressed:showDockCatalog)]),if(error.isNotEmpty)MaterialBanner(content:Text(error,maxLines:3,overflow:TextOverflow.ellipsis),actions:[TextButton(onPressed:()=>setState(()=>error=''),child:const Text('閉じる'))]),if(project['read_only']==true)const Text('Foundation 読み取り専用：編集・再生は未接続'),Expanded(child:LayoutBuilder(builder:(ctx,c){final free=splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset);
+  @override Widget build(BuildContext context){if(session==null)return Scaffold(appBar:AppBar(title: Text(avsMessage822(context,'gui.9a6f1e0ffe50c96c'))),body:Padding(padding:const EdgeInsets.all(16),child:SelectableText(avsDiagnostic822(context,error))));if(!profileReady)return const Scaffold(body:Center(child:CircularProgressIndicator()));scheduleModelingStartup();return DockServices(planMultiDigestCues920:planMultiDigestCues920,previewMultiDigest920:previewMultiDigest920,applyMultiDigest920:applyMultiDigest920,previewMultiDigestCaptions921:previewMultiDigestCaptions921,applyMultiDigestCaptions921:applyMultiDigestCaptions921,previewMultiDigestChapters922:previewMultiDigestChapters922,applyMultiDigestChapters922:applyMultiDigestChapters922,checkDigestHeadings916:checkDigestHeadings916,applyHighlightHeadings916:applyHighlightHeadings916,applyDigestNarrationHeadings916:applyDigestNarrationHeadings916,checkDigestChapters915:checkDigestChapters915,applyDigestNarrationChapters915:applyDigestNarrationChapters915,applyHighlightCaptionBatchChapters915:applyHighlightCaptionBatchChapters915,draftDigestNarration914:draftDigestNarration914,prepareDigestNarration913:prepareDigestNarration913,applyDigestNarration913:applyDigestNarration913,discardDigestNarration913:discardDigestNarration913,transcriptHighlightCaptionBatchPreview912:(id,cues,style)=>session!.transcriptHighlightCaptionBatchPreview912(id,cues,style.name),applyHighlightCaptionBatch912:applyHighlightCaptionBatch912,transcriptHighlightBatchPreview911:session!.transcriptHighlightBatchPreview911,transcriptHighlightExtractPreview910:session!.transcriptHighlightExtractPreview910,transcriptHighlightPlan909:session!.transcriptHighlightPlan909,planInnerSilence906:session!.planInnerSilence906,planEdgeSilence905:session!.planEdgeSilence905,applyEditBatch902:applyEditBatch902,narrationFolder901:timelineFolder('タイムライン'),applyNarration901:applyNarration901,caption900:caption900,deckPlan560:session!.deckPlan560,subtitlePlan827:session!.subtitlePlan827,jizuraDraft829:jizuraDraft829,jizuraPlaced830:layouts[preset]?.any((v)=>v=='JIZURA'||v=='JIZURA 演出')==true,createInstrument:(instrument)=>createInstrumentMidi(instrument),openDock:showDock,speech:speech,ai:ai,registerReference:registerReference,registerGenerated:registerGenerated,registerGeneratedVideo443:registerGeneratedVideo443,registerGeneratedAudio470:registerGeneratedAudio470,registerGeneratedMusic463:registerGeneratedMusic463,acceptMedia:acceptMedia,acceptVision:acceptVision,generateSpeech:generateSpeech,modeling:ModelingBindings(sceneTree:(auxiliary)=>tree(scope:sceneFolder,kind:'scene',compact:true,auxiliary:auxiliary),save:saveModelingPlacement,saveNomad:(doc,id,folder,rev,path)=>saveModelingPlacement(doc,id,folder,rev,path,guardCursor:true),createPrimitive:createModelingPrimitive,create:()=>editMesh(create:true),importObj:importObj,importGltf:importGltf,export:(id,format){if(format=='OBJ'){exportMeshObj(placement:id);}else{exportMeshGlb(binary:format=='GLB',placement:id);}}),puppet:PuppetBindings(puppetControls,(bytes,id,folder,revision,path)=>savePuppetPlacement(bytes,id,folder,revision,path),create:createPuppetPlacement606,importPsd617:importPuppetPsd617,append:(bytes,id,folder,revision,path)=>savePuppetPlacement(bytes,id,folder,revision,path,appendTexture:true)),raster:RasterDockBindings(controls:rasterControls,activeId:imageLayerId,chooseFolder:()=>chooseFolder('image'),newDocument:newPhotoDocument,openDocument:openPhotoDocument,exportPsd:exportPhotoPsd,exportFlat929:exportPhotoFlat929,graphic930:editPhotoGraphicLayer930,subject930:selectPhotoSubject930,smartAction:photoSmartAction,addLayer:addImageCanvasLayer,addGradientLayer:addPhotoGradientLayer,saveLayer:saveImageCanvasLayer,pasteLayer:pastePhotoLayer,cropDocument:cropPhotoDocument,mergeLayers:mergePhotoLayers,saveEffect:(png,id,folder,rev,path,recipe)=>saveImageCanvasLayer(png,id,folder,rev,path,photoEffect:recipe),saveComposite:saveCompositePaint),poolActions:PoolActions(importGeneratedOutput510:bindGeneratedOutput510(),importFiles:addAsset,interpolateVideo468:interpolateVideo468,pendingImport:pendingMediaImport,importActive:poolImport454!=null,importPhase:pendingImportPhase454,importProgress456:pendingImportProgress456,cancelImport:poolImport454!=null&&poolImport454!.cancelled==false&&pendingMediaImport!=null&&!busy?cancelPoolImport454:null,repairMedia:repairMedia,repairAllMedia:repairAllMedia,importCompactAudio:importCompactAudio,importFolder:importFolderAsset,view:poolView,changeView:changePoolView,renameFolder:renameFolderAsset,exportFolder:exportFolderAsset,place:(data){final request=projectTransfer.autoPlaceCommand(data,timelineFolder('タイムライン'),tick);if(request!=null&&writable)command(request);}),registerExternalDock:loadDock,jobs:productionJobs,transport:transport,transfers:projectTransfer,focus:session!.focus,changeFolderFocus:(consumer,id){var ok=false;setState((){ok=session!.focus.setFolder(consumer,id);if(ok&&consumer=='image'){imageLayerId=id!=null&&selection.length==1&&folderImageLayers(id).any((l)=>l['id']==selection.single)?selection.single:null;}});return ok;},snapshot:state,selectedAssetId:assetId,busy:busy,execute:execute,command:command,select:select,selectAsset:(id){execute({'op':'select','ids':<String>[]});setState(()=>assetId=id);},child:VocalQueue586(child:JizuraLive835(child:Scaffold(body:Focus(focusNode:_transportFocus941,autofocus:true,onKeyEvent:handleWorkspaceKey,child:SafeArea(child:Column(children:[ExpressiveWorkspaceTabs(names:presets,selected:preset,onReorder:reorderWorkspace,leading:projectActions(context),addAction:workspaceMenu(),onSelected:(p)=>layoutChange((){preset=p;gesture=null;}),actions:[if(capture.anyActive)IconButton(tooltip:avsText822(context,'画面キャプチャーをすべて停止'),color:Theme.of(context).colorScheme.error,icon:const Icon(Icons.stop_circle_outlined),onPressed:()=>capture.stopAll()),if(widget.onSettings!=null)IconButton(tooltip:avsText822(context,'設定'),icon:const Icon(Icons.settings_outlined),onPressed:()=>widget.onSettings!(context,productionJobs)),IconButton(tooltip:avsText822(context,'自由分割'),isSelected:splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset),icon:const Icon(Icons.space_dashboard_outlined),selectedIcon:const Icon(Icons.space_dashboard),onPressed:floating.isNotEmpty?null:()=>layoutChange((){final v=!(splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset));if(v){splitLayouts.putIfAbsent(preset,()=>DockNode.fromGrid(docked,columns,MediaQuery.sizeOf(context).width,dockHeight,dockSizes[preset]??const {},dockWidths[preset]??const {}));inactiveSplits.remove(preset);}else{inactiveSplits.add(preset);}})),IconButton(tooltip:avsText822(context,'ドック一覧'),icon:const Icon(Icons.widgets_outlined),onPressed:showDockCatalog)]),if(error.isNotEmpty)MaterialBanner(content:Text(avsDiagnostic822(context,error),maxLines:3,overflow:TextOverflow.ellipsis),actions:[TextButton(onPressed:()=>setState(()=>error=''),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]),if(project['read_only']==true) Text(avsMessage822(context,'gui.b86c9a36b4a326aa')),Expanded(child:LayoutBuilder(builder:(ctx,c){final free=splitLayouts.containsKey(preset)&&!inactiveSplits.contains(preset);
       final original=free?DockNode.sync(splitLayouts[preset],docked):DockNode.fromGrid(docked,columns,c.maxWidth,dockHeight,dockSizes[preset]??const {},dockWidths[preset]??const {});
       final tree=original==null?null:fitDockTree(original,Size(c.maxWidth,c.maxHeight),preferred:revealedDock);
       final base=DockTreeView(root:tree,onChanged:(root)=>layoutChange((){revealedDock=null;splitLayouts[preset]=root;inactiveSplits.remove(preset);}),buildDock:dockContent,buildHeader:dockHeader,onHide:hideDock,onDetach:(name)=>detachDock(name,sourceTree:tree),onFreeDrop:(name,point)=>placeDockAt(name,point,tree),floatingNames:floating.map((f)=>f.name).toList(),onFloatingDock:redock);
@@ -3061,23 +3061,23 @@ class _MeshMotionExportDialogState863 extends State<_MeshMotionExportDialog863>{
   }
   @override Widget build(BuildContext context){
     final format=widget.binary?'GLB':'glTF';
-    return AlertDialog(scrollable:true,title:Text('$format にアニメーションを書き出す'),content:SizedBox(width:430,
+    return AlertDialog(scrollable:true,title:Text(avsFormat822(context,'format.dd582fbeefc55562',{'v1': (format).toString()})),content:SizedBox(width:430,
       child:Column(mainAxisSize:MainAxisSize.min,children:[
-        Text(widget.nla?'元の骨格・表情とNLAの合成結果を1本に焼き付けます。初期範囲はクリップのトリムを反映します。元のストリップやプロジェクトは変更しません。':'選択素材の時間を使います。骨格とシェイプキーの動きを1本に焼き付けます。プロジェクトや元キーは変更しません。'),
-        TextField(controller:name,maxLength:120,decoration:const InputDecoration(labelText:'アニメーション名')),
+        Text(widget.nla?avsMessage822(context,'gui.c05e3d0073c7b820'):avsMessage822(context,'gui.af0ebbbe0b18427d')),
+        TextField(controller:name,maxLength:120,decoration: InputDecoration(labelText:avsMessage822(context,'gui.d7ab261c4a62f85c'))),
         for(final (c,label) in [(a,'素材の開始秒'),(b,'素材の終了秒')])
           TextField(controller:c,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:label)),
-        DropdownButtonFormField<int>(initialValue:fps,decoration:const InputDecoration(labelText:'サンプリングレート'),
+        DropdownButtonFormField<int>(initialValue:fps,decoration: InputDecoration(labelText:avsMessage822(context,'gui.44bda3c7ba31d380')),
           items:[for(final v in MeshMotionGltf863.rates)DropdownMenuItem(value:v,child:Text('$v fps'))],
           onChanged:(v){if(v!=null)setState(()=>fps=v);}),
-        if(error!=null)Text(error!),
-      ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
+        if(error!=null)Text(avsDiagnostic822(context,error!)),
+      ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
         FilledButton(onPressed:(){
           final start=time(a.text),end=time(b.text);
           if(start==null||end==null||end<=start||end-start>MeshMotionGltf863.maxSeconds*1000000||name.text.trim().isEmpty){
             setState(()=>error='0秒以上、開始より後で最大300秒の区間と名前を指定してください');return;}
           Navigator.pop(context,MeshMotionGltf863(start,end,fps,name:name.text.trim()));
-        },child:const Text('書き出す'))]);
+        },child: Text(avsMessage822(context,'gui.0e72903d705f4dac')))]);
   }
 }
 

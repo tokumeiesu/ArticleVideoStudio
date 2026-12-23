@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'dock_services.dart';
@@ -39,7 +40,7 @@ Future<void> placementContextMenu(BuildContext context,String id,Offset global,{
     case 'jizuraMp4':if(mp4!=null)await saveJizuraMp4939(context,mp4);break;
     case 'rename':
       var name=n['name'] as String;
-      final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('名前変更'),content:TextFormField(initialValue:name,autofocus:true,onChanged:(v)=>name=v,onFieldSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,name),child:const Text('確定'))]));
+      final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.4db8a26a52db99d6')),content:TextFormField(initialValue:name,autofocus:true,onChanged:(v)=>name=v,onFieldSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,name),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));
       if(value!=null&&value.trim().isNotEmpty&&valid()&&editable)now().command({'op':'rename','id':id,'name':value.trim(),'expected_revision':rev});break;
     case 'copy':now().command({'op':'select','ids':ids});now().command({'op':'copy_selection'});break;
     case 'duplicate':if(editable&&clips)now().command({'op':'duplicate_clips','ids':ids,'tick':ids.map((v)=>now().transfers.node(v)!['start'] as int).reduce((a,b)=>a<b?a:b),'expected_revision':rev});break;

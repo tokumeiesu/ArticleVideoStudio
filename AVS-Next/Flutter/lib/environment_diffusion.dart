@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:file_selector/file_selector.dart';
 import 'local_gguf322.dart';
 import 'audio_jobs.dart';
@@ -148,7 +149,7 @@ Future<bool> setupDiffusion(BuildContext context,{bool model=false,String? model
     if(!context.mounted)return false;
     final task=video443?'diffusion.video.model':repair?'diffusion.cuda.repair':backend=='cuda'?(model?'diffusion.cuda.model':'diffusion.cuda.runtime'):backend=='cpu'?(model?diffusionModelEnvironment:diffusionEnvironment):model?diffusionGpuEnvironment:'diffusion.gpu.runtime';
     return await environmentTasks.run<bool>(task,(report)async{
-      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(video443?'動画生成モデル導入':repair?'CUDA環境を再構築':model?'SD 1.5 モデル導入':'stable-diffusion.cpp 導入'),content:SingleChildScrollView(child:SelectableText(repair?'CUDA環境を再構築します。新しいDLLの検査成功後だけ旧環境を退避します。モデル本体は保持し、モデル生成検査を再度行う必要があります。中断された旧修復は次のCUDA環境処理時に復元します。SDKの導入・ディスク容量が必要な場合があります。':localModel!=null?'端末内 ${localModel.name} をAVSの管理領域にコピーし、整合性と実生成を検査します。利用条件は入手元で確認してください。モデル容量の事前制限はありません。':model?'${modelAlias==null?"推奨チェックポイント":modelAlias}\n旧Avalonia版推奨のSD 1.5 safetensorsを取得。CreativeML Open RAIL-M / OpenRAILの条件を確認してください。https://huggingface.co/Comfy-Org/stable-diffusion-1.5 と https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5 。固定コミット・SHA-256照合後、${backend.toUpperCase()}で256px・1 stepの実生成検査を行います。多くのRAMと空き容量が必要です。':'旧Avalonia版の固定コミットからGit・CMake・C/C++で${backend.toUpperCase()}版を構築します。GPU版は利用可能な実デバイスを検出できなければ失敗し、CPUへ自動変更しません。zlib開発ライブラリを検査し、不足時は承認付きで導入します。Windows x64ではVisual Studio 2022 C++環境と固定zlibソースを利用します。Vulkan版では必要に応じて承認付きでLunarG SDKを導入します。CUDA版はWindows/Linux x64・NVIDIA GPU（個別選択・分散推論なし）・CUDA 12.8/12.9が必要です。Linuxでは既存の公式Toolkitを再利用し、不足時は設定済みAPTリポジトリから承認付きで導入します。Windowsでは不足時は承認後にNVIDIA公式の対話式Toolkit導入を開始します（ドライバー等の選択はインストーラーで確認）。GPUドライバーは別途必要です。モデルは別途導入します。')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+      final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(video443?avsMessage822(context,'gui.abef58e4da3dfdfa'):repair?avsMessage822(context,'gui.da834c8df9cb9ada'):model?avsMessage822(context,'gui.89ee2334d3f3d8d8'):avsMessage822(context,'gui.340b41e39ae87dab')),content:SingleChildScrollView(child:SelectableText(repair?avsMessage822(context,'gui.3fcb9c148ec17d41'):localModel!=null?avsFormat822(context,'format.3c255119e8b3b3a7',{'v1': (localModel.name).toString()}):model?avsFormat822(context,'format.f43b995f5bdea465',{'v1': (modelAlias==null?avsMessage822(context,'gui.1c79fad78b8606a8'):modelAlias).toString(), 'v2': (backend.toUpperCase()).toString()}):avsFormat822(context,'format.ebb56b3b37e5c2a1',{'v1': (backend.toUpperCase()).toString()}))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
       if(approved!=true||!context.mounted)return null;
       final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
       Map<String,String> tools={};
@@ -168,7 +169,7 @@ Future<bool> importLocalDiffusionModel(BuildContext context)async{
  if(!diffusionAvailable)return false;
  final picked=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'safetensors',extensions:['safetensors'],uniformTypeIdentifiers:['public.data'])]);
  if(picked==null||!context.mounted)return false;
- final backend=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:const Text('画像生成の演算器'),children:[for(final b in <String>{'cpu',if(diffusionGpuBackend!=null)diffusionGpuBackend!,if(diffusionCudaAvailable)'cuda'})SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text(b.toUpperCase()))]));
+ final backend=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title: Text(avsMessage822(context,'gui.b626bd8dba594c69')),children:[for(final b in <String>{'cpu',if(diffusionGpuBackend!=null)diffusionGpuBackend!,if(diffusionCudaAvailable)'cuda'})SimpleDialogOption(onPressed:()=>Navigator.pop(c,b),child:Text(b.toUpperCase()))]));
  if(backend==null||!context.mounted)return false;
  return setupDiffusion(context,model:true,requestedBackend:backend,localModel:picked);
 }

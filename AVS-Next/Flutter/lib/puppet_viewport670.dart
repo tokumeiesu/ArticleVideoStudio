@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,10 +57,10 @@ class NijiViewportControls670 extends StatelessWidget {
         child:Row(children:[
           SizedBox(width:124,child:Slider(key:const ValueKey('niji-zoom'),min:minZoom,max:maxZoom,value:zoom,onChanged:enabled?(v)=>setZoom(controller,v):null)),
           Text('${(zoom*100).round()}%',style:const TextStyle(fontSize:11)),
-          IconButton(tooltip:'倍率をリセット',iconSize:16,onPressed:enabled?()=>setZoom(controller,1):null,icon:const Icon(Icons.refresh)),
+          IconButton(tooltip:avsMessage822(context,'gui.ab95cb4943e1dcd6'),iconSize:16,onPressed:enabled?()=>setZoom(controller,1):null,icon:const Icon(Icons.refresh)),
           const VerticalDivider(width:8),
           Text('x = ${x.toStringAsFixed(2)}  y = ${y.toStringAsFixed(2)}',style:const TextStyle(fontSize:11)),
-          IconButton(tooltip:'位置をリセット',iconSize:16,onPressed:enabled?()=>resetPosition(controller):null,icon:const Icon(Icons.refresh)),
+          IconButton(tooltip:avsMessage822(context,'gui.4c3d6edfa223da6e'),iconSize:16,onPressed:enabled?()=>resetPosition(controller):null,icon:const Icon(Icons.refresh)),
           const VerticalDivider(width:8),...children,
         ])));
     });

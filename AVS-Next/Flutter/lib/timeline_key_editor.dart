@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 
@@ -44,16 +45,16 @@ class _TimelineChannelMarkerState extends State<TimelineChannelMarker>{
   final move=widget.onMove,ease=widget.onEase,at=widget.at,rate=widget.rate;
   final picked=await showMenu<String>(context:context,position:RelativeRect.fromSize(pos&box.size,overlay.size),items:[
    for(final e in keyEaseLabels.entries)CheckedPopupMenuItem(value:e.key,checked:widget.mode==e.key,enabled:widget.editable&&widget.hasNext,child:Text(e.value)),
-   const PopupMenuDivider(),PopupMenuItem(value:'move',enabled:widget.editable,child:const Text('キーを時刻指定で移動')),PopupMenuItem(value:'copy',enabled:widget.editable,child:const Text('キーを時刻指定で複製'))]);
+   const PopupMenuDivider(),PopupMenuItem(value:'move',enabled:widget.editable,child: Text(avsMessage822(context,'gui.cd69850e76df2bf6'))),PopupMenuItem(value:'copy',enabled:widget.editable,child: Text(avsMessage822(context,'gui.b4693198fc534667')))]);
   if(!mounted||picked==null)return;
   if(keyEaseLabels.containsKey(picked)){ease(picked);return;}
   final text=TextEditingController(text:(at/rate).toStringAsFixed(3));
-  final result=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:Text(picked=='copy'?'キーの複製':'キーの移動'),content:TextField(controller:text,autofocus:true,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'移動先（秒）'),onSubmitted:(_){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());}),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:(){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());},child:const Text('確定'))]));
+  final result=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:Text(picked=='copy'?avsMessage822(context,'gui.5c16668814b53971'):avsMessage822(context,'gui.ff3643807f792950')),content:TextField(controller:text,autofocus:true,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration: InputDecoration(labelText:avsMessage822(context,'gui.052ef95b375f56e8')),onSubmitted:(_){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());}),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:(){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());},child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));
   text.dispose();if(mounted&&result!=null)move(result,picked=='copy');
  }
  @override Widget build(BuildContext context)=>GestureDetector(behavior:HitTestBehavior.opaque,onTap:widget.onSeek,onSecondaryTap:widget.editable?menu:null,onLongPress:widget.editable?menu:null,
   onHorizontalDragStart:widget.editable?(_){commit=widget.onMove;dragWidth=widget.width;dragSpan=widget.span;dragAt=widget.at;setState(()=>delta=0);}:null,
   onHorizontalDragUpdate:widget.editable?(d){setState(()=>delta+=d.delta.dx);}:null,
   onHorizontalDragCancel:(){commit=null;setState(()=>delta=0);},onHorizontalDragEnd:widget.editable?(_){final to=dragAt+(delta*dragSpan/dragWidth).round();final callback=commit;commit=null;setState(()=>delta=0);if(to!=dragAt)callback?.call(to,false);}:null,
-  child:Transform.translate(offset:Offset(delta,0),child:Tooltip(message:'${(widget.at/widget.rate).toStringAsFixed(3)}秒 / ${keyEaseLabels[widget.mode]}',child:Icon(Icons.diamond,size:13,color:Theme.of(context).colorScheme.primary))));
+  child:Transform.translate(offset:Offset(delta,0),child:Tooltip(message:avsFormat822(context,'format.67ff9ee318f30635',{'v1': ((widget.at/widget.rate).toStringAsFixed(3)).toString(), 'v2': (keyEaseLabels[widget.mode]).toString()}),child:Icon(Icons.diamond,size:13,color:Theme.of(context).colorScheme.primary))));
 }

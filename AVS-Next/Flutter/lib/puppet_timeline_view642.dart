@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'puppet_document.dart';
@@ -51,11 +52,11 @@ class _PuppetTimelineView642State extends State<PuppetTimelineView642>{
   }
   @override void dispose(){generation650++;pending650=false;super.dispose();}
   @override Widget build(BuildContext context)=>Column(children:[
-    Row(children:[const Text('Timeline / '),Expanded(child:PuppetAnimationPicker648(doc:widget.doc,choice:PuppetAnimationChoice648.choice(widget.clip),onChanged:widget.onAnimationChanged)),IconButton(tooltip:'物理状態を再計算',onPressed:()=>setState((){setup();sample();}),icon:const Icon(Icons.refresh,size:18))]),
-    Text(seconds==null?'クリップ範囲外':'Source ${seconds!.toStringAsFixed(3)} s / 物理 30Hz',style:const TextStyle(fontSize:11)),
-    if(busy650)...[const LinearProgressIndicator(minHeight:2),const Text('物理シーク計算中 / 前回の姿勢を表示',style:TextStyle(fontSize:10))],
+    Row(children:[const Text('Timeline / '),Expanded(child:PuppetAnimationPicker648(doc:widget.doc,choice:PuppetAnimationChoice648.choice(widget.clip),onChanged:widget.onAnimationChanged)),IconButton(tooltip:avsMessage822(context,'gui.eafe31302e10454a'),onPressed:()=>setState((){setup();sample();}),icon:const Icon(Icons.refresh,size:18))]),
+    Text(seconds==null?avsMessage822(context,'gui.56cbc1c5442f420f'):avsFormat822(context,'format.a09f0de0943a76c2',{'v1': (seconds!.toStringAsFixed(3)).toString()}),style:const TextStyle(fontSize:11)),
+    if(busy650)...[const LinearProgressIndicator(minHeight:2), Text(avsMessage822(context,'gui.e293260ad50269be'),style:TextStyle(fontSize:10))],
     if(issue!=null)Text(issue!,maxLines:3,overflow:TextOverflow.ellipsis),
-    Expanded(child:pose==null?Center(child:Text(issue!=null?'プレビューできません':'再生ヘッドを素材区間に移動してください')):PuppetTextureCanvas(doc:pose!.document,framing:widget.doc,selected:-1)),
-    const Text('クリップのアニメーション設定 / 固定30Hz物理シーク',style:TextStyle(fontSize:10)),
+    Expanded(child:pose==null?Center(child:Text(issue!=null?avsMessage822(context,'gui.194b1488a76685e6'):avsMessage822(context,'gui.0b742bae901247ee'))):PuppetTextureCanvas(doc:pose!.document,framing:widget.doc,selected:-1)),
+     Text(avsMessage822(context,'gui.148c94c59cbfdabd'),style:TextStyle(fontSize:10)),
   ]);
 }

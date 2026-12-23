@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'dock_services.dart';
@@ -18,15 +19,15 @@ Future<void> editDawLaneFx(BuildContext context,DockServices s,Json lane)async{
  final raw=(lane['legacy'] is Map?(lane['legacy'] as Map)[_key]:null) as Map? ?? const {};
  final eq=List<double>.generate(5,(i)=>((raw['eq'] as List?)?[i] as num? ?? 0).toDouble());
  var compressor=(raw['compressor'] as num? ?? 0).toDouble(),reverb=(raw['reverb'] as num? ?? 0).toDouble(),bypass=raw['bypass']==true;
- final settings=await showDialog<Json>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,refresh)=>AlertDialog(title:Text('${lane['name']} — 内蔵インサート'),content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-  const Text('EQ → コンプレッサー → リバーブ → フェーダー／センド。通常再生・書き出しに共通適用。'),
-  SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('バイパス'),value:bypass,onChanged:(v)=>refresh(()=>bypass=v)),
-  const Text('5バンドEQ'),
+ final settings=await showDialog<Json>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,refresh)=>AlertDialog(title:Text(avsFormat822(context,'format.c14f47c558d303b7',{'v1': (lane['name']).toString()})),content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+   Text(avsMessage822(context,'gui.5871f801cc9f539a')),
+  SwitchListTile(contentPadding:EdgeInsets.zero,title: Text(avsMessage822(context,'gui.a88bcf1a79c88682')),value:bypass,onChanged:(v)=>refresh(()=>bypass=v)),
+   Text(avsMessage822(context,'gui.226aed913a641b3c')),
   for(var i=0;i<5;i++)Row(children:[SizedBox(width:55,child:Text(_frequencies[i])),Expanded(child:Slider(min:-12,max:12,divisions:48,value:eq[i],onChanged:bypass?null:(v)=>refresh(()=>eq[i]=v))),SizedBox(width:56,child:Text('${eq[i].toStringAsFixed(1)} dB',textAlign:TextAlign.end))]),
-  const Divider(),Text('コンプレッサー ${(compressor*100).round()}%'),Slider(value:compressor,onChanged:bypass?null:(v)=>refresh(()=>compressor=v)),
-  Text('リバーブ ${(reverb*100).round()}%'),Slider(value:reverb,onChanged:bypass?null:(v)=>refresh(()=>reverb=v)),
-  TextButton(onPressed:()=>refresh((){eq.fillRange(0,5,0.0);compressor=0;reverb=0;bypass=false;}),child:const Text('初期化')),
- ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,{'eq':eq,'compressor':compressor,'reverb':reverb,'bypass':bypass}),child:const Text('反映'))])));
+  const Divider(),Text(avsFormat822(context,'format.571c501e7610011b',{'v1': ((compressor * 100).round()).toString()})),Slider(value:compressor,onChanged:bypass?null:(v)=>refresh(()=>compressor=v)),
+  Text(avsFormat822(context,'format.ec596f539c876589',{'v1': ((reverb * 100).round()).toString()})),Slider(value:reverb,onChanged:bypass?null:(v)=>refresh(()=>reverb=v)),
+  TextButton(onPressed:()=>refresh((){eq.fillRange(0,5,0.0);compressor=0;reverb=0;bypass=false;}),child: Text(avsMessage822(context,'gui.1a7caec234151169'))),
+ ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,{'eq':eq,'compressor':compressor,'reverb':reverb,'bypass':bypass}),child: Text(avsMessage822(context,'gui.5e0e1efd1bae2265')))])));
  if(settings==null||!context.mounted)return;
  try{final latest=DockServices.of(context);if(!identical(latest.transport,s.transport)||latest.snapshot['revision']!=revision||latest.transport.running||!latest.writable)throw StateError('編集先または再生状態が変更されました');latest.execute({'op':'set_daw_lane_fx','id':id,'settings':settings,'expected_revision':revision});}catch(e){reportDaw(context,e);}
 }

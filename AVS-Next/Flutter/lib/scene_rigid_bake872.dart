@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
@@ -139,40 +140,40 @@ class SceneRigidBakePanel872 extends StatelessWidget{
     final rate=((services.snapshot['project'] as Map?)?['tick_rate'] as num?)?.toDouble() ?? 0;
     String time(Object? tick)=>tick is num && rate>0?'${(tick/rate).toStringAsFixed(2)} 秒':'–';
     return ExpansionTile(
-      subtitle:cached==null?null:const Text('剛体プレビュー有効（未ベイク）',
+      subtitle:cached==null?null: Text(avsMessage822(context,'gui.c328beb250df3437'),
         key:ValueKey('rigid-world-preview-active882')),
-      title:const Text('物理演算 › 剛体（落下）'),
+      title: Text(avsMessage822(context,'gui.323e568bb22437b7')),
       children:[
-        const Text('静止面を相手にした剛体の動きを、共通タイムラインにベイクします。',style:TextStyle(fontSize:11)),
-        if(extraBodies.isNotEmpty)Text('${bodies.length} 体を同じ静止面へベイク（物体同士の衝突なし）',style:const TextStyle(fontSize:11)),
+         Text(avsMessage822(context,'gui.2bae155561a064dc'),style:TextStyle(fontSize:11)),
+        if(extraBodies.isNotEmpty)Text(avsFormat822(context,'format.30c10aefa5a80e51',{'v1': (bodies.length).toString()}),style:const TextStyle(fontSize:11)),
         TextButton.icon(icon:const Icon(Icons.sports_baseball_outlined),
-          label:const Text('キーフレームにベイク…'),
+          label: Text(avsMessage822(context,'gui.3cbfbc4be37b6c82')),
           onPressed:enabled&&able?()=>_bake(context):null),
         TextButton.icon(key:const ValueKey('rigid-interactions881'),
           icon:const Icon(Icons.blur_circular),
-          label:const Text('物体同士の衝突（プレビュー／ベイク）…'),
+          label: Text(avsMessage822(context,'gui.eadc4d4be23084d3')),
           onPressed:enabled&&able?()=>_bakeWorld881(context):null),
         if(cached!=null) ...[
-          Text('${cached['body_count'] ?? '–'} 体・${time(cached['start_tick'])} ～ ${time(cached['end_tick'])}',
+          Text(avsFormat822(context,'format.b04f155151226185',{'v1': (cached['body_count'] ?? '–').toString(), 'v2': (time(cached['start_tick'])).toString(), 'v3': (time(cached['end_tick'])).toString()}),
             key:const ValueKey('rigid-world-preview-range882')),
-          const Text('共通タイムラインで再生またはシークできます。新しい設定は再計算まで反映されません。',
+           Text(avsMessage822(context,'gui.853449a812a780e1'),
             style:TextStyle(fontSize:11)),
           TextButton.icon(key:const ValueKey('rigid-world-preview-commit882'),
             icon:const Icon(Icons.key),
-            label:const Text('このプレビューをベイク'),
+            label: Text(avsMessage822(context,'gui.af41cd43687423a4')),
             onPressed:sameSelection&&services.writable&&!services.playing
               ?()=>services.command({'op':'bake_scene_rigid_preview882','folder':folder,
                 'expected_revision':services.snapshot['revision']}):null),
-          if(!sameSelection)const Text('ベイクするにはプレビューに使った物体を選び直してください。',
+          if(!sameSelection) Text(avsMessage822(context,'gui.6dbe498518e7d395'),
             style:TextStyle(fontSize:11)),
           TextButton.icon(key:const ValueKey('rigid-world-preview-clear882'),icon:const Icon(Icons.clear),
-            label:const Text('プレビューを解除'),
+            label: Text(avsMessage822(context,'gui.228531b4bfcd3472')),
             onPressed:!services.busy&&!services.playing
               ?()=>services.command({'op':'clear_scene_rigid_preview882'}):null),
         ],
         if(bodies.any((b)=>rigidPassiveRegistered883(b.node)))
-          const Text('パッシブ剛体は静止コライダーです。計算するアクティブ剛体だけを選択してください。',style:TextStyle(fontSize:11))
-        else if(!able)const Text('既存の高さ・姿勢キー、親子相対変形、ループがある素材には上書きしません。',style:TextStyle(fontSize:11)),
+           Text(avsMessage822(context,'gui.d719075777fa1b98'),style:TextStyle(fontSize:11))
+        else if(!able) Text(avsMessage822(context,'gui.326e37d1dd9cef5e'),style:TextStyle(fontSize:11)),
       ]);
   }
   Future<void> _bakeWorld881(BuildContext context) async {
@@ -241,51 +242,51 @@ class SceneRigidBakePanel872 extends StatelessWidget{
       Widget bodyField(String label,String id)=>field(label,'rigid-world-$active-$id',
         values[id]!,(v)=>values[id]=v);
       return AlertDialog(
-        title:const Text('物体同士の衝突'),
+        title: Text(avsMessage822(context,'gui.222fd00644e2e83d')),
         content:SizedBox(width:480,child:SingleChildScrollView(child:Column(
           mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,
           children:[
             SegmentedButton<bool>(
               key:const ValueKey('rigid-world-output882'),
-              segments:const [
-                ButtonSegment(value:true,label:Text('プレビュー')),
-                ButtonSegment(value:false,label:Text('ベイク')),
+              segments: [
+                ButtonSegment(value:true,label:Text(avsMessage822(context,'gui.17ad9a8e497528aa'))),
+                ButtonSegment(value:false,label:Text(avsMessage822(context,'gui.82474813c3e61c99'))),
               ],
               selected:{previewOnly},
               onSelectionChanged:solving?null:(choice)=>set(()=>previewOnly=choice.single),
             ),
-            if(previewOnly)const Text('共通タイムラインで試します。位置キーや保存データは変更しません。'),
-            const Text('剛体：アクティブ (Active)／パッシブ (Passive)'),
-            const Text('箱の開始角度はオブジェクトのXYZ回転です。アクティブな箱で衝突による回転を有効にすると、位置と回転をまとめて記録します。'),
+            if(previewOnly) Text(avsMessage822(context,'gui.d2c5181335a157bf')),
+             Text(avsMessage822(context,'gui.b383dedce4ac8f2b')),
+             Text(avsMessage822(context,'gui.572787fce1c40357')),
             DropdownButtonFormField<String>(
               key:const ValueKey('rigid-world-active881'),initialValue:active,
-              decoration:const InputDecoration(labelText:'アクティブ剛体'),
+              decoration: InputDecoration(labelText:avsMessage822(context,'gui.e1abebaeb14c1de1')),
               items:[for(final b in selected) DropdownMenuItem(value:b.node['id'] as String,
                 child:Text(b.node['name'] as String? ?? b.node['id'] as String))],
               onChanged:(id){if(id!=null)set(()=>active=id);}),
             DropdownButtonFormField<String>(
               key:ValueKey(('rigid-world-shape881',active)),initialValue:values['shape'],
-              decoration:const InputDecoration(labelText:'衝突形状 (Collision Shape)'),
-              items:const [DropdownMenuItem(value:'sphere',child:Text('球')),
-                DropdownMenuItem(value:'box',child:Text('箱（固定のオブジェクト回転）'))],
+              decoration: InputDecoration(labelText:avsMessage822(context,'gui.c4ed5361815e6622')),
+              items: [DropdownMenuItem(value:'sphere',child:Text(avsMessage822(context,'gui.4041da126ea26be7'))),
+                DropdownMenuItem(value:'box',child:Text(avsMessage822(context,'gui.f22ebd2569133720')))],
               onChanged:(v){if(v!=null)set(()=>values['shape']=v);}),
             if(values['shape']=='sphere')bodyField('球の半径','x') else
               Row(children:[for(final a in ['x','y','z']) Expanded(child:bodyField('ローカル半寸法 ${a.toUpperCase()}',a))]),
             if(values['shape']=='box') SwitchListTile(key:ValueKey(('rigid-angular-preview885',active)),
-              dense:true,title:const Text('衝突による回転'),
-              subtitle:const Text('位置・回転を記録します。既存の回転キーには上書きしません。'),
+              dense:true,title: Text(avsMessage822(context,'gui.888ab6be294c3aad')),
+              subtitle: Text(avsMessage822(context,'gui.ad2d088d39b5d10a')),
               value:values['angular']=='true',onChanged:solving?null:(v)=>set(()=>values['angular']='$v')),
             bodyField('質量 (Mass)','mass'),
             bodyField('反発 (Bounciness)','bounce'),
             bodyField('摩擦 (Friction)','friction'),
             Row(children:[for(final a in ['x','y','z']) Expanded(child:bodyField('初速 ${a.toUpperCase()}','v$a'))]),
             const Divider(),
-            if(passiveCount>0) Text('シーンのパッシブ剛体: $passiveCount 件。範囲内で有効な静止物体を使用します。',
+            if(passiveCount>0) Text(avsFormat822(context,'format.8be58509dbe486eb',{'v1': (passiveCount).toString()}),
               key:const ValueKey('rigid-scene-passive-count883')),
-            if(animatedCount>0)Text('アニメーション駆動の形状: $animatedCount 個。ベイクする物体だけを選択します。',
+            if(animatedCount>0)Text(avsFormat822(context,'format.4ae39bbe70f34261',{'v1': (animatedCount).toString()}),
               key:const ValueKey('rigid-889-animated-count')),
             SwitchListTile(key:const ValueKey('rigid-world-floor881'),dense:true,
-              title:const Text('パッシブ：固定床'),value:hasFloor,
+              title: Text(avsMessage822(context,'gui.33bf70a5eb241722')),value:hasFloor,
               onChanged:solving?null:(v)=>set(()=>hasFloor=v)),
             if(hasFloor) ...[
               field('固定床の高さ Z','rigid-world-ground881',ground,(v)=>ground=v),
@@ -299,7 +300,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
         actions:[
           if(error.isNotEmpty)Text(error,key:const ValueKey('rigid-world-error881'),
             style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
-          TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+          TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
           FilledButton(key:const ValueKey('rigid-world-bake881'),onPressed:solving?null:() async {
             try {
               final dt=math.min(maxTicks,(numIn(seconds,1/rate,maxTicks/rate+1e-9,'範囲')*rate).round());
@@ -367,7 +368,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
             } on ArgumentError catch(e) {
               if(ctx.mounted)set((){error='剛体設定を確認してください: ${e.message ?? ''}';solving=false;});
             }
-          },child:Text(solving?'計算中…':previewOnly?'プレビューを計算':'ベイク')),
+          },child:Text(solving?avsMessage822(context,'gui.dad005d276d4e81a'):previewOnly?avsMessage822(context,'gui.7d5be9433cb367c5'):avsMessage822(context,'gui.82474813c3e61c99'))),
         ],
       );
     }));
@@ -410,30 +411,30 @@ class SceneRigidBakePanel872 extends StatelessWidget{
     var activeId='';
 
     final keys=await showDialog<({List<Json> edits,int end})>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,set)=>AlertDialog(
-      title:Text(selected.length==1?'剛体をキーフレームにベイク':'選択した ${selected.length} 体をキーフレームにベイク'),
+      title:Text(selected.length==1?avsMessage822(context,'gui.fa3412c09d6584e0'):avsFormat822(context,'format.4b4b7f218fe03bae',{'v1': (selected.length).toString()})),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        const Text('タイプ：アクティブ (Active)'),
+         Text(avsMessage822(context,'gui.8e89b17de7fff3eb')),
         DropdownButtonFormField<String>(key:const ValueKey('rigid-collider-source875'),
-          initialValue:mode,isExpanded:true,decoration:const InputDecoration(labelText:'相手の衝突面 (Passive)'),
-          items:[const DropdownMenuItem(value:'level',child:Text('水平な固定面')),
-            const DropdownMenuItem(value:'inclined',child:Text('角度を指定した固定面')),
-            if(passive.isNotEmpty)const DropdownMenuItem(value:'mesh',child:Text('シーンの平面を選択'))],
+          initialValue:mode,isExpanded:true,decoration: InputDecoration(labelText:avsMessage822(context,'gui.b91f7bce8e18442f')),
+          items:[ DropdownMenuItem(value:'level',child:Text(avsMessage822(context,'gui.710fbb1b15d93f17'))),
+             DropdownMenuItem(value:'inclined',child:Text(avsMessage822(context,'gui.18cfdd885fe5f6ca'))),
+            if(passive.isNotEmpty) DropdownMenuItem(value:'mesh',child:Text(avsMessage822(context,'gui.3dcbfcf498afeb37')))],
           onChanged:resolving?null:(value){if(value!=null)set(()=>mode=value);}),
         if(mode=='mesh')...[
           DropdownButtonFormField<String>(key:const ValueKey('rigid-collider-picker875'),
             initialValue:passiveId.isEmpty?null:passiveId,isExpanded:true,
-            decoration:const InputDecoration(labelText:'パッシブオブジェクト'),
+            decoration: InputDecoration(labelText:avsMessage822(context,'gui.075af3d64a5cc197')),
             items:[for(final e in passive.entries)DropdownMenuItem(value:e.key,
               child:Text(e.value['name'] as String? ??e.key,overflow:TextOverflow.ellipsis))],
             onChanged:resolving?null:(value){if(value!=null)set(()=>passiveId=value);}),
           SwitchListTile(key:const ValueKey('rigid-fall-edge876'),dense:true,
-            title:const Text('面の端から落下させる'),
-            subtitle:const Text('オン：面の外では床を延長せずに落下します。オフ：接触点が面の外へ出るベイクを中止します。'),
+            title: Text(avsMessage822(context,'gui.8f234d57986250a6')),
+            subtitle: Text(avsMessage822(context,'gui.6a5e974b743a9288')),
             value:fallOff,onChanged:resolving?null:(v)=>set(()=>fallOff=v)),
-          const Text('静止面と1物体の計算です。端への引っ掛かりや回転は扱いません。',style:TextStyle(fontSize:11)),
+           Text(avsMessage822(context,'gui.b1be4d1b7ade73e0'),style:TextStyle(fontSize:11)),
         ],
         if(mode=='inclined')...[
-          const Text('平面は原点の高さ Z を通り、傾斜方向は +X から +Y に測ります。'),
+           Text(avsMessage822(context,'gui.973388453e5379b8')),
           Row(children:[
             for(final (label,value,onEdit) in [
               ('傾斜角（°）',slope,(String x)=>slope=x),
@@ -444,35 +445,35 @@ class SceneRigidBakePanel872 extends StatelessWidget{
           ]),
         ],
         DropdownButtonFormField<RigidCollision873>(
-          initialValue:collision,decoration:const InputDecoration(labelText:'衝突形状 (Collision Shape)'),
+          initialValue:collision,decoration: InputDecoration(labelText:avsMessage822(context,'gui.c4ed5361815e6622')),
           items:[for(final v in RigidCollision873.values)DropdownMenuItem(value:v,child:Text(v.label))],
           onChanged:(v){if(v!=null)set(()=>collision=v);}),
         if(collision!=RigidCollision873.origin&&worldVertex!=null)SwitchListTile(
-          key:const ValueKey('rigid-auto-extent879'),dense:true,title:const Text('形状の実寸から接触寸法を取得'),
-          subtitle:const Text('球は外接半径の近似、箱は床法線に沿った下面の距離。'),
+          key:const ValueKey('rigid-auto-extent879'),dense:true,title: Text(avsMessage822(context,'gui.c0b871d57d8ff539')),
+          subtitle: Text(avsMessage822(context,'gui.c2746597ffc3960a')),
           value:autoExtent,onChanged:resolving?null:(v)=>set(()=>autoExtent=v)),
         if(collision!=RigidCollision873.origin&&!autoExtent)TextFormField(key:ValueKey(collision),initialValue:extent,
-          decoration:InputDecoration(labelText:collision==RigidCollision873.sphere?'球の半径':(mode!='level'?'箱：面法線方向の接触オフセット':'直方体の高さの半分')),
+          decoration:InputDecoration(labelText:collision==RigidCollision873.sphere?avsMessage822(context,'gui.65a642d0d9794e29'):(mode!='level'?avsMessage822(context,'gui.40b8ec33676cf61f'):avsMessage822(context,'gui.90880e8b97031327'))),
           keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:false),onChanged:(v)=>extent=v),
-        const Text('初速（3Dビューの XYZ、シーン単位/s）'),
+         Text(avsMessage822(context,'gui.bd355c7f400c6793')),
         Row(key:const ValueKey('rigid-velocity-row877'),children:[for(var i=0;i<3;i++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
           child:TextFormField(key:ValueKey(('rigid-velocity877',i)),initialValue:velocity[i],onChanged:(v)=>velocity[i]=v,
             decoration:InputDecoration(labelText:'XYZ'[i]),
             keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true))))]),
-        const Text('球・直方体は指定した寸法を使い、回転や形状の変形は衝突に反映しません。',style:TextStyle(fontSize:11)),
-        const Text('ベイク間隔を広げるとキーが減ります。開始・終了と接触イベントは残します。',style:TextStyle(fontSize:11)),
+         Text(avsMessage822(context,'gui.c4667c69a995753b'),style:TextStyle(fontSize:11)),
+         Text(avsMessage822(context,'gui.e04798e96bbfbceb'),style:TextStyle(fontSize:11)),
         if(selected.length>1)...[
           const Divider(),
           DropdownButtonFormField<String>(key:const ValueKey('rigid-body-picker878'),
-            isExpanded:true,initialValue:activeId,decoration:const InputDecoration(labelText:'アクティブ：物体別の設定'),
+            isExpanded:true,initialValue:activeId,decoration: InputDecoration(labelText:avsMessage822(context,'gui.f0d4976e677c4ac9')),
             items:[
-              const DropdownMenuItem(value:'',child:Text('すべて：共通設定')),
+               DropdownMenuItem(value:'',child:Text(avsMessage822(context,'gui.ad43c2e441fae60c'))),
               for(final b in selected)DropdownMenuItem(value:b.node['id'] as String,
                 child:Text(b.node['name'] as String? ??b.node['id'] as String,overflow:TextOverflow.ellipsis)),
             ],onChanged:resolving?null:(id){if(id!=null)set(()=>activeId=id);}),
           if(activeId.isNotEmpty)SwitchListTile(
             key:ValueKey(('rigid-override878',activeId)),dense:true,
-            title:const Text('この物体だけ設定を変更'),
+            title: Text(avsMessage822(context,'gui.801a52325cd0c73f')),
             value:individual.containsKey(activeId),
             onChanged:resolving?null:(v)=>set((){
               if(v){individual[activeId]=_RigidSettings878(collision,extent,rest,friction,autoExtent,velocity);}
@@ -480,11 +481,11 @@ class SceneRigidBakePanel872 extends StatelessWidget{
             })),
           if(individual[activeId] case final _RigidSettings878 draft)...[
             DropdownButtonFormField<RigidCollision873>(key:ValueKey(('rigid-shape878',activeId)),
-              initialValue:draft.shape,decoration:const InputDecoration(labelText:'この物体の衝突形状'),
+              initialValue:draft.shape,decoration: InputDecoration(labelText:avsMessage822(context,'gui.0f6a6ea45d5a4765')),
               items:[for(final v in RigidCollision873.values)DropdownMenuItem(value:v,child:Text(v.label))],
               onChanged:resolving?null:(v){if(v!=null)set(()=>draft.shape=v);}),
             if(draft.shape!=RigidCollision873.origin&&worldVertex!=null)SwitchListTile(
-              key:ValueKey(('rigid-auto-body879',activeId)),dense:true,title:const Text('この物体は実寸を使う'),
+              key:ValueKey(('rigid-auto-body879',activeId)),dense:true,title: Text(avsMessage822(context,'gui.965c0f7c11175840')),
               value:draft.fromGeometry,onChanged:resolving?null:(v)=>set(()=>draft.fromGeometry=v)),
             for(final (label,value,edit) in [
               if(draft.shape!=RigidCollision873.origin&&!draft.fromGeometry)('接触寸法',draft.size,(String s)=>draft.size=s),
@@ -496,11 +497,11 @@ class SceneRigidBakePanel872 extends StatelessWidget{
             Row(key:ValueKey(('rigid-body-vel878',activeId)),children:[
               for(var i=0;i<3;i++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
                 child:TextFormField(key:ValueKey(('rigid-body-axis878',activeId,i)),initialValue:draft.velocity[i],
-                  onChanged:(v)=>draft.velocity[i]=v,decoration:InputDecoration(labelText:'個別 ${'XYZ'[i]}'),
+                  onChanged:(v)=>draft.velocity[i]=v,decoration:InputDecoration(labelText:avsFormat822(context,'format.75d7c99669c2d8eb',{'v1': ('XYZ'[i]).toString()})),
                   keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true)))),
             ]),
           ],
-          if(individual.isNotEmpty)Text('${individual.length} 体に個別設定。その他は共通設定。',style:const TextStyle(fontSize:11)),
+          if(individual.isNotEmpty)Text(avsFormat822(context,'format.5e112d277f157565',{'v1': (individual.length).toString()}),style:const TextStyle(fontSize:11)),
         ],
 
         for(final (label,value,onEdit) in [
@@ -515,7 +516,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
             keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true)),
         if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
       ])),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
         FilledButton(onPressed:resolving?null:()async{
           try{
             final duration=double.parse(seconds);
@@ -601,7 +602,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
           }on FileSystemException {
             if(ctx.mounted)set((){error='パッシブ素材を読み込めませんでした。';resolving=false;});
           }
-        },child:const Text('ベイク'))],
+        },child: Text(avsMessage822(context,'gui.82474813c3e61c99')))],
     )));
     if(keys==null||!context.mounted)return;
     final now=DockServices.of(context);

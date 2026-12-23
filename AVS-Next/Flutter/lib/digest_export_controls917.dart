@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'digest_export_range917.dart';
 
@@ -31,31 +32,31 @@ class DigestExportRangeControl917 extends StatelessWidget {
      mainAxisSize:MainAxisSize.min,children:[
        CheckboxListTile(key:const ValueKey('digest-export-917-toggle'),
          contentPadding:EdgeInsets.zero,controlAffinity:ListTileControlAffinity.leading,
-         title:const Text('選んだダイジェストの範囲だけを書き出す'),
+         title: Text(avsMessage822(context,'gui.60e4a7d9aa50a953')),
          value:available&&enabled,onChanged:available?(v)=>onChanged(v==true):null,
-         subtitle:Text(available?'オフのときは通常どおり、再生ヘッドから末尾までを書き出します。':
-           '使うには、タイムラインで書き出したいダイジェストのクリップを1つ選んでください。')),
+         subtitle:Text(available?avsMessage822(context,'gui.56f7c1655e975083'):
+           avsMessage822(context,'gui.4d6e90efaca6762e'))),
        if(available)...[
          if(isolationCallback!=null||!isolationAvailable)...[
            CheckboxListTile(key:const ValueKey('digest-export-918-isolate'),
              contentPadding:EdgeInsets.zero,controlAffinity:ListTileControlAffinity.leading,
-             title:const Text('ダイジェストだけを書き出す'),
+             title: Text(avsMessage822(context,'gui.3e880ff912d5c2eb')),
              value:isolation,onChanged:isolationCallback!=null&&enabled&&(isolationAvailable||isolation)?
                (v)=>isolationCallback(v==true):null,
-             subtitle:Text(!enabled?'この設定を使うには、先に上の範囲指定をオンにします。':
-               'オフなら、指定した時間のタイムライン全体を書き出します。')),
+             subtitle:Text(!enabled?avsMessage822(context,'gui.6e0a7644dd8e59e8'):
+               avsMessage822(context,'gui.7124c9784d79d8de'))),
            if(enabled&&!isolationAvailable)Text(
-             isolation?'ダイジェストだけの書き出しができません。範囲を確認し直すか、この設定をオフにしてください。理由：$reason':
-               'ダイジェストだけの書き出しができません。理由：$reason',
+             isolation?avsFormat822(context,'format.5b2c202b428636f2',{'v1': (reason).toString()}):
+               avsFormat822(context,'format.6d9b774a550391ff',{'v1': (reason).toString()}),
              key:const ValueKey('digest-export-918-isolation-reason')),
          ],
          Text(
-           '開始：${formatDigestExportTime917(range.start,rate)}　終了：${formatDigestExportTime917(range.end,rate)}\n'
-           '長さ：${formatDigestExportTime917(range.duration,rate)}',
+           avsFormat822(context,'digest.export.range',{'start':formatDigestExportTime917(range.start,rate),
+             'end':formatDigestExportTime917(range.end,rate),'duration':formatDigestExportTime917(range.duration,rate)}),
            key:const ValueKey('digest-export-917-range')),
-         if(!isolation)const Text('この時間帯に表示・再生されるタイムライン全体が対象です。ダイジェスト以外の素材も含まれます。',
+         if(!isolation) Text(avsMessage822(context,'gui.19f71dfd85322ddd'),
            key:ValueKey('digest-export-917-composition')),
-         if(isolation&&isolationAvailable)const Text('ダイジェストの映像・音声と、追加した冒頭ナレーション・文字起こしテロップ・章見出しが対象です。同じ時間に重なっていても、それ以外の映像・画像・音声は含めません。タイムライン上のマーカーは画面には表示されません。',
+         if(isolation&&isolationAvailable) Text(avsMessage822(context,'gui.f197820b623f41b1'),
            key:ValueKey('digest-export-918-isolated-composition')),
        ],
      ]);

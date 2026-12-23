@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -12,7 +13,7 @@ const _files=['openutau_install.py','OpenUtauR128/AvsCoreRenderR128.cs','OpenUta
 Future<bool> setupOpenUtau(BuildContext context,{bool teto=false,Map<String,String>? custom593})async{
   final rid=platform.environmentLlamaRid;if(rid==null)return false;
   try{return await environmentTasks.run<bool>(teto?tetoEnvironment:openutauEnvironment,(report)async{
-    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text(custom593!=null?'UTAU音源の追加':teto?'重音テト UTAU歌唱音源導入':'OpenUtau ホスト導入'),content:Text(custom593!=null?'指定されたClassic UTAU音源のZIPを検査し、OpenUtauで歌手一覧を取得します。音源の利用条件を確認済みの場合のみ続行してください。':teto?'公式UTAU音源を取得し、専用OpenUtauホストで歌手一覧を確認します。公式利用条件 https://kasaneteto.jp/guideline/voice.html を確認してください。Python 3.11以上、ホスト未導入ならGit・.NET 10 SDKが必要です。話し声風・実歌唱検証は含みません。':'旧版の固定OpenUtau 0.1.565からAVS専用ホストを構築します。Git・.NET 10 SDK（不足時に導入確認）とネット接続が必要です。NuGet依存関係を取得します。歌手音源と合成はまだ含みません。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text(custom593!=null?avsMessage822(context,'gui.c10b19f0f4b1b048'):teto?avsMessage822(context,'gui.5b03e406b725e2e2'):avsMessage822(context,'gui.b7e13440730a412a')),content:Text(custom593!=null?avsMessage822(context,'gui.5588ecf2a94fe832'):teto?avsMessage822(context,'gui.4bf9e69227ddf306'):avsMessage822(context,'gui.519960efd9b662b5')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.a25f5322d6173609')))]));
     if(yes!=true||!context.mounted)return null;
     final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
     final root=Directory('${(await platform.applicationDataRoot()).path}/ai-runtime/openutau/$rid');await root.create(recursive:true);

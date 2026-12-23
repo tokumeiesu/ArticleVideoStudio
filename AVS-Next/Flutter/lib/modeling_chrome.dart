@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -94,7 +95,7 @@ class ModelingAxisGizmo extends StatelessWidget{
     Offset point(int i)=>Offset(39+points[i][0]*26,39-points[i][1]*26);
     return SizedBox(width:78,height:78,child:GestureDetector(behavior:HitTestBehavior.opaque,onPanUpdate:onOrbit==null?null:(d)=>onOrbit!(d.delta),child:Stack(children:[
       Positioned.fill(child:CustomPaint(painter:_AxisGizmoPainter([for(var i=0;i<6;i++)point(i)]))),
-      for(final i in order)Positioned(left:point(i).dx-10,top:point(i).dy-10,child:Tooltip(message:'${i.isOdd?'-':'+'}${'XYZ'[i~/2]} 視点',child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onAxis==null?null:()=>onAxis!(i~/2,i.isOdd),child:Container(width:20,height:20,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,color:i.isOdd?const Color(0xff303030):modelingAxisColors[i~/2],border:Border.all(color:modelingAxisColors[i~/2])),child:Text(i.isOdd?'−':'XYZ'[i~/2],style:const TextStyle(fontSize:10,color:Colors.white,fontWeight:FontWeight.bold))))))
+      for(final i in order)Positioned(left:point(i).dx-10,top:point(i).dy-10,child:Tooltip(message:avsFormat822(context,'format.950d22194f89db62',{'v1': (i.isOdd?'-':'+').toString(), 'v2': ('XYZ'[i~/2]).toString()}),child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onAxis==null?null:()=>onAxis!(i~/2,i.isOdd),child:Container(width:20,height:20,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,color:i.isOdd?const Color(0xff303030):modelingAxisColors[i~/2],border:Border.all(color:modelingAxisColors[i~/2])),child:Text(i.isOdd?'−':'XYZ'[i~/2],style:const TextStyle(fontSize:10,color:Colors.white,fontWeight:FontWeight.bold))))))
     ])));
   }
 }

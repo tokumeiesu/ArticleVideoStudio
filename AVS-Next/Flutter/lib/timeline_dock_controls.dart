@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'core.dart';
@@ -38,7 +39,7 @@ class _TimelineRulerState extends State<TimelineRuler>{
     final colors=Theme.of(context).colorScheme;
     final tempoHeight=widget.showTempo?48.0:28.0;final conductor=widget.showTempo?24.0:0.0;
     return SizedBox(height:tempoHeight+conductor+(widget.showChord?24:0),child:ColoredBox(color:colors.surfaceContainerHigh,child:Row(children:[
-      SizedBox(width:timelineHeaderWidth,child:Padding(padding:const EdgeInsets.only(left:8),child:Text('TRACK / TIME${widget.showTempo?'\n小節・拍\nテンポ・拍子':''}${widget.showChord?'\nコード':''}',style:const TextStyle(fontSize:10)))),
+      SizedBox(width:timelineHeaderWidth,child:Padding(padding:const EdgeInsets.only(left:8),child:Text('TRACK / TIME${widget.showTempo?avsMessage822(context,'gui.b88a2f6611fcf81f'):''}${widget.showChord?avsMessage822(context,'gui.2009e7857bad5387'):''}',style:const TextStyle(fontSize:10)))),
       Expanded(child:LayoutBuilder(builder:(context,c){
         final width=c.maxWidth;if(width<=0||span<=0)return const SizedBox.shrink();
         void seek(double x)=>widget.onSeek(rulerTick(x,width,origin,span,total));
@@ -69,7 +70,7 @@ class TimelineLaneHeader extends StatelessWidget{
     Widget action(String tooltip,IconData icon,VoidCallback? run,{bool active=false})=>SizedBox(width:26,height:24,child:IconButton(tooltip:tooltip,padding:EdgeInsets.zero,visualDensity:VisualDensity.compact,constraints:const BoxConstraints.tightFor(width:26,height:24),iconSize:15,color:active?Theme.of(context).colorScheme.primary:null,onPressed:run,icon:Icon(icon)));
     Future<void> remove()async{
       final count=nodes.where((n)=>n['lane']==id).length;
-      if(count>0){final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('レイヤーを削除'),content:Text('このレイヤーの全素材（$count件）をタイムラインから削除します。元ファイルと素材プールは保持します。Undoで復元できます。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('中身ごと削除'))]));if(yes!=true||!context.mounted)return;}
+      if(count>0){final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.de042714fdd53df5')),content:Text(avsFormat822(context,'format.bdbad3dc4b7a6826',{'v1': (count).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.439129420fa05c28')))]));if(yes!=true||!context.mounted)return;}
       // Old revision is intentional; Core rejects changed state after dialog.
       send('remove_lane_contents',{});
     }
@@ -78,7 +79,7 @@ class TimelineLaneHeader extends StatelessWidget{
       SizedBox(height:24,child:Row(children:[Expanded(child:Padding(padding:const EdgeInsets.only(left:4),child:Text(lane['name'] as String,style:const TextStyle(fontSize:11),overflow:TextOverflow.ellipsis))),
         action('このレイヤーの上（前面）に追加',Icons.arrow_upward,writable?()=>s.command({'op':'insert_lane','anchor':id,'above':true,'expected_revision':revision}):null),
         action('このレイヤーの下（背面）に追加',Icons.arrow_downward,writable?()=>s.command({'op':'insert_lane','anchor':id,'above':false,'expected_revision':revision}):null),
-        SizedBox(width:24,height:24,child:PopupMenuButton<int>(tooltip:'レイヤー順序',padding:EdgeInsets.zero,iconSize:15,enabled:writable&&!locked,icon:const Icon(Icons.more_vert),onSelected:(v)=>send('reorder_lane',{'delta':v}),itemBuilder:(_)=>[PopupMenuItem(value:-1,enabled:lanes.first['id']!=id,child:const Text('上へ（前面）')),PopupMenuItem(value:1,enabled:lanes.last['id']!=id,child:const Text('下へ（背面）'))])),
+        SizedBox(width:24,height:24,child:PopupMenuButton<int>(tooltip:avsMessage822(context,'gui.746f43dce19b8f90'),padding:EdgeInsets.zero,iconSize:15,enabled:writable&&!locked,icon:const Icon(Icons.more_vert),onSelected:(v)=>send('reorder_lane',{'delta':v}),itemBuilder:(_)=>[PopupMenuItem(value:-1,enabled:lanes.first['id']!=id,child: Text(avsMessage822(context,'gui.c792c8e5b2efdb1b'))),PopupMenuItem(value:1,enabled:lanes.last['id']!=id,child: Text(avsMessage822(context,'gui.ca4fe41e708e2110')))])),
       ])),
       Row(children:[
         action('ミュート',lane['muted']==true?Icons.volume_off:Icons.volume_up,writable?()=>send('set_mix',{'gain':lane['gain'],'muted':lane['muted']!=true}):null,active:lane['muted']==true),

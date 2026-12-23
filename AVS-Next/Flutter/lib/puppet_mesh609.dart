@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'puppet_document.dart';
@@ -18,7 +19,7 @@ class PuppetMesh609 extends StatefulWidget {
 class _PuppetMesh609State extends State<PuppetMesh609>{
   int? selected,drag;Offset? down;Offset delta=Offset.zero;PuppetMeshFrame609? frozen;
   @override void didUpdateWidget(covariant PuppetMesh609 old){super.didUpdateWidget(old);if(old.part.raw['uuid']!=widget.part.raw['uuid']||old.part.vertices.length!=widget.part.vertices.length||!widget.editable){selected=null;drag=null;delta=Offset.zero;frozen=null;}}
-  @override Widget build(BuildContext context){return LayoutBuilder(builder:(ctx,c){if(widget.vertices.isEmpty||c.maxWidth<1||c.maxHeight<1)return const Center(child:Text('メッシュを持つパーツを選択'));final frame=frozen??PuppetMeshFrame609(widget.part,Size(c.maxWidth,c.maxHeight));final xy=List<double>.of(widget.vertices);if(drag!=null){xy[drag!*2]+=delta.dx;xy[drag!*2+1]+=delta.dy;}
+  @override Widget build(BuildContext context){return LayoutBuilder(builder:(ctx,c){if(widget.vertices.isEmpty||c.maxWidth<1||c.maxHeight<1)return  Center(child:Text(avsMessage822(context,'gui.0a5fd5f52b6e8213')));final frame=frozen??PuppetMeshFrame609(widget.part,Size(c.maxWidth,c.maxHeight));final xy=List<double>.of(widget.vertices);if(drag!=null){xy[drag!*2]+=delta.dx;xy[drag!*2+1]+=delta.dy;}
     return GestureDetector(behavior:HitTestBehavior.opaque,onTapDown:(d)=>setState(()=>selected=frame.hit(xy,d.localPosition)),onPanDown:widget.editable?(d){down=d.localPosition;}:null,onPanStart:widget.editable?(d){final i=frame.hit(xy,down??d.localPosition);if(i==null)return;setState((){selected=i;drag=i;delta=Offset.zero;frozen=frame;});}:null,onPanUpdate:widget.editable?(d){if(drag==null)return;try{final local=frame.localDelta(d.delta);setState(()=>delta+=local);}catch(e){setState((){drag=null;delta=Offset.zero;frozen=null;});widget.onError(e);}}:null,onPanEnd:widget.editable?(_){final i=drag,v=delta;setState((){drag=null;delta=Offset.zero;frozen=null;});if(i!=null&&v!=Offset.zero)widget.onMove(i,v);}:null,onPanCancel:(){setState((){drag=null;delta=Offset.zero;frozen=null;});},child:CustomPaint(painter:_MeshPaint609(frame,xy,selected,Theme.of(context).colorScheme.primary),child:const SizedBox.expand()));});}
 }
 class _MeshPaint609 extends CustomPainter {

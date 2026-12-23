@@ -27,7 +27,7 @@ void main(){
   addTearDown(jobs.close);
   String? selected;
   Widget app()=>AvsApp(appearanceFile:()async=>pref,homeBuilder:(settings)=>Builder(builder:(context)=>Scaffold(body:Column(children:[
-   ExpressiveWorkspaceTabs(names:const ['素材','編集'],selected:'編集',onSelected:(id)=>selected=id,actions:const []),
+   ExpressiveWorkspaceTabs(names:const ['素材','編集','設定'],selected:'編集',onSelected:(id)=>selected=id,actions:const []),
    TextButton(onPressed:()=>settings(context,jobs),child:Text(avsText822(context,'設定'))),
    TextButton(onPressed:()=>showDockCatalog819(context,external:const [],dockTitle:(id)=>avsText822(context,dockDisplayName(id)),
     isPlaced:(_)=>false,showDock:(id)=>selected=id,hideDock:(_){}),child:Text(avsText822(context,'ドック一覧'))),
@@ -55,6 +55,7 @@ void main(){
   expect(find.text('Theme color'),findsOneWidget);
   await tester.tap(find.widgetWithText(TextButton,'Close'));await tester.pumpAndSettle();
   expect(find.byTooltip('Edit'),findsOneWidget);
+  expect(find.byTooltip('設定'),findsOneWidget);
   await tester.tap(find.widgetWithText(TextButton,'Dock list'));await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField),'Timeline');await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(ListTile,'Timeline'));await tester.pumpAndSettle();

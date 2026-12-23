@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'export_delivery946.dart';
 import 'dart:async';
 import 'dart:io';
@@ -60,12 +61,12 @@ class _ExportProgressState extends State<ExportProgress> {
   }
   @override void dispose(){timer?.cancel();super.dispose();}
   @override Widget build(BuildContext context)=>PopScope(canPop:finished&&!saving946,child:AlertDialog(
-    title:Text(finished?(success?'書き出し完了':'書き出し終了'):'GPU映像書き出し中'),
+    title:Text(finished?(success?avsMessage822(context,'gui.c1b0a25644f40597'):avsMessage822(context,'gui.98cbb1fa54ec9ad7')):avsMessage822(context,'gui.28dd56399d1ebe0d')),
     content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
       if(!finished)...[
         LinearProgressIndicator(value:encoding||total==0?null:done/total),
         const SizedBox(height:12),
-        Text(cancelled?'中止要求済み・処理の終了を待っています':encoding?'映像・音声をMP4にエンコード中':total==0?'素材・GPU・音声の準備中':done==total?'ファイルを確定中':'$done / $total フレーム'),
+        Text(cancelled?avsMessage822(context,'gui.469396555b43c1e1'):encoding?avsMessage822(context,'gui.fb397a5652d5d376'):total==0?avsMessage822(context,'gui.c3a87f149be01ffb'):done==total?avsMessage822(context,'gui.a14497230c640f11'):avsFormat822(context,'format.8164cc891fb80247',{'v1': (done).toString(), 'v2': (total).toString()})),
         if(cancelError.isNotEmpty)Text(cancelError),
       ]else ...[SelectableText(message),
         for(final path in files946)OutlinedButton.icon(
@@ -75,10 +76,10 @@ class _ExportProgressState extends State<ExportProgress> {
             try{final ok=await savePublishedExport946(path);if(mounted)setState(()=>saveNotice946=ok?'選んだ場所に保存しました':'保存をキャンセルしました');}
             catch(e){if(mounted)setState(()=>saveNotice946='保存できませんでした。AVS内のファイルは保持しています。$e');}
             finally{if(mounted)setState(()=>saving946=false);}
-          },label:Text('保存先を選ぶ：${File(path).uri.pathSegments.last}')),
+          },label:Text(avsFormat822(context,'format.f52bde8a6bc91743',{'v1': (File(path).uri.pathSegments.last).toString()}))),
         if(saveNotice946.isNotEmpty)Text(saveNotice946),
       ],
     ]))),
-    actions:[if(finished)TextButton(onPressed:saving946?null:()=>Navigator.pop(context),child:const Text('閉じる'))else TextButton(onPressed:cancelled?null:cancel,child:const Text('中止'))],
+    actions:[if(finished)TextButton(onPressed:saving946?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))else TextButton(onPressed:cancelled?null:cancel,child: Text(avsMessage822(context,'gui.b9aa4cadbc48762e')))],
   ));
 }

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -38,7 +39,7 @@ class _ColorCircleDialogState extends State<_ColorCircleDialog> {
   @override Widget build(BuildContext context) {
     final color = hsv.toColor();
     final hex = (color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase();
-    return AlertDialog(title: const Text('カラーサークル'), content: SizedBox(width: 300,
+    return AlertDialog(title:  Text(avsMessage822(context,'gui.782c0f48d84208e9')), content: SizedBox(width: 300,
       child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         LayoutBuilder(builder: (_, c) {
           final side = math.min(c.maxWidth, 260.0); final size = Size.square(side);
@@ -55,8 +56,8 @@ class _ColorCircleDialogState extends State<_ColorCircleDialog> {
             min: 0, max: channel == '色相' ? 360.0 : 1.0,
             value: channel == '色相' ? hsv.hue : channel == '彩度' ? hsv.saturation : hsv.value,
             onChanged: (v) => setState(() => hsv = channel == '色相' ? hsv.withHue(v % 360) : channel == '彩度' ? hsv.withSaturation(v) : hsv.withValue(v))))]),
-      ]))), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('キャンセル')),
-        FilledButton(onPressed: () => Navigator.pop(context, color), child: const Text('確定'))]);
+      ]))), actions: [TextButton(onPressed: () => Navigator.pop(context), child:  Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+        FilledButton(onPressed: () => Navigator.pop(context, color), child:  Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]);
   }
 }
 class _CirclePainter extends CustomPainter {

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,24 +35,24 @@ class _ComfyRegistryControl485State extends State<ComfyRegistryControl485>{
     }catch(e){if(mounted)setState(()=>status='保留: $e');}
   }
   Future<void> stage(Map<String,dynamic> node)async{
-    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('${node['id']} を取得'),content:const Text('第三者のコードをアプリ内部へダウンロードします。検査済み候補として保存し、取得時にはインストールスクリプトやノードは実行しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('取得'))]));
+    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(context,'format.79cb161d0ba036c3',{'v1': (node['id']).toString()})),content: Text(avsMessage822(context,'gui.92f900ce2dbea731')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a714c49e3166568b')))]));
     if(yes==true&&mounted)await run('stage',args:{'id':node['id']});
   }
   Future<void> github488({String repository='',String commit=''})async{
     final entered=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('GitHub カスタムノード取得'),
+      title: Text(avsMessage822(context,'gui.2f2f819ab45f1b8a')),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextFormField(initialValue:repository,decoration:const InputDecoration(labelText:'公開 GitHub URL または owner/repo'),onChanged:(v)=>repository=v),
-        TextFormField(initialValue:commit,decoration:const InputDecoration(labelText:'コミットSHA（空欄＝既定ブランチを追従）'),onChanged:(v)=>commit=v),
-        const Text('取得元を確認し、コードは実行せず候補として保管します。'),
-      ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('版を確認'))]));
+        TextFormField(initialValue:repository,decoration: InputDecoration(labelText:avsMessage822(context,'gui.0d160b14b7b53bc6')),onChanged:(v)=>repository=v),
+        TextFormField(initialValue:commit,decoration: InputDecoration(labelText:avsMessage822(context,'gui.9d5eabe5ccc9f689')),onChanged:(v)=>commit=v),
+         Text(avsMessage822(context,'gui.fb36546f5f7bda00')),
+      ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.934ffeeaadceceab')))]));
     if(entered!=true||!mounted)return;
     try{
       setState(()=>status='GitHubコミットを確認中…');
       final service=comfyUpstream479;
       final plan=await service.registryJob485('github_plan',{'repo':repository.trim(),if(commit.trim().isNotEmpty)'commit':commit.trim()});
       if(!mounted)return;
-      final approved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('取得元・コミットの確認'),content:Text("https://github.com/${plan['repo']}\n${plan['version']}\n${plan['track_default']==true?'既定ブランチを自動追従':'固定コミット'}\n第三者コードの実行には別途承認が必要です。"),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('取得'))]));
+      final approved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.7e72626bb5e4e1b8')),content:Text(avsFormat822(context,'format.e0984c6ef99ebb85',{'v1': (plan['repo']).toString(), 'v2': (plan['version']).toString(), 'v3': (plan['track_default']==true?avsMessage822(context,'gui.cd11b57f6442ffe6'):avsMessage822(context,'gui.9a76158a50632e69')).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a714c49e3166568b')))]));
       if(approved!=true||!mounted)return;
       setState(()=>status='GitHubノードと依存を取得中…');
       final result=await service.registryJob485('github_stage',{'approved':true,'repo':plan['repo'],'commit':plan['version'],'track_default':plan['track_default']});
@@ -79,16 +80,16 @@ class _ComfyRegistryControl485State extends State<ComfyRegistryControl485>{
       final hints=(plan['github_hints'] as List? ?? const []).cast<Map>();
       final missing=packs.where((p)=>p['state']=='missing').toList();
       final approved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-        title:const Text('不足カスタムノード'),
+        title: Text(avsMessage822(context,'gui.fd3b1cbebd2aaff3')),
         content:SizedBox(width:520,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text('取得候補 ${missing.length} 件 / 特定不能 ${unresolved.length} 件。取得済みでも実行は未検証です。'),
-          if(packs.any((p)=>p['state']=='disabled'))const Text('無効の取得済みノードは、ノード一覧で有効にしてください。再取得は不要です。'),
-          const Text('ノード名からの推定は誤る可能性があります。取得元とバージョンを確認してください。既存の別バージョンは上書きしません。'),
+          Text(avsFormat822(context,'format.82132f1365ee0cff',{'v1': (missing.length).toString(), 'v2': (unresolved.length).toString()})),
+          if(packs.any((p)=>p['state']=='disabled')) Text(avsMessage822(context,'gui.65c1eef3e0afd439')),
+           Text(avsMessage822(context,'gui.5968dfd22d8c458d')),
           for(final p in packs)ListTile(dense:true,title:Text('${p['id']} ${ (p['versions'] as List).join(', ')}'),subtitle:Text('${p['state']} / ${(p['origins'] as List).join(', ')} / ${(p['types'] as List).join(', ')}')),
-          for(final p in hints)ListTile(dense:true,title:Text("GitHub: ${p['repo']}"),subtitle:Text("${p['type']} / ${p['commit']??'版指定なし'}"),trailing:TextButton(onPressed:(){Navigator.pop(ctx,false);github488(repository:p['repo'] as String,commit:p['commit'] as String? ?? '');},child:const Text('版を確認'))),
-          for(final p in unresolved)ListTile(dense:true,title:Text('${p['type']}'),subtitle:Text('保留: ${p['reason']}')),
+          for(final p in hints)ListTile(dense:true,title:Text("GitHub: ${p['repo']}"),subtitle:Text("${p['type']} / ${p['commit']??avsMessage822(context,'gui.8070d7dd04372d63')}"),trailing:TextButton(onPressed:(){Navigator.pop(ctx,false);github488(repository:p['repo'] as String,commit:p['commit'] as String? ?? '');},child: Text(avsMessage822(context,'gui.934ffeeaadceceab')))),
+          for(final p in unresolved)ListTile(dense:true,title:Text('${p['type']}'),subtitle:Text(avsFormat822(context,'format.9d6f5891e2b47785',{'v1': (p['reason']).toString()}))),
         ]))),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('閉じる')),FilledButton(onPressed:missing.isEmpty?null:()=>Navigator.pop(ctx,true),child:const Text('不足候補を一括取得'))]));
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.603bc62f3f34e958'))),FilledButton(onPressed:missing.isEmpty?null:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.10f7f269f0a7355b')))]));
       if(!mounted)return;
       if(approved!=true){return;}
       setState(()=>status='不足候補・依存を取得中…');
@@ -99,22 +100,22 @@ class _ComfyRegistryControl485State extends State<ComfyRegistryControl485>{
   }
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:comfyUpstream479,builder:(context,_){
     final u=comfyUpstream479,enabled=u.initialized&&!u.busy&&!u.backendRunning483;
-    return ExpansionTile(title:const Text('カスタムノード（Registry・GitHub）'),subtitle:Text(u.registryStatus485),onExpansionChanged:(open){if(open&&enabled)run('list');},children:[
-      TextField(controller:query,enabled:enabled,decoration:const InputDecoration(labelText:'ノード名・ID'),onSubmitted:(_)=>run('search',args:{'query':query.text,'page':1},targetPage:1)),
-      Wrap(children:[TextButton.icon(onPressed:enabled?()=>run('search',args:{'query':query.text,'page':1},targetPage:1):null,icon:const Icon(Icons.search),label:const Text('検索')),TextButton.icon(onPressed:enabled?()=>run('refresh'):null,icon:const Icon(Icons.refresh),label:const Text('取得済みノードを更新')),TextButton.icon(onPressed:enabled&&(u.registryEnabled517.isNotEmpty&&(u.mobileRegistry512?u.frontend!=null:u.dependencies484!=null))?()=>run('dependencies'):null,icon:const Icon(Icons.download),label:const Text('公式＋ノード依存を一括取得'))]),
-      Wrap(children:[TextButton.icon(onPressed:enabled?()=>workflow487(fromFile:true):null,icon:const Icon(Icons.file_open),label:const Text('JSONから不足ノード')),if(widget.currentWorkflow!=null)TextButton.icon(onPressed:enabled?()=>workflow487(fromFile:false):null,icon:const Icon(Icons.account_tree),label:const Text('現在のグラフから不足ノード'))]),
-      TextButton.icon(onPressed:enabled?()=>github488():null,icon:const Icon(Icons.add_link),label:const Text('GitHub URLから取得')),
+    return ExpansionTile(title: Text(avsMessage822(context,'gui.29fcf2b4840592e7')),subtitle:Text(u.registryStatus485),onExpansionChanged:(open){if(open&&enabled)run('list');},children:[
+      TextField(controller:query,enabled:enabled,decoration: InputDecoration(labelText:avsMessage822(context,'gui.0ffcd95dfe3c2f32')),onSubmitted:(_)=>run('search',args:{'query':query.text,'page':1},targetPage:1)),
+      Wrap(children:[TextButton.icon(onPressed:enabled?()=>run('search',args:{'query':query.text,'page':1},targetPage:1):null,icon:const Icon(Icons.search),label: Text(avsMessage822(context,'gui.3c2220c03a030f40'))),TextButton.icon(onPressed:enabled?()=>run('refresh'):null,icon:const Icon(Icons.refresh),label: Text(avsMessage822(context,'gui.73012c558a225cdc'))),TextButton.icon(onPressed:enabled&&(u.registryEnabled517.isNotEmpty&&(u.mobileRegistry512?u.frontend!=null:u.dependencies484!=null))?()=>run('dependencies'):null,icon:const Icon(Icons.download),label: Text(avsMessage822(context,'gui.70b3593ed7e140cb')))]),
+      Wrap(children:[TextButton.icon(onPressed:enabled?()=>workflow487(fromFile:true):null,icon:const Icon(Icons.file_open),label: Text(avsMessage822(context,'gui.59819cd2eee5d698'))),if(widget.currentWorkflow!=null)TextButton.icon(onPressed:enabled?()=>workflow487(fromFile:false):null,icon:const Icon(Icons.account_tree),label: Text(avsMessage822(context,'gui.d94503d2896e37d8')))]),
+      TextButton.icon(onPressed:enabled?()=>github488():null,icon:const Icon(Icons.add_link),label: Text(avsMessage822(context,'gui.000d91acb57c3941'))),
       Text(status),
-      if(u.mobileRegistry512&&u.registryDependencies485!=null)ExpansionTile(title:Text('統合依存 ${u.registryDependencies485!['packages']} 件 / 未解決 ${(u.registryDependencies485!['blockers'] as List).length} 件'),children:[
+      if(u.mobileRegistry512&&u.registryDependencies485!=null)ExpansionTile(title:Text(avsFormat822(context,'format.b86e53ee7834773e',{'v1': (u.registryDependencies485!['packages']).toString(), 'v2': ((u.registryDependencies485!['blockers'] as List).length).toString()})),children:[
         SelectableText((u.registryDependencies485!['blockers'] as List).join('\n')),
         SelectableText((u.registryDependencies485!['issues'] as List).join('\n')),
-        const Text('純Python・ネイティブ統合依存候補。Androidは承認後に実行試験、iOSのネイティブ依存は署名ビルドが必要です。'),
-        if(u.registryDependencies485!['ios_lock'] is Map)TextButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:const JsonEncoder.withIndent('  ').convert(u.registryDependencies485!['ios_lock']))),icon:const Icon(Icons.copy),label:const Text('iOS署名ビルド用lockをコピー')),
+         Text(avsMessage822(context,'gui.f3eb59ded28732dc')),
+        if(u.registryDependencies485!['ios_lock'] is Map)TextButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:const JsonEncoder.withIndent('  ').convert(u.registryDependencies485!['ios_lock']))),icon:const Icon(Icons.copy),label: Text(avsMessage822(context,'gui.2f5e2989e483847e'))),
       ]),
-      if(searched)...[for(final n in results)ListTile(title:Text('${n['name']}'),subtitle:Text('${n['id']} / ${n['version']}\n${n['description']}'),trailing:IconButton(tooltip:'候補を取得',onPressed:enabled?()=>stage(n):null,icon:const Icon(Icons.download))),
-      Wrap(children:[TextButton(onPressed:enabled&&page>1?()=>run('search',args:{'query':query.text,'page':page-1},targetPage:page-1):null,child:const Text('前へ')),TextButton(onPressed:enabled&&results.isNotEmpty?()=>run('search',args:{'query':query.text,'page':page+1},targetPage:page+1):null,child:const Text('次へ'))])],
-      for(final n in u.registryNodes485)SwitchListTile(value:!u.registryDisabled517.contains(n['id'].toString().toLowerCase()),onChanged:enabled?(v)=>run('selection',args:{'id':n['id'],'version':n['version'],'sha256':n['sha256'],'enabled':v}):null,title:Text('${(n['github'] as Map?)?['repo']??n['id']} ${n['version']}'),subtitle:Text('${u.registryDisabled517.contains(n['id'].toString().toLowerCase())?"無効（取得済み・実行対象外）":"有効（次回承認起動の対象）"} / 依存 ${(n['requirements'] as List).length} 件')),
-      Text(u.mobileRegistry512?'Registry公開版と公開GitHubのコミットをアプリ内部へ取得します。自動更新は取得候補のみ。有効なノードのみ純Python・ネイティブ依存を一括解決します。無効にしても取得済みファイルは保持します。Androidは承認済みセットのみ試験起動できます。iOSネイティブ依存は署名ビルド用lockを生成します。iOS実行は未接続です。公式Managerは専用候補の取得・Android試験起動に対応（実機未検証）。':'Registry公開版と公開GitHubのコミットを取得します。全OS共通の有効・無効設定を保存し、有効ノードのみ依存解決・承認起動します。無効ノードの取得済みファイルは保持します。'),
+      if(searched)...[for(final n in results)ListTile(title:Text('${n['name']}'),subtitle:Text('${n['id']} / ${n['version']}\n${n['description']}'),trailing:IconButton(tooltip:avsMessage822(context,'gui.eb37d07e95d7338b'),onPressed:enabled?()=>stage(n):null,icon:const Icon(Icons.download))),
+      Wrap(children:[TextButton(onPressed:enabled&&page>1?()=>run('search',args:{'query':query.text,'page':page-1},targetPage:page-1):null,child: Text(avsMessage822(context,'gui.66473c1f68e166cb'))),TextButton(onPressed:enabled&&results.isNotEmpty?()=>run('search',args:{'query':query.text,'page':page+1},targetPage:page+1):null,child: Text(avsMessage822(context,'gui.f0222d825a3cfe91')))])],
+      for(final n in u.registryNodes485)SwitchListTile(value:!u.registryDisabled517.contains(n['id'].toString().toLowerCase()),onChanged:enabled?(v)=>run('selection',args:{'id':n['id'],'version':n['version'],'sha256':n['sha256'],'enabled':v}):null,title:Text('${(n['github'] as Map?)?['repo']??n['id']} ${n['version']}'),subtitle:Text(avsFormat822(context,'format.5eb422225d1977ee',{'v1': (u.registryDisabled517.contains(n['id'].toString().toLowerCase())?avsMessage822(context,'gui.d3f1b330000e13f2'):avsMessage822(context,'gui.32b43d339f8ab880')).toString(), 'v2': ((n['requirements'] as List).length).toString()}))),
+      Text(u.mobileRegistry512?avsMessage822(context,'gui.8aa5c89ca5ea9e70'):avsMessage822(context,'gui.944929db70152985')),
     ]);
   });
 }

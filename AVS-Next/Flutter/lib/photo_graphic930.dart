@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -111,7 +112,7 @@ class _PhotoGraphicDialogState930 extends State<_PhotoGraphicDialog930>{
  @override Widget build(BuildContext context)=>AlertDialog(
   title:Text(photoGraphicLabels930[g.kind]!),
   content:SizedBox(width:590,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-   Text(g.kind=='text'?'クリックで文字の位置を指定':g.kind=='path'?'クリックでアンカーを追加、ドラッグでベジェハンドルを調整':'ドラッグして図形を描く'),
+   Text(g.kind=='text'?avsMessage822(context,'gui.a394dd25be377b7a'):g.kind=='path'?avsMessage822(context,'gui.0bc2d1f33e9b5a13'):avsMessage822(context,'gui.8c7ff4c408220fe6')),
    const SizedBox(height:6),
    SizedBox(height:math.min(330,MediaQuery.sizeOf(context).height*.42),child:Center(child:AspectRatio(aspectRatio:widget.document.aspectRatio,child:LayoutBuilder(builder:(_,box){
     final size=Size(box.maxWidth,box.maxHeight);
@@ -141,25 +142,25 @@ class _PhotoGraphicDialogState930 extends State<_PhotoGraphicDialog930>{
     );
    })))),
    if(g.kind=='text')...[
-    TextField(controller:text,maxLength:512,maxLines:3,decoration:const InputDecoration(labelText:'文字'),onChanged:(s)=>setState(()=>g=g.change(text:s))),
-    Row(children:[const Text('文字サイズ'),Expanded(child:Slider(min:.01,max:.5,value:g.size,onChanged:(v)=>setState(()=>g=g.change(size:v))))]),
+    TextField(controller:text,maxLength:512,maxLines:3,decoration: InputDecoration(labelText:avsMessage822(context,'gui.f377d2a72d597109')),onChanged:(s)=>setState(()=>g=g.change(text:s))),
+    Row(children:[ Text(avsMessage822(context,'gui.f9900f8dc7c98bbc')),Expanded(child:Slider(min:.01,max:.5,value:g.size,onChanged:(v)=>setState(()=>g=g.change(size:v))))]),
    ]else...[
-    Row(children:[const Text('線幅'),Expanded(child:Slider(min:.001,max:.1,value:g.stroke,onChanged:(v)=>setState(()=>g=g.change(stroke:v))))]),
+    Row(children:[ Text(avsMessage822(context,'gui.3409fd4fea30632b')),Expanded(child:Slider(min:.001,max:.1,value:g.stroke,onChanged:(v)=>setState(()=>g=g.change(stroke:v))))]),
     Wrap(spacing:6,children:[
-     FilterChip(label:const Text('塗りつぶし'),selected:g.fill,onSelected:(v)=>setState(()=>g=g.change(fill:v))),
+     FilterChip(label: Text(avsMessage822(context,'gui.7603e5dca6ed2b59')),selected:g.fill,onSelected:(v)=>setState(()=>g=g.change(fill:v))),
      if(g.kind=='path')...[
-      FilterChip(label:const Text('パスを閉じる'),selected:g.closed,onSelected:(v)=>setState(()=>g=g.change(closed:v))),
-      FilterChip(label:const Text('アンカー移動'),selected:moveAnchor,onSelected:(v)=>setState(()=>moveAnchor=v)),
-      TextButton(onPressed:g.anchor.isEmpty?null:()=>setState(()=>g=g.change(anchor:g.anchor.sublist(0,g.anchor.length-1))),child:const Text('最後の点を削除')),
+      FilterChip(label: Text(avsMessage822(context,'gui.6e8024c96c4d3cbe')),selected:g.closed,onSelected:(v)=>setState(()=>g=g.change(closed:v))),
+      FilterChip(label: Text(avsMessage822(context,'gui.136d6649e3d8d86b')),selected:moveAnchor,onSelected:(v)=>setState(()=>moveAnchor=v)),
+      TextButton(onPressed:g.anchor.isEmpty?null:()=>setState(()=>g=g.change(anchor:g.anchor.sublist(0,g.anchor.length-1))),child: Text(avsMessage822(context,'gui.4ecde93c06a43396'))),
      ],
     ]),
    ],
-   TextButton.icon(icon:Icon(Icons.square,color:Color(g.color)),label:const Text('色'),onPressed:()async{
+   TextButton.icon(icon:Icon(Icons.square,color:Color(g.color)),label: Text(avsMessage822(context,'gui.ffee4722a5be22c8')),onPressed:()async{
      final col=await showColorCircle(context,Color(g.color));if(mounted&&col!=null)setState(()=>g=g.change(color:col.toARGB32()));
    }),
   ]))),
-  actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
-   FilledButton(onPressed:g.valid?()=>Navigator.pop(context,g):null,child:const Text('レイヤーに反映'))],
+  actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+   FilledButton(onPressed:g.valid?()=>Navigator.pop(context,g):null,child: Text(avsMessage822(context,'gui.2cdcf91cec664c01')))],
  );
 }
 class _GraphicPreview930 extends CustomPainter{
