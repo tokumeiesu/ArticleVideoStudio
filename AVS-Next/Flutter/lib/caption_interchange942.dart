@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'caption_appearance945.dart';
 
 import 'dart:io';
@@ -159,8 +160,8 @@ Future<void> retimeCaption942(BuildContext context,String id,int start,int durat
         TextFormField(initialValue:a,onChanged:(v)=>update(()=>a=v),decoration:const InputDecoration(labelText:'開始（時:分:秒.ミリ秒）')),
         TextFormField(initialValue:b,onChanged:(v)=>update(()=>b=v),decoration:const InputDecoration(labelText:'終了（時:分:秒.ミリ秒）')),
       ]),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
-        FilledButton(onPressed:range==null?null:()=>Navigator.pop(ctx,range),child:const Text('適用'))]);
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+        FilledButton(onPressed:range==null?null:()=>Navigator.pop(ctx,range),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }));
   if(result==null||!context.mounted)return;
   final now=DockServices.of(context);

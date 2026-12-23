@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -196,7 +197,7 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
       })),
       Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:10,crossAxisAlignment:WrapCrossAlignment.center,children:[
         const Text('横：時間　縦：値。キーやベジェハンドルをドラッグできます。'),
-        TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
+        TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
         FilledButton(onPressed:!dirty?null:()=>Navigator.pop(context,draft),child:const Text('カーブを確定')),
       ])),
     ])))));
@@ -262,7 +263,7 @@ class _SceneCurveValue851State extends State<_SceneCurveValue851>{
     TextField(controller:val,decoration:const InputDecoration(labelText:'値'),keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true)),
     if(error.isNotEmpty)Text(error),
   ]),actions:[
-    TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
+    TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
     FilledButton(onPressed:(){
       final t=double.tryParse(time.text),v=double.tryParse(val.text);final (lo,hi)=widget.limits;
       if(t==null||!t.isFinite||t<0||t*widget.rate>3600000000||v==null||!v.isFinite||v<lo||v>hi){setState(()=>error='時刻または値が範囲外です');return;}

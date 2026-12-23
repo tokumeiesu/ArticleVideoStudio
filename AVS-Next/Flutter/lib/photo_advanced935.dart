@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:ffi' hide Size;
 import 'dart:io';
@@ -147,10 +148,10 @@ class _PhotoAdvanced935State extends State<_PhotoAdvanced935>{
         if(!isFilter)Text('画像の外に出る部分は切り取られます。',style:Theme.of(context).textTheme.bodySmall),
         if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
       ]))),
-      actions:[if(!isFilter)TextButton(onPressed:busy?null:()=>modify((){controls=grid();pinSource.clear();pinDest.clear();}),child:const Text('リセット')),
-        TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:const Text('キャンセル')),
+      actions:[if(!isFilter)TextButton(onPressed:busy?null:()=>modify((){controls=grid();pinSource.clear();pinDest.clear();}),child: Text(avsMessage822(context,'gui.c6fcc13426833034'))),
+        TextButton(onPressed:busy?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
         OutlinedButton(onPressed:busy||op=='puppet'&&pinDest.length<2?null:render,child:Text(busy?'処理中…':'プレビュー')),
-        FilledButton(onPressed:busy||current==null?null:()=>Navigator.pop(context,current),child:const Text('適用'))]);
+        FilledButton(onPressed:busy||current==null?null:()=>Navigator.pop(context,current),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }
 }
 Future<Uint8List> _encodeInitial(PhotoSource935 source)=>Isolate.run(()=>_initialPng(source));

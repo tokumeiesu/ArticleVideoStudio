@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'jizura_lyrics839.dart';
 import 'package:flutter/services.dart';
 import 'jizura_live835.dart';
@@ -35,8 +36,8 @@ class _JizuraDock827State extends State<JizuraDock827>{
   if(!mounted)return;
   final options=(catalog['layouts'] as List? ?? []).cast<Map>();
   final choice=await showDialog<String>(context:context,builder:(context)=>AlertDialog(
-   title:const Text('レイアウトを選ぶ'),content:SizedBox(width:400,child:ListView(shrinkWrap:true,children:[
-    ListTile(title:const Text('自動'),onTap:()=>Navigator.pop(context,'')),
+   title: Text(avsMessage822(context,'gui.dfe62a653b2e85b2')),content:SizedBox(width:400,child:ListView(shrinkWrap:true,children:[
+    ListTile(title: Text(avsMessage822(context,'gui.9957a2dbbd88073a')),onTap:()=>Navigator.pop(context,'')),
     for(final it in options)ListTile(title:Text(it['name'] as String),onTap:()=>Navigator.pop(context,it['id'] as String)),
    ]))));
   if(choice==null||!mounted)return;
@@ -110,10 +111,10 @@ class _JizuraDock827State extends State<JizuraDock827>{
  Future<bool> _permitReplace(JizuraManual831 manual)async{
   if(manual.input.text.trim().isEmpty)return true;
   return (await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
-   title:const Text('歌詞の置き換え'),
-   content:const Text('現在の手入力とタイミングを置き換えます。'),
-   actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('キャンセル')),
-     FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('置き換える'))])))==true;
+   title: Text(avsMessage822(context,'gui.074ab3c5844f683e')),
+   content: Text(avsMessage822(context,'gui.7a0fb41a8e9da5d1')),
+   actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+     FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.eb42e790e6e9c4cc')))])))==true;
  }
  Future<void> _loadTimed(JizuraManual831 manual,int rate)async{
   final file=await openFile(acceptedTypeGroups:const [XTypeGroup(label:'LRC / SRT',extensions:['lrc','srt','vtt','txt'])]);
@@ -133,13 +134,13 @@ class _JizuraDock827State extends State<JizuraDock827>{
   final length=TextEditingController(text:(row.duration/rate).toStringAsFixed(3));
   try{
    final next=await showDialog<(String,String)>(context:context,builder:(c)=>AlertDialog(
-    title:const Text('行のタイミング'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+    title: Text(avsMessage822(context,'gui.8707c6bec7fdf273')),content:Column(mainAxisSize:MainAxisSize.min,children:[
      TextField(controller:begin,keyboardType:const TextInputType.numberWithOptions(decimal:true),
-       decoration:const InputDecoration(labelText:'開始（秒）')),
+       decoration: InputDecoration(labelText:avsMessage822(context,'gui.eebcabe1db3c9846'))),
      TextField(controller:length,keyboardType:const TextInputType.numberWithOptions(decimal:true),
-       decoration:const InputDecoration(labelText:'長さ（秒）')),
-    ]),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('キャンセル')),
-     FilledButton(onPressed:()=>Navigator.pop(c,(begin.text,length.text)),child:const Text('適用'))]));
+       decoration: InputDecoration(labelText:avsMessage822(context,'gui.d34cf92a02428a66'))),
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+     FilledButton(onPressed:()=>Navigator.pop(c,(begin.text,length.text)),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]));
    if(next==null||!mounted||manual.generation!=generation)return;
    final a=double.tryParse(next.$1.trim()),d=double.tryParse(next.$2.trim());
    if(a==null||d==null||!a.isFinite||!d.isFinite||a<0||d<=0||a*rate+d*rate>3600000000){
@@ -198,54 +199,54 @@ class _JizuraDock827State extends State<JizuraDock827>{
    Widget lines()=>ListView(key:const ValueKey('jizura-left-scroll839'),padding:const EdgeInsets.symmetric(horizontal:4),children:[
     head('歌詞',Wrap(children:[
      TextButton(onPressed:allow?()=>_run(()=>_loadTimed(manual,rate)):null,child:const Text('LRC / SRT / VTT')),
-     TextButton(onPressed:allow&&manual.rows.isNotEmpty?()=>_run(()async{if(await _permitReplace(manual)&&mounted){mv.overrides839={};manual.reset();}}):null,child:const Text('歌詞を消す')),
-     TextButton(onPressed:()=>setState(()=>syntax839=!syntax839),child:const Text('記法')),
+     TextButton(onPressed:allow&&manual.rows.isNotEmpty?()=>_run(()async{if(await _permitReplace(manual)&&mounted){mv.overrides839={};manual.reset();}}):null,child: Text(avsMessage822(context,'gui.ed38afd07197b444'))),
+     TextButton(onPressed:()=>setState(()=>syntax839=!syntax839),child: Text(avsMessage822(context,'gui.1124aa6b5cb0b122'))),
     ])),
     Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:TextField(
       key:const ValueKey('jizura-main-lyrics831'),controller:manual.input,
       maxLength:16000,minLines:3,maxLines:9,keyboardType:TextInputType.multiline,
-      decoration:const InputDecoration(hintText:'1フレーズにつき1行',border:OutlineInputBorder(),counterText:''),
+      decoration: InputDecoration(hintText:avsMessage822(context,'gui.9c86d97f0659541c'),border:OutlineInputBorder(),counterText:''),
       enabled:!working,
       onChanged:(v){
        try{manual.write(v,tick,rate);manual.useWhisper(false);_draft.setEnabled(true);setState(()=>notice='');}
        catch(e){manual.markInvalid();setState(()=>notice=e.toString());}
       })),
-    if(syntax839)const Padding(padding:EdgeInsets.all(8),child:Text('改行＝別の行、空行＝間。 /＝カットを指定、*語*＝強調、末尾の半角 !＝強打、|＝注釈、#＝コメント。 [01:23.45]＝時刻（複数可）。 [間奏 8]＝8秒の間奏（省略時4秒）。 [ti:曲名] [ar:作者] などのLRC情報にも対応。')),
+    if(syntax839) Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.e8d3cdcaacb6b945'))),
     Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Wrap(spacing:8,crossAxisAlignment:WrapCrossAlignment.center,children:[
-     const Text('歌詞の言語'),
+      Text(avsMessage822(context,'gui.1470746fd8c0a59f')),
      DropdownButton<String>(key:const ValueKey('jizura-language839'),value:manual.language839,
        items:[for(final e in languages.entries)DropdownMenuItem(value:e.key,child:Text(e.value))],
        onChanged:allow?(v){if(v!=null){manual.languageChoice839(v);_draft.setEnabled(true);}}:null),
      if(manual.language839=='auto'&&manual.detected839.isNotEmpty)Text('→ ${languages[manual.detected839]??manual.detected839}'),
     ])),
     const Divider(),head('曲とタイミング'),source(),
-    if(s.poolActions!=null)Align(alignment:Alignment.centerLeft,child:TextButton(onPressed:allow?s.poolActions!.importCompactAudio:null,child:const Text('曲をプールへ読み込む'))),
+    if(s.poolActions!=null)Align(alignment:Alignment.centerLeft,child:TextButton(onPressed:allow?s.poolActions!.importCompactAudio:null,child: Text(avsMessage822(context,'gui.2583cc17790495d4')))),
     Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Row(children:[
      number('BPM',manual.bpm839,0,300,(v)=>manual.changeTiming839(rate,bpm:v)),
      const SizedBox(width:8),number('開始（秒）',manual.offset839,0,3600,(v)=>manual.changeTiming839(rate,offset:v)),
      const SizedBox(width:8),number('行の長さ',manual.lineScale839,.4,3,(v)=>manual.changeTiming839(rate,lineScale:v)),
     ])),
     Wrap(spacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
-     FilterChip(label:const Text('拍にスナップ'),selected:manual.snap839,onSelected:allow?(v)=>manual.changeTiming839(rate,snap:v):null),
-     TextButton(onPressed:allow&&shown.isNotEmpty?()=>manual.changeTiming839(rate,clear:true):null,child:const Text('手動タイミングを消す')),
+     FilterChip(label: Text(avsMessage822(context,'gui.4d0dd462a6cf968c')),selected:manual.snap839,onSelected:allow?(v)=>manual.changeTiming839(rate,snap:v):null),
+     TextButton(onPressed:allow&&shown.isNotEmpty?()=>manual.changeTiming839(rate,clear:true):null,child: Text(avsMessage822(context,'gui.552309c646c53ffc'))),
      TextButton(onPressed:s.writable&&!working&&shown.isNotEmpty?()=>_run(()async{
       final beat=manual.bpm839>0&&manual.snap839?60*rate/manual.bpm839:0;
       final base=manual.anchor839+manual.offset839*rate;
       manual.tapAt(beat>0?(base+((tick-base)/beat).round()*beat).round().clamp(0,3600000000):tick);
-     }):null,child:Text('タップで同期 ${manual.tapIndex+1}')),
-     TextButton(onPressed:allow?manual.tapBack839:null,child:const Text('前のタップに戻す')),
+     }):null,child:Text(avsFormat822(context,'format.1008b4a4dc24a3fc',{'v1': (manual.tapIndex + 1).toString()}))),
+     TextButton(onPressed:allow?manual.tapBack839:null,child: Text(avsMessage822(context,'gui.953969dd9cc0f8af'))),
     ]),
-    const Divider(),head('行とカット',Text('${shown.length}行 / ${mv.cuts839.isEmpty?allCuts.length:mv.cuts839.length}カット')),
+    const Divider(),head('行とカット',Text(avsFormat822(context,'format.f66ce8499708cb5c',{'v1': (shown.length).toString(), 'v2': (mv.cuts839.isEmpty ? allCuts.length : mv.cuts839.length).toString()}))),
     if(details&&shown.isNotEmpty)Wrap(spacing:3,crossAxisAlignment:WrapCrossAlignment.center,children:[
-     DropdownButton<String>(value:scope839,items:const [
-      DropdownMenuItem(value:'sel',child:Text('選択した行')),DropdownMenuItem(value:'part',child:Text('現在の区間')),DropdownMenuItem(value:'all',child:Text('すべての行')),
+     DropdownButton<String>(value:scope839,items: [
+      DropdownMenuItem(value:'sel',child:Text(avsMessage822(context,'gui.e71833f4e2a02007'))),DropdownMenuItem(value:'part',child:Text(avsMessage822(context,'gui.bd23dbdca985a3e4'))),DropdownMenuItem(value:'all',child:Text(avsMessage822(context,'gui.2946f7da9e3d34ab'))),
      ],onChanged:(v){if(v!=null)setState(()=>scope839=v);}),
-     TextButton(onPressed:()=>setState(()=>selected839.addAll(Iterable<int>.generate(shown.length))),child:const Text('全選択')),
-     DropdownButton<int>(hint:const Text('一括カット数'),items:[for(var n=0;n<=12;n++)DropdownMenuItem(value:n,child:Text(n==0?'自動':'$n'))],
+     TextButton(onPressed:()=>setState(()=>selected839.addAll(Iterable<int>.generate(shown.length))),child: Text(avsMessage822(context,'gui.b5d73e81eed18e2a'))),
+     DropdownButton<int>(hint: Text(avsMessage822(context,'gui.54e303d2eec60089')),items:[for(var n=0;n<=12;n++)DropdownMenuItem(value:n,child:Text(n==0?'自動':'$n'))],
        onChanged:allow?(v){if(v!=null)batch((o,i)=>o['lock']==true?o:{...o,'cuts':v});}:null),
-     TextButton(onPressed:allow?()=>batch((o,i)=>o['lock']==true?o:{...o,'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null,child:const Text('一括再抽選')),
-     TextButton(onPressed:allow?()=>batch((o,i)=>{...o,'lockRequest839':true}):null,child:const Text('一括ロック')),
-     TextButton(onPressed:allow?()=>batch((o,i)=>{...o,'lockRequest839':false}):null,child:const Text('ロック解除')),
+     TextButton(onPressed:allow?()=>batch((o,i)=>o['lock']==true?o:{...o,'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null,child: Text(avsMessage822(context,'gui.0f618491e544cf82'))),
+     TextButton(onPressed:allow?()=>batch((o,i)=>{...o,'lockRequest839':true}):null,child: Text(avsMessage822(context,'gui.8a91b2480030e5bf'))),
+     TextButton(onPressed:allow?()=>batch((o,i)=>{...o,'lockRequest839':false}):null,child: Text(avsMessage822(context,'gui.95f17aa318612597'))),
     ]),
     for(var i=0;i<shown.length;i++)Builder(builder:(context){
       final cue=shown[i],start=cue['start'] as int,o=mv.overrides839['$i'] as Map? ?? {};
@@ -256,14 +257,14 @@ class _JizuraDock827State extends State<JizuraDock827>{
        ListTile(dense:true,selected:i==active,leading:Text(jizuraClock827(start,rate)),
         title:Text(cue['text'] as String,maxLines:2,overflow:TextOverflow.ellipsis),
         subtitle:parsed?.note==null?null:Text(parsed!.note!),
-        trailing:details?IconButton(tooltip:'行の開始・長さ',icon:const Icon(Icons.schedule),
+        trailing:details?IconButton(tooltip:avsMessage822(context,'gui.0a378ef6b07de727'),icon:const Icon(Icons.schedule),
           onPressed:allow?()=>_run(()=>_editTime(manual,i,rate)):null):null,
         onTap:()=>s.transport.seek(start)),
        if(details)Wrap(spacing:2,crossAxisAlignment:WrapCrossAlignment.center,children:[
         DropdownButton<int>(value:n,items:[for(var j=0;j<=12;j++)DropdownMenuItem(value:j,child:Text(j==0?'カット自動':'$jカット'))],
           onChanged:allow&&o['lock']!=true?(v){if(v!=null)mv.editLine839(i,{'cuts':v});}:null),
-        IconButton(tooltip:'ここからタップ同期',icon:const Icon(Icons.adjust),onPressed:allow?(){manual.tapFrom839(i);s.transport.seek(start);}:null),
-        IconButton(tooltip:'再抽選',icon:const Icon(Icons.shuffle),onPressed:allow&&o['lock']!=true?()=>mv.editLine839(i,{'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null),
+        IconButton(tooltip:avsMessage822(context,'gui.291bf60127270c25'),icon:const Icon(Icons.adjust),onPressed:allow?(){manual.tapFrom839(i);s.transport.seek(start);}:null),
+        IconButton(tooltip:avsMessage822(context,'gui.4a796817437ed565'),icon:const Icon(Icons.shuffle),onPressed:allow&&o['lock']!=true?()=>mv.editLine839(i,{'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null),
         IconButton(tooltip:o['lock']==true?'ロック解除':'ロック',icon:Icon(o['lock']==true?Icons.lock:Icons.lock_open),onPressed:allow?()=>mv.editLine839(i,{'lockRequest839':o['lock']!=true}):null),
         Checkbox(value:selected839.contains(i),onChanged:(v)=>setState((){if(v==true){selected839.add(i);}else{selected839.remove(i);}})),
        ]),
@@ -271,11 +272,11 @@ class _JizuraDock827State extends State<JizuraDock827>{
         leading:Text(((observed[k]['start'] as num?)??0).toStringAsFixed(2)),
         title:Text((observed[k]['name']??observed[k]['layout']) as String? ?? ''),
         onTap:allow&&o['lock']!=true?()=>_run(()=>chooseLayout839(mv,i,k,o)):null,
-        trailing:k==0?null:IconButton(icon:const Icon(Icons.timer),tooltip:'カット開始時刻',onPressed:allow?()=>_run(()async{
+        trailing:k==0?null:IconButton(icon:const Icon(Icons.timer),tooltip:avsMessage822(context,'gui.54a19cf5e0ef8f2a'),onPressed:allow?()=>_run(()async{
          final c=TextEditingController(text:((observed[k]['start'] as num?)??0).toStringAsFixed(2));
-         try{final v=await showDialog<double>(context:context,builder:(context)=>AlertDialog(title:const Text('カット開始（秒）'),
+         try{final v=await showDialog<double>(context:context,builder:(context)=>AlertDialog(title: Text(avsMessage822(context,'gui.86101049abbcb2c9')),
           content:TextField(controller:c,keyboardType:const TextInputType.numberWithOptions(decimal:true)),
-          actions:[TextButton(onPressed:()=>Navigator.pop(context,double.tryParse(c.text)),child:const Text('適用'))]));
+          actions:[TextButton(onPressed:()=>Navigator.pop(context,double.tryParse(c.text)),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]));
           if(v!=null&&v.isFinite&&mounted)mv.editLine839(i,{'cutTime':{...(o['cutTime'] as Map? ??{}),'$k':v-start/rate}});
          }finally{c.dispose();}
         }):null)),
@@ -297,8 +298,8 @@ class _JizuraDock827State extends State<JizuraDock827>{
          final generation=manual.generation;
          if(!await _permitReplace(manual)||!mounted||manual.generation!=generation)return;
          _copy833(candidates);
-        }):null,child:const Text('候補を歌詞に取り込む')),
-       if(job?.active==true)TextButton(onPressed:()=>s.jobs.cancel(mediaAnalysisJob),child:const Text('中止')),
+        }):null,child: Text(avsMessage822(context,'gui.894a8f1cef65a695'))),
+       if(job?.active==true)TextButton(onPressed:()=>s.jobs.cancel(mediaAnalysisJob),child: Text(avsMessage822(context,'gui.b9aa4cadbc48762e'))),
      ])),
      if(working||job?.active==true)LinearProgressIndicator(value:job?.active==true?job!.percent/100:null),
      if(notice.isNotEmpty||ai?.error.isNotEmpty==true)
@@ -323,7 +324,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
    (raw)=>Map<String,dynamic>.from(jsonDecode(raw) as Map));
  @override Widget build(BuildContext context){
   final s=DockServices.of(context),draft=s.jizuraDraft829;
-  if(draft==null)return const Center(child:Text('JIZURA 歌詞・素材を開いてください。'));
+  if(draft==null)return  Center(child:Text(avsMessage822(context,'gui.f1250676fec03904')));
   final mv=draft.mv;
   return ListenableBuilder(listenable:Listenable.merge([mv,draft.manual]),builder:(context,_){
    final cuts=planJizura833(draft.manual.cues,s.transport.rate,mv);
@@ -345,7 +346,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
        items:[for(final t in themes)DropdownMenuItem(value:t['id'] as String,child:Text(t['name'] as String))],
        onChanged:busy?null:(v){if(v!=null){setState(()=>mv.recommend837=v);}}),
       FilledButton.tonal(key:const ValueKey('jizura-recommend837'),
-       onPressed:busy?null:(){mv.recommendOriginal837();draft.setEnabled(true);},child:const Text('おすすめ生成')),
+       onPressed:busy?null:(){mv.recommendOriginal837();draft.setEnabled(true);},child: Text(avsMessage822(context,'gui.8f539d4d494d27b8'))),
       if(tab==0)LayoutBuilder(builder:(context,box){
        final columns=box.maxWidth>=310?3:box.maxWidth>=190?2:1;
        final width=(box.maxWidth-(columns-1)*6)/columns;
@@ -362,7 +363,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
            child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             Stack(children:[
              Opacity(opacity:style['random']==false ? 0.52 : 1.0,child:Image.asset('assets/jizura/styles/$id.png',
-              width:width,fit:BoxFit.contain,semanticLabel:'${style['name']} スタイルの見本')),
+              width:width,fit:BoxFit.contain,semanticLabel:avsFormat822(context,'format.0781e0f64ef76bb0',{'v1': (style['name']).toString()}))),
              if(badges.isNotEmpty)Positioned(top:3,left:3,child:Wrap(spacing:2,children:[
               for(final b in badges)Container(padding:const EdgeInsets.symmetric(horizontal:2),
                decoration:BoxDecoration(color:const Color(0xd91b1d22),borderRadius:BorderRadius.circular(3),
@@ -378,7 +379,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
      ]);
     }),
     if(tab==1)...[
-     Text('動きの強さ ${(mv.motion*100).round()}'),
+     Text(avsFormat822(context,'format.072557f0365d6d6e',{'v1': ((mv.motion * 100).round()).toString()})),
      Slider(value:mv.motion,onChanged:busy?null:(v){mv.setMotion(v);draft.setEnabled(true);}),
      DropdownButton<int>(value:mv.density,isExpanded:true,items:[
        for(final n in [0,1,2,3])DropdownMenuItem(value:n,child:Text(n==0?'カットの細かさ：自動':'カットの細かさ：$n / 行'))],
@@ -393,20 +394,20 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
       (JizuraTechnique833.still,'動かさない')])
        ListTile(dense:true,title:Text(label),selected:mv.technique==technique,
         onTap:busy?null:(){mv.setTechnique(technique);draft.setEnabled(true);}),
-    if(tab==3)TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('書き出し設定'),child:const Text('AVSの書き出し設定を開く')),
-    Text('${cuts.length}カット · 位置、配色、文字の動きを自動で作成'),
+    if(tab==3)TextButton(onPressed:s.openDock==null?null:()=>s.openDock!('書き出し設定'),child: Text(avsMessage822(context,'gui.b7694a15e6224dbd'))),
+    Text(avsFormat822(context,'format.4d68052e89fecb7c',{'v1': (cuts.length).toString()})),
     const SizedBox(height:8),
     if(mv.status835.isNotEmpty)Text(mv.status835),
     TextButton(onPressed:busy?null:(){
       mv.suppressSync835=true;
       restoreMv835(draft,null);
       mv.suppressSync835=false;
-    },child:const Text('新しいMV')),
+    },child: Text(avsMessage822(context,'gui.af58f7e02f215cc9'))),
     if(existing.isNotEmpty)PopupMenuButton<String>(
-      tooltip:'既存MVを編集',onSelected:(v){final node=existing.firstWhere((n)=>n['id']==v);
+      tooltip:avsMessage822(context,'gui.5ff06fd42560ab9d'),onSelected:(v){final node=existing.firstWhere((n)=>n['id']==v);
        mv.suppressSync835=true;restoreMv835(draft,node);mv.suppressSync835=false;},
       itemBuilder:(_)=>[for(final n in existing)PopupMenuItem(value:n['id'] as String,child:Text(n['name'] as String))],
-      child:const Padding(padding:EdgeInsets.all(8),child:Text('既存MVを編集'))),
+      child: Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.5ff06fd42560ab9d')))),
    ])));
   });
  }

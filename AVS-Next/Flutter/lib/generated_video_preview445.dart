@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -70,6 +71,6 @@ class _GeneratedVideoPreview445State extends State<GeneratedVideoPreview445> {
   @override Widget build(BuildContext context){final s=source;if(s==null||failure!=null)return Text(failure??'生成動画を読み込めません');return Column(children:[
     SizedBox(height:widget.compact559?112:180,child:Center(child:image==null?const CircularProgressIndicator():RawImage(image:image,fit:BoxFit.contain))),
     Row(children:[IconButton(tooltip:playing?'一時停止':'ループ再生',onPressed:widget.enabled?_toggle:null,icon:Icon(playing?Icons.pause:Icons.play_arrow)),IconButton(tooltip:'先頭へ',onPressed:widget.enabled?()=>_seek(0):null,icon:const Icon(Icons.skip_previous)),Expanded(child:Slider(value:shown.clamp(0,s.count-1).toDouble(),min:0,max:(s.count-1).toDouble(),divisions:s.count-1,onChanged:widget.enabled?(v)=>_seek(v.round()):null))]),
-    Text('${s.width} × ${s.height} / ${s.fps} fps / ${shown.clamp(0,s.count-1)+1} / ${s.count} フレーム'),
+    Text(avsFormat822(context,'format.d737119176712deb',{'v1': (s.width).toString(), 'v2': (s.height).toString(), 'v3': (s.fps).toString(), 'v4': (shown.clamp(0, s.count - 1) + 1).toString(), 'v5': (s.count).toString()})),
   ]);}
 }

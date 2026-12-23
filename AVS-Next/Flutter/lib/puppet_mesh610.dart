@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 import 'dart:math' as math;
@@ -48,7 +49,7 @@ class _PuppetMesh610State extends State<PuppetMesh610>{
     IconButton(tooltip:'テクスチャ表示',iconSize:18,isSelected:showTexture,onPressed:widget.texture==null?null:()=>setState(()=>showTexture=!showTexture),icon:const Icon(Icons.image_outlined)),
     if(widget.scenePainter!=null)IconButton(tooltip:'モデル全体 / 選択Partのみ',iconSize:18,isSelected:showScene,onPressed:()=>setState((){clearGesture();showScene=!showScene;}),icon:const Icon(Icons.layers_outlined)),
     IconButton(tooltip:'全選択',iconSize:18,onPressed:()=>setState(()=>selected.addAll(List.generate(widget.vertices.length~/2,(i)=>i))),icon:const Icon(Icons.select_all)),
-    IconButton(tooltip:'選択解除',iconSize:18,onPressed:()=>setState(selected.clear),icon:const Icon(Icons.deselect)),
+    IconButton(tooltip:avsMessage822(context,'gui.41295add2251f9ec'),iconSize:18,onPressed:()=>setState(selected.clear),icon:const Icon(Icons.deselect)),
     IconButton(tooltip:'Edge / 内部辺の反転（2頂点）',iconSize:18,onPressed:widget.editable&&widget.topology&&selected.length==2&&widget.onFlipEdge!=null?(){final ids=selected.toList();widget.onFlipEdge!(ids[0],ids[1]);}:null,icon:const Icon(Icons.swap_horiz)),
     IconButton(tooltip:'選択した辺を中点で分割（2頂点）',iconSize:18,onPressed:widget.editable&&widget.topology&&selected.length==2&&widget.onSplitEdge!=null?()async{preserveSelectionAfterSplit747=true;expectedSplitVertexCount747=widget.vertices.length~/2+1;try{final id=await widget.onSplitEdge!(Set<int>.of(selected));if(!mounted)return;if(id!=null){setState((){selected..clear()..add(id);});}else{preserveSelectionAfterSplit747=false;expectedSplitVertexCount747=null;}}catch(e){preserveSelectionAfterSplit747=false;expectedSplitVertexCount747=null;if(mounted)widget.onError(e);}}:null,icon:const Icon(Icons.call_split)),
     IconButton(tooltip:'選択範囲内の複数辺を一括分割',iconSize:18,onPressed:widget.editable&&widget.topology&&selectedEdgeCount748>=2&&widget.onSplitEdges!=null?()async{final edgeCount=selectedEdgeCount748;preserveSelectionAfterMultiSplit748=true;expectedMultiSplitVertexCount748=widget.vertices.length~/2+edgeCount;try{final ids=await widget.onSplitEdges!(Set<int>.of(selected));if(!mounted)return;if(ids!=null&&ids.isNotEmpty){setState((){selected..clear()..addAll(ids);});}else{preserveSelectionAfterMultiSplit748=false;expectedMultiSplitVertexCount748=null;}}catch(e){preserveSelectionAfterMultiSplit748=false;expectedMultiSplitVertexCount748=null;if(mounted)widget.onError(e);}}:null,icon:const Icon(Icons.call_split_outlined)),

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'photo_view937.dart';
 import 'photo_canvas_warp936.dart';
@@ -86,9 +87,9 @@ class RasterCanvasDock extends StatelessWidget {
   @override Widget build(BuildContext context){
     final s=DockServices.of(context),b=s.raster;
     if(b!=null)b.controls.nativeBrush934=true;
-    if(b==null)return const Center(child:Text('画像編集サービス未接続'));
+    if(b==null)return  Center(child:Text(avsMessage822(context,'gui.066f5d14397655ef')));
     final canvasFolderId=s.folderFocus('image'),folder=s.transfers.node(canvasFolderId);
-    if(folder==null||canvasFolderId==null)return Column(children:[Row(children:[TextButton(onPressed:b.chooseFolder,child:const Text('フォルダーを選択')),TextButton(onPressed:b.newDocument,child:const Text('新規作成')),TextButton(onPressed:b.openDocument,child:const Text('開く'))]),const Expanded(child:Center(child:Text('タイムラインでフォルダーを選択してください。')))]);
+    if(folder==null||canvasFolderId==null)return Column(children:[Row(children:[TextButton(onPressed:b.chooseFolder,child: Text(avsMessage822(context,'gui.2a88d3f9e76723ec'))),TextButton(onPressed:b.newDocument,child: Text(avsMessage822(context,'gui.de600b9944951a65'))),TextButton(onPressed:b.openDocument,child: Text(avsMessage822(context,'gui.3b3a39d56026e917')))]), Expanded(child:Center(child:Text(avsMessage822(context,'gui.0c86fd4d3ee27b8d'))))]);
     final layers=_layers(s),canvasRevision=s.snapshot['revision'] as int;
     final meta=folder['legacy'],doc=meta is Map?meta['photo_document_v1']:null;final docSize=doc is Map&&doc['width'] is int&&doc['height'] is int&&(doc['width'] as int)>0&&(doc['height'] as int)>0?Size((doc['width'] as int).toDouble(),(doc['height'] as int).toDouble()):null;
     Json? active;for(final l in layers){if(l['id']==b.activeId)active=l;}
@@ -109,9 +110,9 @@ class RasterCanvasDock extends StatelessWidget {
     final nativeReady=effectEditable&&record==null&&!sourcePath.startsWith('avs-live://');
     return Column(children:[Row(children:[Expanded(child:Padding(padding:const EdgeInsets.all(4),child:Text(folder['name'] as String,maxLines:1,overflow:TextOverflow.ellipsis))),
       ListenableBuilder(listenable:b.controls,builder:(ctx,_)=>PopupMenuButton<String>(
-        tooltip:'PhotoCraft 高度な画像編集',
+        tooltip:avsMessage822(context,'gui.37bd4d90d03b49cc'),
         enabled:nativeReady&&!b.controls.editing&&!b.controls.hasDraft&&!b.controls.hasCompositeDraft,
-        itemBuilder:(_)=>const [PopupMenuItem(value:'mesh',child:Text('メッシュワープ…')),PopupMenuItem(value:'puppet',child:Text('パペットワープ…')),PopupMenuItem(value:'filter',child:Text('高度なフィルター…'))],
+        itemBuilder:(_)=> [PopupMenuItem(value:'mesh',child:Text(avsMessage822(context,'gui.fea815cdc11faebe'))),PopupMenuItem(value:'puppet',child:Text(avsMessage822(context,'gui.840654b31ed3cae6'))),PopupMenuItem(value:'filter',child:Text(avsMessage822(context,'gui.df61b4032b5f65a8')))],
         onSelected:(op) async{
           try{
             if(!effectCurrent420()||b.controls.editing||b.controls.hasDraft||b.controls.hasCompositeDraft)return;
@@ -151,9 +152,9 @@ class RasterCanvasDock extends StatelessWidget {
         if(b.controls.projectEpoch!=epoch||b.controls.maskTarget!=id)throw StateError('マスク編集対象が変更されました');
         await b.saveEffect!(result.png,id,canvasFolderId,canvasRevision,sourcePath,recipe.toJson());
       }:null,onCrop:s.writable&&!s.playing&&s.transfers.editable(canvasFolderId)&&b.cropDocument!=null&&docSize!=null?(rect)=>b.cropDocument!(canvasFolderId,rect,canvasRevision):null,onPaste:s.writable&&!s.playing&&s.transfers.editable(canvasFolderId)&&b.pasteLayer!=null?(png)=>b.pasteLayer!(png,canvasFolderId,canvasRevision):null,onSelect:(id)=>s.select(id,false),onTransform:(id,t,rev){final now=DockServices.of(context);final n=now.transfers.node(id);if(!now.writable||now.playing||now.snapshot['revision']!=rev||now.folderFocus('image')!=canvasFolderId||n==null||n['parent']!=canvasFolderId||!now.transfers.editable(id))throw StateError('編集対象が変更されました');now.execute({'op':'set_transform','id':id,'transform':t.write(n['transform'] as Map),'expected_revision':rev});if(id!=b.activeId)now.select(id,false);},enabled:layer?['graphic930']==null&&isImage&&id!=null&&layer?['photo_smart']==null&&layer?['photo_effect']==null&&s.writable&&!s.playing&&layer?['effective_visible']==true&&s.transfers.editable(id),onSave:(png){if(id==null||sourcePath==null)throw StateError('レイヤーを選択してください');return b.saveLayer(png,id,canvasFolderId,canvasRevision,sourcePath);})),
-      ListenableBuilder(listenable:b.controls,builder:(context,_)=>layer?['photo_smart']!=null?const Text('スマートオブジェクト：サムネイルをダブルクリックしてコンテンツを編集。親への直接描画は不可。'):b.controls.currentTool=='maskBrush'&&b.controls.maskTarget==id?Text(isAdjustment?'調整マスク：描画中にプレビュー、離すと確定（Escで取消）。黒で隠す／白で復元。':'マスクを編集中：黒で隠す／白で復元（D・X）。描画中プレビュー、離すと確定。'):effectEditable&&photoLiveGradient422(effect)!=null&&b.controls.currentTool=='gradient'?const Text('ライブグラデーション：両端・線をドラッグ。色／不透明度ストップも移動可能（円錐状を除く）。Escで取消。'):layer?['photo_effect']!=null?const Text('画像本体への直接描画には効果の解除または統合が必要です。'):const SizedBox.shrink()),
+      ListenableBuilder(listenable:b.controls,builder:(context,_)=>layer?['photo_smart']!=null? Text(avsMessage822(context,'gui.bfc8d360e2b57bf8')):b.controls.currentTool=='maskBrush'&&b.controls.maskTarget==id?Text(isAdjustment?'調整マスク：描画中にプレビュー、離すと確定（Escで取消）。黒で隠す／白で復元。':'マスクを編集中：黒で隠す／白で復元（D・X）。描画中プレビュー、離すと確定。'):effectEditable&&photoLiveGradient422(effect)!=null&&b.controls.currentTool=='gradient'? Text(avsMessage822(context,'gui.5ea8305efccda83f')):layer?['photo_effect']!=null? Text(avsMessage822(context,'gui.4993c067a50437d1')):const SizedBox.shrink()),
       if(isAdjustment)Text(adjMask==null?'調整レイヤー：レイヤーメニューからマスクを追加': '調整マスク ${adjMask.width}×${adjMask.height} • サムネイルをクリックして描画${adjMask.enabled?'':'（無効）'}'),
-      if(layer?['kind']=='vector')const Text('ベクターは表示専用です。画像への変換・描画は行いません。'),
+      if(layer?['kind']=='vector') Text(avsMessage822(context,'gui.241a0edb8faf0c7d')),
       ListenableBuilder(listenable:b.controls,builder:(context,_)=>PhotoZoomBar937(zoom:b.controls.zoom,
         document:docSize,layers:layers.length,change:(z)=>b.controls.view(z)))]);
   }
@@ -176,7 +177,7 @@ class RasterLayersDock extends StatelessWidget {
   }
   Future<void> opacity(BuildContext context,DockServices s,Json layer)async{
     final rev=s.snapshot['revision'] as int,t=Map<String,dynamic>.from(layer['transform'] as Map);var value=(t['opacity'] as num).toDouble();
-    final v=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:const Text('レイヤー不透明度'),content:Slider(value:value,onChanged:(v)=>setLocal(()=>value=v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,value),child:const Text('確定'))])));
+    final v=await showDialog<double>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title: Text(avsMessage822(context,'gui.3ec46eb26d01dc2f')),content:Slider(value:value,onChanged:(v)=>setLocal(()=>value=v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,value),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))])));
     if(!context.mounted||v==null||DockServices.of(context).snapshot['revision']!=rev)return;t['opacity']=v;DockServices.of(context).commitTransform(layer['id'] as String,rev,t);
   }
   bool canReorder(DockServices s,_PhotoLayerDrag drag,Json target){
@@ -224,7 +225,7 @@ class RasterLayersDock extends StatelessWidget {
       case 'mask_canvas':now.select(id,false);b.controls.targetMask(id);now.openDock?.call('画像キャンバス');break;
       case 'style':case 'mask':now.select(id,false);b.controls.requestPhotoFilter(choice=='style'?'dropShadow':'mask');now.openDock?.call('画像編集');break;
       case 'merge':case 'merge_visible':b.mergeLayers?.call(choice=='merge_visible');break;
-      case 'rename':var name=layer['name'] as String;final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('レイヤー名'),content:TextFormField(initialValue:name,autofocus:true,onChanged:(v)=>name=v,onFieldSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,name),child:const Text('OK'))]));if(context.mounted&&value!=null&&value.trim().isNotEmpty&&DockServices.of(context).snapshot['revision']==rev)DockServices.of(context).command({'op':'rename','id':id,'name':value.trim(),'expected_revision':rev});break;
+      case 'rename':var name=layer['name'] as String;final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.006d668bad0c1ddf')),content:TextFormField(initialValue:name,autofocus:true,onChanged:(v)=>name=v,onFieldSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,name),child:const Text('OK'))]));if(context.mounted&&value!=null&&value.trim().isNotEmpty&&DockServices.of(context).snapshot['revision']==rev)DockServices.of(context).command({'op':'rename','id':id,'name':value.trim(),'expected_revision':rev});break;
       case 'duplicate':now.command({'op':'duplicate_clips','ids':[id],'tick':layer['start'],'expected_revision':rev});break;
       case 'delete':now.command({'op':'delete','ids':[id],'expected_revision':rev});break;
       case 'blend':await imageLayerBlend(context,now,layer);break;
@@ -284,9 +285,9 @@ class RasterLayersDock extends StatelessWidget {
     final enabled=root!=null&&s.writable&&!s.playing&&s.transfers.editable(root)&&!b.controls.editing&&!b.controls.hasDraft&&!b.controls.hasCompositeDraft;
     Json? active;for(final l in layers){if(l['id']==b.activeId)active=l;}final current=active;
     final editableCurrent=current!=null&&enabled&&s.transfers.editable(current['id'] as String);
-    return Column(children:[Row(children:[Expanded(child:InkWell(onTap:enabled?()=>s.select(root,false):null,child:Text('${folder?['name']??'ドキュメント未選択'}',overflow:TextOverflow.ellipsis))),IconButton(tooltip:'画像レイヤー追加',onPressed:enabled?b.addLayer:null,icon:const Icon(Icons.add_photo_alternate_outlined))]),
-      if(root!=null&&selected.contains(root))Row(children:[Expanded(child:DropdownButton<String>(isExpanded:true,value:folder?['legacy'] is Map&&(folder!['legacy'] as Map)['photo_isolated_group_v1']==true?'normal':'pass',items:const [DropdownMenuItem(value:'pass',child:Text('通過')),DropdownMenuItem(value:'normal',child:Text('通常（分離）'))],onChanged:enabled?(v){if(v!=null)s.command({'op':'set_photo_group_isolation','folder':root,'enabled':v=='normal','expected_revision':rev});}:null)),const Tooltip(message:'フォルダー内の合成をまとめて外側へ重ねます。',child:Icon(Icons.layers_outlined,size:18))])
-      else if(current!=null)Wrap(spacing:1,runSpacing:0,children:[TextButton(onPressed:editableCurrent&&current['kind']!=photoAdjustmentKind?()=>imageLayerBlend(context,s,current):null,child:Text(layerBlendLabels[layerBlendKey((current['transform'] as Map)['blend'])]??'通常',overflow:TextOverflow.ellipsis)),TextButton(onPressed:editableCurrent?()=>opacity(context,s,current):null,child:Text('不透明度 ${(((current['transform'] as Map)['opacity'] as num)*100).round()}%'))]),
+    return Column(children:[Row(children:[Expanded(child:InkWell(onTap:enabled?()=>s.select(root,false):null,child:Text('${folder?['name']??'ドキュメント未選択'}',overflow:TextOverflow.ellipsis))),IconButton(tooltip:avsMessage822(context,'gui.a29534eecee11d5e'),onPressed:enabled?b.addLayer:null,icon:const Icon(Icons.add_photo_alternate_outlined))]),
+      if(root!=null&&selected.contains(root))Row(children:[Expanded(child:DropdownButton<String>(isExpanded:true,value:folder?['legacy'] is Map&&(folder!['legacy'] as Map)['photo_isolated_group_v1']==true?'normal':'pass',items: [DropdownMenuItem(value:'pass',child:Text(avsMessage822(context,'gui.57ba2b12d3403d77'))),DropdownMenuItem(value:'normal',child:Text(avsMessage822(context,'gui.03e479ae3df77231')))],onChanged:enabled?(v){if(v!=null)s.command({'op':'set_photo_group_isolation','folder':root,'enabled':v=='normal','expected_revision':rev});}:null)),const Tooltip(message:'フォルダー内の合成をまとめて外側へ重ねます。',child:Icon(Icons.layers_outlined,size:18))])
+      else if(current!=null)Wrap(spacing:1,runSpacing:0,children:[TextButton(onPressed:editableCurrent&&current['kind']!=photoAdjustmentKind?()=>imageLayerBlend(context,s,current):null,child:Text(layerBlendLabels[layerBlendKey((current['transform'] as Map)['blend'])]??'通常',overflow:TextOverflow.ellipsis)),TextButton(onPressed:editableCurrent?()=>opacity(context,s,current):null,child:Text(avsFormat822(context,'format.bc82e2b0f3f6ed18',{'v1': ((((current['transform'] as Map)['opacity'] as num) * 100).round()).toString()})))]),
       if(root!=null)DragTarget<Object>(onWillAcceptWithDetails:(d)=>enabled&&s.transfers.hierarchyDropCommand(d.data,root,s.snapshot['tick'] as int)!=null,onAcceptWithDetails:(d){final request=s.transfers.hierarchyDropCommand(d.data,root,s.snapshot['tick'] as int);if(request!=null)s.command(request);},builder:(ctx,candidates,rejected)=>Container(
         height:24,width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
         color:candidates.isEmpty?Theme.of(ctx).colorScheme.surfaceContainerLow:Theme.of(ctx).colorScheme.primaryContainer,
@@ -338,17 +339,17 @@ class RasterLayersDock extends StatelessWidget {
               }))),
             dropBand(ctx,l,above:false)]);
         }),
-        if(layers.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('画像レイヤーがありません。その他の素材は階層管理に表示されます。')),
+        if(layers.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text(avsMessage822(context,'gui.b201b47cdcdbac0f'))),
       ])),
       Material(color:Theme.of(context).colorScheme.surfaceContainerHigh,child:LayoutBuilder(builder:(ctx,box){
         final remove=editableCurrent?()=>s.command({'op':'delete','ids':[current['id']],'expected_revision':rev}):null;
         final add=enabled?b.addLayer:null;
         return SizedBox(height:42,child:Row(mainAxisAlignment:MainAxisAlignment.end,children:box.maxWidth<173?[
-          IconButton(tooltip:'新規レイヤー',onPressed:add,icon:const Icon(Icons.add_box_outlined)),
-          IconButton(tooltip:'レイヤー削除',onPressed:remove,icon:const Icon(Icons.delete_outline))
+          IconButton(tooltip:avsMessage822(context,'gui.4e1d0c5ac63c0de3'),onPressed:add,icon:const Icon(Icons.add_box_outlined)),
+          IconButton(tooltip:avsMessage822(context,'gui.940b0b4d30d100c0'),onPressed:remove,icon:const Icon(Icons.delete_outline))
         ]:[
-          TextButton.icon(onPressed:add,icon:const Icon(Icons.add_box_outlined,size:19),label:const Text('新規')),
-          TextButton.icon(onPressed:remove,icon:const Icon(Icons.delete_outline,size:19),label:const Text('削除')),
+          TextButton.icon(onPressed:add,icon:const Icon(Icons.add_box_outlined,size:19),label: Text(avsMessage822(context,'gui.d06eb2fb46d3919c'))),
+          TextButton.icon(onPressed:remove,icon:const Icon(Icons.delete_outline,size:19),label: Text(avsMessage822(context,'gui.8deafb711f09a3a2'))),
         ]));
       }))]);
 
@@ -359,12 +360,12 @@ class RasterControlDock extends StatelessWidget {
   const RasterControlDock(this.kind,{super.key});final String kind;
   @override Widget build(BuildContext context){final s=DockServices.of(context),b=s.raster;if(b==null)return const SizedBox.shrink();final c=b.controls;
     return ListenableBuilder(listenable:c,builder:(context,_)=>ListView(padding:EdgeInsets.all(kind=='tools'?2:6),children:switch(kind){
-      'tools'=>[Wrap(spacing:2,alignment:WrapAlignment.center,children:[for(final t in [('pen','ブラシ',Icons.brush_outlined),('erase','消しゴム',Icons.auto_fix_high_outlined),('pick','スポイト',Icons.colorize)])IconButton(tooltip:t.$2,isSelected:c.currentTool==t.$1,onPressed:()=>c.tool(t.$1),icon:Icon(t.$3)),IconButton(tooltip:'描画色',onPressed:()async{final v=await showColorCircle(context,c.color);if(context.mounted&&v!=null)c.change(()=>c.color=v);},icon:Icon(Icons.square,color:c.color)),IconButton(tooltip:'画像編集',onPressed:s.openDock==null?null:()=>s.openDock!('画像編集'),icon:const Icon(Icons.tune))])],
-      'subtools'=>[if(c.picking)for(final v in CanvasPickSource.values)ListTile(dense:true,selected:c.pickSource==v,title:Text(v==CanvasPickSource.artwork?'合成色':'選択レイヤーの素材色'),onTap:()=>c.change(()=>c.pickSource=v))else if(c.erase)ListTile(dense:true,selected:true,leading:const Icon(Icons.auto_fix_high_outlined),title:const Text('消しゴム'))else for(final preset in const [('ペン（細線）',3.0,1.0),('鉛筆（半透明）',6.0,.65),('丸ブラシ',18.0,1.0),('薄塗りブラシ',32.0,.3),('太塗りブラシ',48.0,.85)])ListTile(dense:true,selected:c.width==preset.$2&&c.opacity==preset.$3,leading:const Icon(Icons.brush_outlined),title:Text(preset.$1),onTap:()=>c.change((){c.width=preset.$2;c.opacity=preset.$3;}))],
-      'properties'=>[Text('${c.erase?'消去':'ブラシ'}サイズ ${c.width.round()} px'),Slider(min:1,max:96,value:c.width,onChanged:(v)=>c.change(()=>c.width=v)),Text('${c.erase?'消去強度':'不透明度'} ${(c.opacity*100).round()}%'),Slider(min:.05,max:1,value:c.opacity,onChanged:(v)=>c.change(()=>c.opacity=v)),CheckboxListTile(dense:true,value:c.pressure,title:const Text('筆圧で線幅を変更'),onChanged:(v)=>c.change(()=>c.pressure=v!))],
+      'tools'=>[Wrap(spacing:2,alignment:WrapAlignment.center,children:[for(final t in [('pen','ブラシ',Icons.brush_outlined),('erase','消しゴム',Icons.auto_fix_high_outlined),('pick','スポイト',Icons.colorize)])IconButton(tooltip:t.$2,isSelected:c.currentTool==t.$1,onPressed:()=>c.tool(t.$1),icon:Icon(t.$3)),IconButton(tooltip:avsMessage822(context,'gui.f0448f6ae0a6d197'),onPressed:()async{final v=await showColorCircle(context,c.color);if(context.mounted&&v!=null)c.change(()=>c.color=v);},icon:Icon(Icons.square,color:c.color)),IconButton(tooltip:avsMessage822(context,'gui.2a3bd9144d6dce34'),onPressed:s.openDock==null?null:()=>s.openDock!('画像編集'),icon:const Icon(Icons.tune))])],
+      'subtools'=>[if(c.picking)for(final v in CanvasPickSource.values)ListTile(dense:true,selected:c.pickSource==v,title:Text(v==CanvasPickSource.artwork?'合成色':'選択レイヤーの素材色'),onTap:()=>c.change(()=>c.pickSource=v))else if(c.erase)ListTile(dense:true,selected:true,leading:const Icon(Icons.auto_fix_high_outlined),title: Text(avsMessage822(context,'gui.6cbf771aa05aea0f')))else for(final preset in const [('ペン（細線）',3.0,1.0),('鉛筆（半透明）',6.0,.65),('丸ブラシ',18.0,1.0),('薄塗りブラシ',32.0,.3),('太塗りブラシ',48.0,.85)])ListTile(dense:true,selected:c.width==preset.$2&&c.opacity==preset.$3,leading:const Icon(Icons.brush_outlined),title:Text(preset.$1),onTap:()=>c.change((){c.width=preset.$2;c.opacity=preset.$3;}))],
+      'properties'=>[Text('${c.erase?'消去':'ブラシ'}サイズ ${c.width.round()} px'),Slider(min:1,max:96,value:c.width,onChanged:(v)=>c.change(()=>c.width=v)),Text('${c.erase?'消去強度':'不透明度'} ${(c.opacity*100).round()}%'),Slider(min:.05,max:1,value:c.opacity,onChanged:(v)=>c.change(()=>c.opacity=v)),CheckboxListTile(dense:true,value:c.pressure,title: Text(avsMessage822(context,'gui.1ec33c39e0186725')),onChanged:(v)=>c.change(()=>c.pressure=v!))],
       'color'=>[ColorCircleControl(color:c.color,onChanged:(v)=>c.change(()=>c.color=v)),ListTile(dense:true,leading:CircleAvatar(backgroundColor:c.color),title:Text('#${(c.color.toARGB32()&0xffffff).toRadixString(16).padLeft(6,'0').toUpperCase()}'))],
-      'commands'=>[Wrap(children:[IconButton(tooltip:'Undo',onPressed:c.can('undo')?()=>c.run('undo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_undo']==true?()=>s.command({'op':'undo'}):null,icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:c.can('redo')?()=>c.run('redo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_redo']==true?()=>s.command({'op':'redo'}):null,icon:const Icon(Icons.redo)),if(c.can('save'))FilledButton.tonalIcon(onPressed:()=>c.run('save'),icon:const Icon(Icons.save_outlined),label:const Text('未反映の描画を再試行')),if(c.can('discard'))IconButton(tooltip:'未反映の描画を破棄',onPressed:()async{final ticket=c.actionOwner;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('未反映の描画を破棄しますか？'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('破棄'))]));if(context.mounted&&ok==true&&identical(ticket,c.actionOwner))c.run('discard');},icon:const Icon(Icons.delete_sweep_outlined))]),Text(c.editing?'画像編集中・反映処理中':c.hasDraft?'未反映の描画があります。対象レイヤーを開いて反映または破棄してください。':'描画終了時にタイムラインの画像配置へ反映')],
-      'navigator'=>[if(s.folderFocus('image')!=null)AspectRatio(aspectRatio:16/9,child:LayoutBuilder(builder:(ctx,box)=>GestureDetector(behavior:HitTestBehavior.opaque,onTapDown:(d)=>c.view(c.zoom,at:Offset((d.localPosition.dx/box.maxWidth).clamp(0.0,1.0).toDouble(),(d.localPosition.dy/box.maxHeight).clamp(0.0,1.0).toDouble())),child:Stack(fit:StackFit.expand,children:[IgnorePointer(child:ImageCanvasEditor(key:ValueKey('overview-${c.projectEpoch}-${s.folderFocus('image')}'),layerId:null,basePath:null,layers:_artwork(_layers(s),folder:s.folderFocus('image')),enabled:false,overview:true,onSave:(_)async{})),IgnorePointer(child:CustomPaint(painter:_NavigatorFrame(c.center,c.zoom)))])))),const Text('反映済みレイヤーの縮小表示'),Row(children:[IconButton(tooltip:'縮小',onPressed:c.zoom>photoZoomMin937?()=>c.view(c.zoom/1.25):null,icon:const Icon(Icons.remove)),IconButton(tooltip:'拡大',onPressed:c.zoom<8?()=>c.view(c.zoom*1.25):null,icon:const Icon(Icons.add)),IconButton(tooltip:'全体表示',onPressed:()=>c.view(1),icon:const Icon(Icons.fit_screen)),Text('${(c.zoom*100).round()}%')])],
+      'commands'=>[Wrap(children:[IconButton(tooltip:'Undo',onPressed:c.can('undo')?()=>c.run('undo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_undo']==true?()=>s.command({'op':'undo'}):null,icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:c.can('redo')?()=>c.run('redo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_redo']==true?()=>s.command({'op':'redo'}):null,icon:const Icon(Icons.redo)),if(c.can('save'))FilledButton.tonalIcon(onPressed:()=>c.run('save'),icon:const Icon(Icons.save_outlined),label: Text(avsMessage822(context,'gui.385917aff93106f1'))),if(c.can('discard'))IconButton(tooltip:avsMessage822(context,'gui.36bead6089e33b24'),onPressed:()async{final ticket=c.actionOwner;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.4c89198e4b06a089')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.bd94165e161d5428')))]));if(context.mounted&&ok==true&&identical(ticket,c.actionOwner))c.run('discard');},icon:const Icon(Icons.delete_sweep_outlined))]),Text(c.editing?'画像編集中・反映処理中':c.hasDraft?'未反映の描画があります。対象レイヤーを開いて反映または破棄してください。':'描画終了時にタイムラインの画像配置へ反映')],
+      'navigator'=>[if(s.folderFocus('image')!=null)AspectRatio(aspectRatio:16/9,child:LayoutBuilder(builder:(ctx,box)=>GestureDetector(behavior:HitTestBehavior.opaque,onTapDown:(d)=>c.view(c.zoom,at:Offset((d.localPosition.dx/box.maxWidth).clamp(0.0,1.0).toDouble(),(d.localPosition.dy/box.maxHeight).clamp(0.0,1.0).toDouble())),child:Stack(fit:StackFit.expand,children:[IgnorePointer(child:ImageCanvasEditor(key:ValueKey('overview-${c.projectEpoch}-${s.folderFocus('image')}'),layerId:null,basePath:null,layers:_artwork(_layers(s),folder:s.folderFocus('image')),enabled:false,overview:true,onSave:(_)async{})),IgnorePointer(child:CustomPaint(painter:_NavigatorFrame(c.center,c.zoom)))])))), Text(avsMessage822(context,'gui.54f9e6713a9027f4')),Row(children:[IconButton(tooltip:avsMessage822(context,'gui.b99d3c9db0d517ef'),onPressed:c.zoom>photoZoomMin937?()=>c.view(c.zoom/1.25):null,icon:const Icon(Icons.remove)),IconButton(tooltip:avsMessage822(context,'gui.ef2033f3cd59b633'),onPressed:c.zoom<8?()=>c.view(c.zoom*1.25):null,icon:const Icon(Icons.add)),IconButton(tooltip:avsMessage822(context,'gui.14b69b65c2d63b4b'),onPressed:()=>c.view(1),icon:const Icon(Icons.fit_screen)),Text('${(c.zoom*100).round()}%')])],
       _=>const <Widget>[],
     }));
   }
@@ -406,33 +407,33 @@ class _PhotoCraftProperties extends StatelessWidget{
   const _PhotoCraftProperties();
   @override Widget build(BuildContext context){final s=DockServices.of(context),b=s.raster;if(b==null)return const SizedBox.shrink();final c=b.controls;
     final folder=s.transfers.node(s.folderFocus('image'));final legacy=folder?['legacy'];final doc=legacy is Map?legacy['photo_document_v1']:null;
-    for(final l in _layers(s)){if(l['id']==b.activeId&&l['kind']==photoAdjustmentKind){final recipe=PhotoDocumentAdjustment.parse(l['path'] as String);if(recipe==null)break;return ListView(padding:const EdgeInsets.all(8),children:[Text(l['name'] as String,style:Theme.of(context).textTheme.titleSmall),const Text('独立調整レイヤー：下層合成に適用'),Text(recipe.summary),IconButton(tooltip:photoClipBase(l)!=null?'クリッピングマスクを解除':'下のレイヤーにクリップ',isSelected:photoClipBase(l)!=null,icon:const Icon(Icons.subdirectory_arrow_left),onPressed:!c.editing&&!c.hasDraft&&!c.hasCompositeDraft&&photoCanClip(s,l)?()=>togglePhotoClip(s,l):null),FilledButton.tonal(onPressed:s.writable&&!s.playing&&s.transfers.editable(l['id'] as String)&&!c.editing&&!c.hasDraft&&!c.hasCompositeDraft?()=>editPhotoDocumentAdjustment(context,layer:l):null,child:const Text('調整を編集…')),FilledButton.tonal(onPressed:s.writable&&!s.playing&&s.transfers.editable(l['id'] as String)&&!c.editing&&!c.hasDraft&&!c.hasCompositeDraft?()=>editPhotoAdjustmentMask(context,l):null,child:Text(recipe.mask==null?'レイヤーマスクを追加…':'レイヤーマスクを編集…'))]);}}
+    for(final l in _layers(s)){if(l['id']==b.activeId&&l['kind']==photoAdjustmentKind){final recipe=PhotoDocumentAdjustment.parse(l['path'] as String);if(recipe==null)break;return ListView(padding:const EdgeInsets.all(8),children:[Text(l['name'] as String,style:Theme.of(context).textTheme.titleSmall), Text(avsMessage822(context,'gui.ecefe182a8fbd581')),Text(recipe.summary),IconButton(tooltip:photoClipBase(l)!=null?'クリッピングマスクを解除':'下のレイヤーにクリップ',isSelected:photoClipBase(l)!=null,icon:const Icon(Icons.subdirectory_arrow_left),onPressed:!c.editing&&!c.hasDraft&&!c.hasCompositeDraft&&photoCanClip(s,l)?()=>togglePhotoClip(s,l):null),FilledButton.tonal(onPressed:s.writable&&!s.playing&&s.transfers.editable(l['id'] as String)&&!c.editing&&!c.hasDraft&&!c.hasCompositeDraft?()=>editPhotoDocumentAdjustment(context,layer:l):null,child: Text(avsMessage822(context,'gui.ce76ee95057d3a37'))),FilledButton.tonal(onPressed:s.writable&&!s.playing&&s.transfers.editable(l['id'] as String)&&!c.editing&&!c.hasDraft&&!c.hasCompositeDraft?()=>editPhotoAdjustmentMask(context,l):null,child:Text(recipe.mask==null?'レイヤーマスクを追加…':'レイヤーマスクを編集…'))]);}}
     return ListenableBuilder(listenable:c,builder:(context,_)=>ListView(padding:const EdgeInsets.all(8),children:[
-      Text(folder?['name'] as String? ?? 'ドキュメント',style:Theme.of(context).textTheme.titleSmall),if(doc is Map)Text('幅 ${doc['width']} px　高さ ${doc['height']} px'),const Text('RGB / 8 bit'),const Divider(),
+      Text(folder?['name'] as String? ?? 'ドキュメント',style:Theme.of(context).textTheme.titleSmall),if(doc is Map)Text(avsFormat822(context,'format.a997b4b2abc42166',{'v1': (doc['width']).toString(), 'v2': (doc['height']).toString()})),const Text('RGB / 8 bit'),const Divider(),
       Wrap(spacing:2,children:[
         IconButton(tooltip:'Undo',onPressed:c.can('undo')?()=>c.run('undo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_undo']==true?()=>s.command({'op':'undo'}):null,icon:const Icon(Icons.undo)),
         IconButton(tooltip:'Redo',onPressed:c.can('redo')?()=>c.run('redo'):!c.editing&&!c.hasDraft&&s.writable&&!s.playing&&s.snapshot['can_redo']==true?()=>s.command({'op':'redo'}):null,icon:const Icon(Icons.redo)),
-        IconButton(tooltip:'画像キャンバスを開く',onPressed:s.openDock==null?null:()=>s.openDock!('画像キャンバス'),icon:const Icon(Icons.image_outlined)),
-        IconButton(tooltip:'合成プレイビューを開く',onPressed:s.openDock==null?null:()=>s.openDock!('プレイビュー'),icon:const Icon(Icons.ondemand_video_outlined)),
-        if(c.can('save'))IconButton(tooltip:'未反映の画像を再試行',onPressed:()=>c.run('save'),icon:const Icon(Icons.save_outlined)),
+        IconButton(tooltip:avsMessage822(context,'gui.328e3eae45bce77f'),onPressed:s.openDock==null?null:()=>s.openDock!('画像キャンバス'),icon:const Icon(Icons.image_outlined)),
+        IconButton(tooltip:avsMessage822(context,'gui.2dfec5ed61a3577c'),onPressed:s.openDock==null?null:()=>s.openDock!('プレイビュー'),icon:const Icon(Icons.ondemand_video_outlined)),
+        if(c.can('save'))IconButton(tooltip:avsMessage822(context,'gui.4f87efcf0c982120'),onPressed:()=>c.run('save'),icon:const Icon(Icons.save_outlined)),
       ]),
       Text(c.erase?'消しゴム':c.picking?'スポイト':'ブラシ',style:Theme.of(context).textTheme.titleSmall),
       if(c.brushTool) ...[
         Align(alignment:Alignment.centerLeft,child:PhotoBrushPicker927(key:const ValueKey('photo-properties-brush933'),controls:c,enabled:s.writable&&!s.playing&&!c.editing,showName933:true)),
         Wrap(spacing:2,children:[
-          FilterChip(label:const Text('筆圧：濃さ'),selected:c.brush927.pressureOpacity,onSelected:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(pressureOpacity:v)):null),
-          FilterChip(label:const Text('筆圧：流量'),selected:c.brush927.pressureFlow,onSelected:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(pressureFlow:v)):null),
+          FilterChip(label: Text(avsMessage822(context,'gui.7a278d27c433432f')),selected:c.brush927.pressureOpacity,onSelected:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(pressureOpacity:v)):null),
+          FilterChip(label: Text(avsMessage822(context,'gui.e2e5111007d7fb0a')),selected:c.brush927.pressureFlow,onSelected:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(pressureFlow:v)):null),
         ]),
-        Text('流量 ${(c.brush927.flow*100).round()}%'),Slider(min:.01,max:1,value:c.brush927.flow.clamp(.01,1).toDouble(),onChanged:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(flow:v)):null),
+        Text(avsFormat822(context,'format.5e5b1861b2797982',{'v1': ((c.brush927.flow * 100).round()).toString()})),Slider(min:.01,max:1,value:c.brush927.flow.clamp(.01,1).toDouble(),onChanged:s.writable&&!c.editing?(v)=>c.change(()=>c.brush927=c.brush927.withSettings(flow:v)):null),
       ],
       if(c.picking)for(final v in CanvasPickSource.values)ListTile(dense:true,selected:c.pickSource==v,onTap:()=>c.change(()=>c.pickSource=v),title:Text(v==CanvasPickSource.artwork?'合成色':'選択レイヤーの素材色')),
-      Text('サイズ ${c.width.round()} px'),Slider(min:0,max:1,value:photoBrushTrackPosition933(c.width),onChanged:(v)=>c.change(()=>c.width=photoBrushSizeAtTrack933(v))),
-      Text('不透明度 ${(c.opacity*100).round()}%'),Slider(min:.05,max:1,value:c.opacity,onChanged:(v)=>c.change(()=>c.opacity=v)),
-      CheckboxListTile(dense:true,value:c.pressure,title:const Text('筆圧'),onChanged:(v)=>c.change(()=>c.pressure=v!)),
-      ListTile(dense:true,leading:CircleAvatar(backgroundColor:c.color),title:const Text('描画色'),onTap:()async{final v=await showColorCircle(context,c.color);if(context.mounted&&v!=null)c.change(()=>c.color=v);}),
-      const Divider(),Text('キャンバス倍率 ${(c.zoom*100).round()}%'),Slider(min:photoZoomMin937,max:photoZoomMax937,value:c.zoom,onChanged:(v)=>c.view(v)),
-      if(c.hasCompositeDraft)const Text('プレイビューに未確定の描画があります。プレイビューの描画を反映または破棄してください。'),
-      if(c.hasDraft)const Text('画像キャンバスに未反映の描画があります。'),
+      Text(avsFormat822(context,'format.8e7bfb761a14602b',{'v1': (c.width.round()).toString()})),Slider(min:0,max:1,value:photoBrushTrackPosition933(c.width),onChanged:(v)=>c.change(()=>c.width=photoBrushSizeAtTrack933(v))),
+      Text(avsFormat822(context,'format.bc82e2b0f3f6ed18',{'v1': ((c.opacity * 100).round()).toString()})),Slider(min:.05,max:1,value:c.opacity,onChanged:(v)=>c.change(()=>c.opacity=v)),
+      CheckboxListTile(dense:true,value:c.pressure,title: Text(avsMessage822(context,'gui.c9fdbe253fee958b')),onChanged:(v)=>c.change(()=>c.pressure=v!)),
+      ListTile(dense:true,leading:CircleAvatar(backgroundColor:c.color),title: Text(avsMessage822(context,'gui.f0448f6ae0a6d197')),onTap:()async{final v=await showColorCircle(context,c.color);if(context.mounted&&v!=null)c.change(()=>c.color=v);}),
+      const Divider(),Text(avsFormat822(context,'format.030c3b255cc0a998',{'v1': ((c.zoom * 100).round()).toString()})),Slider(min:photoZoomMin937,max:photoZoomMax937,value:c.zoom,onChanged:(v)=>c.view(v)),
+      if(c.hasCompositeDraft) Text(avsMessage822(context,'gui.2675f9dbb18b9e74')),
+      if(c.hasDraft) Text(avsMessage822(context,'gui.97a6530147826fc9')),
     ]));
   }
 }
@@ -452,23 +453,23 @@ class _PhotoCraftAdjustmentsState extends State<_PhotoCraftAdjustments>{
       setState(()=>saving=true);try{final png=await photoCraftAdjustPng(path,matrix);if(b.controls.projectEpoch!=epoch)throw StateError('プロジェクトが変更されました');await b.saveLayer(png,id,folder,rev,path);if(mounted)setState(reset);}catch(e){if(mounted)setState(()=>error=e.toString());}finally{if(mounted)setState(()=>saving=false);}}
     return ListView(padding:const EdgeInsets.all(8),children:[
       Text(layer==null?'対象フォルダー内の画像レイヤーを選択':layer['name'] as String,overflow:TextOverflow.ellipsis),
-      if(path!=null&&!path.startsWith('avs-live://'))AspectRatio(aspectRatio:16/9,child:ColorFiltered(colorFilter:ColorFilter.matrix(matrix),child:Image.file(File(path),cacheWidth:320,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Center(child:Text('プレビュー不可'))))),
-      Text('明るさ ${(brightness*100).round()}'),Slider(min:-1,max:1,value:brightness,onChanged:enabled?(v)=>setState(()=>brightness=v):null),
-      Text('コントラスト ${(contrast*100).round()}%'),Slider(min:0,max:2,value:contrast,onChanged:enabled?(v)=>setState(()=>contrast=v):null),
-      Text('彩度 ${(saturation*100).round()}%'),Slider(min:0,max:2,value:saturation,onChanged:enabled?(v)=>setState(()=>saturation=v):null),
-      SwitchListTile(dense:true,value:invert,onChanged:enabled?(v)=>setState(()=>invert=v):null,title:const Text('階調反転')),
-      Wrap(spacing:6,children:[FilledButton.tonal(onPressed:enabled?apply:null,child:const Text('画像へ適用')),TextButton(onPressed:saving?null:()=>setState(reset),child:const Text('初期化'))]),
+      if(path!=null&&!path.startsWith('avs-live://'))AspectRatio(aspectRatio:16/9,child:ColorFiltered(colorFilter:ColorFilter.matrix(matrix),child:Image.file(File(path),cacheWidth:320,fit:BoxFit.contain,errorBuilder:(_,__,___)=> Center(child:Text(avsMessage822(context,'gui.65537e5b7524916b')))))),
+      Text(avsFormat822(context,'format.2cc4891098172133',{'v1': ((brightness * 100).round()).toString()})),Slider(min:-1,max:1,value:brightness,onChanged:enabled?(v)=>setState(()=>brightness=v):null),
+      Text(avsFormat822(context,'format.20e957c3bf23d324',{'v1': ((contrast * 100).round()).toString()})),Slider(min:0,max:2,value:contrast,onChanged:enabled?(v)=>setState(()=>contrast=v):null),
+      Text(avsFormat822(context,'format.88588b92f52cee2e',{'v1': ((saturation * 100).round()).toString()})),Slider(min:0,max:2,value:saturation,onChanged:enabled?(v)=>setState(()=>saturation=v):null),
+      SwitchListTile(dense:true,value:invert,onChanged:enabled?(v)=>setState(()=>invert=v):null,title: Text(avsMessage822(context,'gui.a3e98607ac3b3c71'))),
+      Wrap(spacing:6,children:[FilledButton.tonal(onPressed:enabled?apply:null,child: Text(avsMessage822(context,'gui.7ac281973053686b'))),TextButton(onPressed:saving?null:()=>setState(reset),child: Text(avsMessage822(context,'gui.1a7caec234151169')))]),
       if(saving)const LinearProgressIndicator(),if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-      const Text('選択画像へ直接適用。元ファイルは上書きせず、共通Undo/Redoで復元できます。再編集可能な補正は「選択・マスク」タブで行います。',style:TextStyle(fontSize:11)),
+       Text(avsMessage822(context,'gui.df0f38c116b3e99e'),style:TextStyle(fontSize:11)),
     ]);
   }
 }
 
 class _PhotoCraftTone extends StatelessWidget{
   const _PhotoCraftTone();
-  @override Widget build(BuildContext context){final s=DockServices.of(context),b=s.raster,folder=s.folderFocus('image');if(b==null||folder==null)return const Center(child:Text('画像ドキュメントを開いてください'));
+  @override Widget build(BuildContext context){final s=DockServices.of(context),b=s.raster,folder=s.folderFocus('image');if(b==null||folder==null)return  Center(child:Text(avsMessage822(context,'gui.6911ea311c470e67')));
     Json? layer;for(final l in _layers(s)){if(l['id']==b.activeId&&l['kind']=='image')layer=l;}
-    final id=layer?['id'] as String?,path=layer?['path'] as String?;if(id==null||path==null||path.startsWith('avs-live://'))return const Center(child:Text('画像レイヤーを選択してください'));
+    final id=layer?['id'] as String?,path=layer?['path'] as String?;if(id==null||path==null||path.startsWith('avs-live://'))return  Center(child:Text(avsMessage822(context,'gui.ca19889cbb473fc4')));
     final rev=s.snapshot['revision'] as int,epoch=b.controls.projectEpoch;
     return ListenableBuilder(listenable:b.controls,builder:(context,_)=>PhotoCraftToneEditor(key:ValueKey('$epoch/$folder/$id/$path/$rev'),path:path,enabled:layer?['photo_smart']==null&&layer?['photo_effect']==null&&s.writable&&!s.playing&&s.transfers.editable(id)&&!b.controls.editing&&!b.controls.hasDraft&&!b.controls.hasCompositeDraft,onApply:(png)async{if(b.controls.projectEpoch!=epoch)throw StateError('プロジェクトが変更されました');await b.saveLayer(png,id,folder,rev,path);}));
   }
@@ -478,11 +479,11 @@ class _PhotoCraftEffect extends StatelessWidget {
   const _PhotoCraftEffect();
   @override Widget build(BuildContext context){
     final s=DockServices.of(context),b=s.raster,folder=s.folderFocus('image');
-    if(b==null||folder==null||b.saveEffect==null)return const Center(child:Text('画像ドキュメントを開いてください'));
+    if(b==null||folder==null||b.saveEffect==null)return  Center(child:Text(avsMessage822(context,'gui.6911ea311c470e67')));
     Json? layer;for(final l in _layers(s)){if(l['id']==b.activeId&&l['kind']=='image')layer=l;}
     final id=layer?['id'] as String?,path=layer?['path'] as String?;
-    if(id==null||path==null||path.startsWith('avs-live://'))return const Center(child:Text('静止画像レイヤーを選択してください'));
-    if(layer?['photo_smart']!=null)return const Center(child:Text('スマートフィルターは未対応です。レイヤーに変換してから編集してください。'));
+    if(id==null||path==null||path.startsWith('avs-live://'))return  Center(child:Text(avsMessage822(context,'gui.7a539295cea87ded')));
+    if(layer?['photo_smart']!=null)return  Center(child:Text(avsMessage822(context,'gui.7a4fe3a3a82bd9a9')));
     final saved=layer?['photo_effect'];final record=saved is Map?Map<String,dynamic>.from(saved):null;
     final rev=s.snapshot['revision'] as int,epoch=b.controls.projectEpoch;
     final initialMode=b.controls.takePhotoFilterRequest();

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -189,5 +190,5 @@ Future<void> saveSceneGlb(BuildContext context,List<Json> models,Json camera,{Li
   try{final location=await getSaveLocation(suggestedName:'scene.glb',acceptedTypeGroups:[const XTypeGroup(label:'GLB',extensions:['glb'])]);if(location==null)return;path=location.path;}
   on UnsupportedError{final dir=await (await getApplicationDocumentsDirectory()).createTemp('scene-');path='${dir.path}${Platform.pathSeparator}scene.glb';}
   await XFile.fromData(bytes,name:'scene.glb',mimeType:'model/gltf-binary').saveTo(path);
-  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('シーンGLB: $path')));
+  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.87f3e19a95eb466b',{'v1': (path).toString()}))));
 }

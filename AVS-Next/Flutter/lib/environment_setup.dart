@@ -162,7 +162,7 @@ class _EnvironmentDialogState extends State<_EnvironmentDialog> {
       const Text('GGUFなどのモデルは必要なものだけ選択します。モデル容量・RAM/VRAMの推定値は読み込み制限にしません。実メモリ不足によるOS終了・実行失敗が起こる場合があります。'),
       for(final e in entries.entries.where((e)=>_manual.contains(e.key)))status(e,manual:true),
       ExpansionTile(title:const Text('環境・検査の詳細'),children:[for(final e in entries.entries.where((e)=>!_manual.contains(e.key)&&!_optional.contains(e.key)))status(e),for(final e in entries.entries.where((e)=>_optional.contains(e.key)))ListTile(dense:true,title:Text(e.value.title),subtitle:const Text('必要な機能の使用時に検査・準備'))]),
-      ListenableBuilder(listenable:inferenceMemory,builder:(context,_)=>Text('AI推論メモリ予約（推定）: RAM ${inferenceMemory.reservedHost~/memoryMiB} MiB / VRAM ${inferenceMemory.reservedDevice~/memoryMiB} MiB（実使用量ではありません）')),
+      ListenableBuilder(listenable:inferenceMemory,builder:(context,_)=>Text(avsFormat822(context,'format.2aa4ae6cff9d6ac0',{'v1': (inferenceMemory.reservedHost ~/ memoryMiB).toString(), 'v2': (inferenceMemory.reservedDevice ~/ memoryMiB).toString()}))),
     ]))),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:Text(avsText822(context,'閉じる','Close')))]));
   });
 }

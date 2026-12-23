@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -34,5 +35,5 @@ Future<void> showAivmxInspection826(BuildContext context,
          '', '情報の確認のみです。音源はまだ登録・実行されていません。',
        ].join('\n')));
       })),
-    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]));
+    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));
 }

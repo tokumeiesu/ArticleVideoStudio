@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:typed_data';
 import 'caption_appearance945.dart';
 import 'dart:convert';
@@ -112,7 +113,7 @@ Future<void> publishSubtitles436(BuildContext context,String id,int revision,{Su
  if(all.isEmpty||all.length>6000)throw const FormatException('字幕区間数不正');
  if(!context.mounted)return;
  var offset=0;
- final chosen=await showDialog<int>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('字幕を配置'),content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[if(all.length>200)DropdownButton<int>(isExpanded:true,value:offset,items:[for(var i=0;i<all.length;i+=200)DropdownMenuItem(value:i,child:Text('字幕 ${i+1}～${(i+200).clamp(0,all.length)} / ${all.length}'))],onChanged:(v){if(v!=null)update(()=>offset=v);}),Text('${(all.length-offset).clamp(0,200)}件を最前面の通常レーンに配置します。長時間素材は200件ずつ選択できます。白文字・半透明黒背景の透過PNGです。新規字幕は元素材の移動・トリム・速度変更に追従します。字幕自体を手動で時間編集すると追従を解除します。1回のUndoで取り消せます。')]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,offset),child:const Text('配置'))])));
+ final chosen=await showDialog<int>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('字幕を配置'),content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[if(all.length>200)DropdownButton<int>(isExpanded:true,value:offset,items:[for(var i=0;i<all.length;i+=200)DropdownMenuItem(value:i,child:Text(avsFormat822(context,'format.9e250fe4d8388180',{'v1': (i + 1).toString(), 'v2': ((i + 200).clamp(0, all.length)).toString(), 'v3': (all.length).toString()})))],onChanged:(v){if(v!=null)update(()=>offset=v);}),Text(avsFormat822(context,'format.b2c09d0ef1058bbc',{'v1': ((all.length - offset).clamp(0, 200)).toString()}))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,offset),child:const Text('配置'))])));
  if(chosen==null)return;if(!valid())throw StateError('字幕対象が変更されました');
  final cues=all.skip(chosen).take(200).toList();
  final root=Directory('${(await platform.applicationDataRoot()).path}/assets');await root.create(recursive:true);
@@ -234,7 +235,7 @@ Future<void> editSubtitle437(BuildContext context,String id,int revision,String 
  final styleId=caption is Map?caption['style900']:null;
  final style=SubtitleStyle827.restore(styleId);
  final controller=TextEditingController(text:previous);String? text;
- try{text=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('字幕の文章を編集'),content:TextField(controller:controller,minLines:2,maxLines:5,maxLength:4000),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,controller.text.trim()),child:const Text('適用'))]));}finally{controller.dispose();}
+ try{text=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('字幕の文章を編集'),content:TextField(controller:controller,minLines:2,maxLines:5,maxLength:4000),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,controller.text.trim()),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]));}finally{controller.dispose();}
  if(text==null||text==previous)return;if(!valid())throw StateError('字幕対象が変更されました');
  final root=Directory('${(await platform.applicationDataRoot()).path}/assets');await root.create(recursive:true);final dir=await root.createTemp('subtitle-edit437-');var committed=false;
  try{final path='${dir.path}/subtitle.png';await renderSubtitle437(text,path,style827:style,heading916:caption is Map&&caption['heading916']==true);if(!valid())throw StateError('字幕対象が変更されました');DockServices.of(context).execute({'op':'edit_subtitle437','id':id,'text':text,'path':path,'expected_revision':revision});committed=true;}finally{if(!committed&&await dir.exists())await dir.delete(recursive:true);}

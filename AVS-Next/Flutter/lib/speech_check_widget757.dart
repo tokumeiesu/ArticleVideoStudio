@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'generated_audio_preview470.dart';
 import 'speech_production.dart';
@@ -14,12 +15,12 @@ class SpeechSampleCheck757 extends StatelessWidget {
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[
         Expanded(child:Text(state,maxLines:2,overflow:TextOverflow.ellipsis)),
-        if(checking)TextButton(onPressed:()=>production.cancelAudioCheck757(provider),child:const Text('中止'))
+        if(checking)TextButton(onPressed:()=>production.cancelAudioCheck757(provider),child: Text(avsMessage822(context,'gui.b9aa4cadbc48762e')))
         else TextButton(onPressed:enabled&&production.canCheckAudio757(provider)?()=>production.checkAudio757(provider):null,child:const Text('試し生成')),
       ]),
       if(state.startsWith('合成できませんでした'))TextButton(onPressed:()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
-        title:Text('$provider 試し生成'),content:SingleChildScrollView(child:SelectableText(state)),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))],
+        title:Text(avsFormat822(context,'format.ca733de23b642b14',{'v1': (provider).toString()})),content:SingleChildScrollView(child:SelectableText(state)),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))],
       )),child:const Text('合成エラー詳細')),
       if(sample!=null)GeneratedAudioPreview470(audio:sample,enabled:enabled),
     ]);

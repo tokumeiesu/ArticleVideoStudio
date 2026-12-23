@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'core.dart';
@@ -69,7 +70,7 @@ class TimelineLaneHeader extends StatelessWidget{
     Widget action(String tooltip,IconData icon,VoidCallback? run,{bool active=false})=>SizedBox(width:26,height:24,child:IconButton(tooltip:tooltip,padding:EdgeInsets.zero,visualDensity:VisualDensity.compact,constraints:const BoxConstraints.tightFor(width:26,height:24),iconSize:15,color:active?Theme.of(context).colorScheme.primary:null,onPressed:run,icon:Icon(icon)));
     Future<void> remove()async{
       final count=nodes.where((n)=>n['lane']==id).length;
-      if(count>0){final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('レイヤーを削除'),content:Text('このレイヤーの全素材（$count件）をタイムラインから削除します。元ファイルと素材プールは保持します。Undoで復元できます。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('キャンセル')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('中身ごと削除'))]));if(yes!=true||!context.mounted)return;}
+      if(count>0){final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('レイヤーを削除'),content:Text(avsFormat822(context,'format.bdbad3dc4b7a6826',{'v1': (count).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('中身ごと削除'))]));if(yes!=true||!context.mounted)return;}
       // Old revision is intentional; Core rejects changed state after dialog.
       send('remove_lane_contents',{});
     }

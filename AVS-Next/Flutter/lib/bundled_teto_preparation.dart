@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'environment_transfer_recovery.dart';
 // Foundation StudioMobileTeto342: official data acquisition + prosody score.
 // Preparation alone does not register a speaker; formal host probe is separate.
@@ -72,7 +73,7 @@ Future<Map<String,dynamic>> _verifiedBankReceipt(Directory active)async{
 Future<bool> setupMobileTetoBank(BuildContext context,{bool forHost=false})async{
   if(!mobileTetoPreparationAvailable)return false;
   try{return await environmentTasks.run<bool>(mobileTetoBankEnvironment,(report)async{
-    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('重音テト公式UTAU音源の準備'),content:SelectableText('公式音源（最大1 GiB）を取得し、ZIP内の音声とoto.iniを検査・安全に展開します（最大2 GiBの展開領域が別途必要）。既存ZIPが破損していれば再取得し、旧データを退避します。利用条件: $_terms\n${forHost?"この準備後に別途正式歌唱ホストを検査します。":"この操作は音源準備のみです。"}ZIP検査中の中断は検査終了後に反映されます。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して準備'))]));
+    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('重音テト公式UTAU音源の準備'),content:SelectableText('公式音源（最大1 GiB）を取得し、ZIP内の音声とoto.iniを検査・安全に展開します（最大2 GiBの展開領域が別途必要）。既存ZIPが破損していれば再取得し、旧データを退避します。利用条件: $_terms\n${forHost?"この準備後に別途正式歌唱ホストを検査します。":"この操作は音源準備のみです。"}ZIP検査中の中断は検査終了後に反映されます。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して準備'))]));
     if(yes!=true||!context.mounted)return null;
     final cancel=BundledVoiceCancel();environmentTasks.setCancellation(mobileTetoBankEnvironment,cancel.stop);Directory? pending;
     try{
@@ -124,13 +125,13 @@ Future<void> exportMobileTetoScore(BuildContext context,{Future<void> Function(U
   if(!await archive.exists()||!await receipt.exists()||!await tree.exists()||!await bundledVoicePresent()){
     if(!context.mounted)return;
     if(!await setupMobileTetoPreparation(context)){
-      if(context.mounted){final error=[environmentTasks.state(mobileTetoBankEnvironment),environmentTasks.state(mobileTetoScoreEnvironment)].where((v)=>v?.phase==EnvironmentPhase.failed).firstOrNull;if(error!=null)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('音源・韻律準備失敗: ${error.message}')));}
+      if(context.mounted){final error=[environmentTasks.state(mobileTetoBankEnvironment),environmentTasks.state(mobileTetoScoreEnvironment)].where((v)=>v?.phase==EnvironmentPhase.failed).firstOrNull;if(error!=null)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.7c819c7715930b11',{'v1': (error.message).toString()}))));}
       return;
     }
   }
   if(!context.mounted)return;
   var text='こんにちは。';double speed=1,pitch=0,intonation=1,volume=1;
-  final input=await showDialog<String>(context:context,builder:(c)=>StatefulBuilder(builder:(c,update)=>AlertDialog(title:const Text('重音テト用の歌唱譜面作成'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('日本語韻律からMIDI・UST・歌詞付き譜面を作成します。音声生成やPhonemizerの実行は行いません。'),TextFormField(initialValue:text,maxLength:120,maxLines:3,onChanged:(v)=>text=v),Text('話速 ${speed.toStringAsFixed(2)}'),Slider(value:speed,min:.5,max:2,divisions:30,onChanged:(v)=>update(()=>speed=v)),Text('音程補正 ${pitch.toStringAsFixed(2)}'),Slider(value:pitch,min:-.15,max:.15,divisions:30,onChanged:(v)=>update(()=>pitch=v)),Text('抑揚 ${intonation.toStringAsFixed(2)}'),Slider(value:intonation,min:0,max:2,divisions:40,onChanged:(v)=>update(()=>intonation=v)),Text('音量 ${volume.toStringAsFixed(2)}（譜面メタデータのみ）'),Slider(value:volume,min:0,max:2,divisions:40,onChanged:(v)=>update(()=>volume=v))])),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,text.trim()),child:const Text('譜面作成'))])));
+  final input=await showDialog<String>(context:context,builder:(c)=>StatefulBuilder(builder:(c,update)=>AlertDialog(title:const Text('重音テト用の歌唱譜面作成'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('日本語韻律からMIDI・UST・歌詞付き譜面を作成します。音声生成やPhonemizerの実行は行いません。'),TextFormField(initialValue:text,maxLength:120,maxLines:3,onChanged:(v)=>text=v),Text(avsFormat822(context,'format.b696ac569b5fb6d5',{'v1': (speed.toStringAsFixed(2)).toString()})),Slider(value:speed,min:.5,max:2,divisions:30,onChanged:(v)=>update(()=>speed=v)),Text(avsFormat822(context,'format.766837b0131b3d27',{'v1': (pitch.toStringAsFixed(2)).toString()})),Slider(value:pitch,min:-.15,max:.15,divisions:30,onChanged:(v)=>update(()=>pitch=v)),Text(avsFormat822(context,'format.1704d436e303c7e8',{'v1': (intonation.toStringAsFixed(2)).toString()})),Slider(value:intonation,min:0,max:2,divisions:40,onChanged:(v)=>update(()=>intonation=v)),Text(avsFormat822(context,'format.09d15bf63ff65b77',{'v1': (volume.toStringAsFixed(2)).toString()})),Slider(value:volume,min:0,max:2,divisions:40,onChanged:(v)=>update(()=>volume=v))])),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,text.trim()),child:const Text('譜面作成'))])));
   if(input==null||input.isEmpty||input.length>120||!context.mounted)return;
   try{
     final result=await environmentTasks.run<Map<String,dynamic>>(mobileTetoExportEnvironment,(report)async{
@@ -154,12 +155,12 @@ Future<void> exportMobileTetoScore(BuildContext context,{Future<void> Function(U
     },readyMessage:'MIDI・UST・歌詞譜面保存成功（歌唱未接続）');
     if(result==null||!context.mounted)return;
     final rows=(result['candidates'] as List).cast<Map>();
-    final insert=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('歌唱譜面を保存しました'),content:SizedBox(width:480,child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[SelectableText('${result['path']}\nscore.mid / score.ust / score.json / lyrics.json / plan.json / preflight.json'),const SizedBox(height:12),if(publishLabel!=null)Text('配置先: $publishLabel'),const Text('音源alias候補（実発音検査ではありません）'),for(final row in rows)Text('${row['lyric']}: ${(row['candidates'] as List).isEmpty?'候補なし':(row['candidates'] as List).join(' / ')}')]))),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('閉じる')),if(publish!=null)FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('DAWに配置'))]));
+    final insert=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('歌唱譜面を保存しました'),content:SizedBox(width:480,child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[SelectableText('${result['path']}\nscore.mid / score.ust / score.json / lyrics.json / plan.json / preflight.json'),const SizedBox(height:12),if(publishLabel!=null)Text(avsFormat822(context,'format.80fe33731d450c5e',{'v1': (publishLabel).toString()})),const Text('音源alias候補（実発音検査ではありません）'),for(final row in rows)Text('${row['lyric']}: ${(row['candidates'] as List).isEmpty?'候補なし':(row['candidates'] as List).join(' / ')}')]))),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.603bc62f3f34e958'))),if(publish!=null)FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('DAWに配置'))]));
     if(insert==true&&publish!=null&&context.mounted){
       try{await publish(result['midi'] as Uint8List);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('歌詞付きMIDIを配置しました（歌声は未生成）')));}
-      catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('譜面は保存済み・DAW配置失敗: $e')));}
+      catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.aaf7ab15fd9f8760',{'v1': (e).toString()}))));}
     }
-  }catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('歌唱譜面作成失敗: $e（音源破損時は設定から再準備）')));}
+  }catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.c00f086c90feef78',{'v1': (e).toString()}))));}
 }
 
 // The official data receipt is revalidated before copying into the actual Core

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'aivmx_inspection826.dart';
 import 'aivis_hub591.dart';
 import 'aivis_dialogue796.dart';
@@ -105,7 +106,7 @@ Future<String?> _tokenizerHash(Directory root)async{try{final f=File('${root.pat
 Future<bool> setupBundledAivisBert(BuildContext context,{bool approvedWithAivisModel=false})async{
  if(!bundledAivisFrontendAvailable)return false;
  try{return await environmentTasks.run<bool>(aivisBertEnvironment,(report)async{
-  final approved=approvedWithAivisModel||(await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('Aivis BERTデータ準備'),content:const Text('旧版と同じ固定コミットの日本語DeBERTa FP32 ONNX（最大1400 MiB）とトークナイザーを取得します。モデルは固定SHA-256、語彙は固定コミット・初回取得時のローカルハッシュを照合します。利用条件: https://huggingface.co/tsukumijima/deberta-v2-large-japanese-char-wwm-onnx 。今回はデータ準備のみで、BERT推論やAIVMX合成は実行しません。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して取得'))])))==true;
+  final approved=approvedWithAivisModel||(await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.e0d54fdf97f0279c')),content: Text(avsMessage822(context,'gui.28d305faeff28192')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.98c5ce89799b6aa0')))])))==true;
   if(!approved||!context.mounted)return null;
   final cancel=BundledVoiceCancel();environmentTasks.setCancellation(aivisBertEnvironment,cancel.stop);File? pending;
   try{final root=await _root();await root.create(recursive:true);final tok=File('${root.path}/tokenizer.json');final recorded=await _tokenizerHash(root);
@@ -194,7 +195,7 @@ Future<String?> _importBundledAivisModelHash820(BuildContext context,{bool conti
    final meta=await runBundledAivisFrontend({'op':'inspect_aivmx','path':model.path});cancel.check();final hash=meta['sha256'] as String;
    if(meta['metadata_only']!=true||meta['bytes']!=size||!RegExp(r'^[a-f0-9]{64}$').hasMatch(hash)||!await _valid(model,hash,null))throw StateError('AIVMX照合失敗');
    if(!context.mounted)return null;
-   final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text('AIVMX: ${meta['name']}'),content:SingleChildScrollView(child:Text('サンプルレート ${meta['sample_rate']} Hz\nSHA-256 $hash\n利用条件: ${meta['license']==''?'記載なし。配布元で確認してください。':meta['license']}\n' +(continueToSynthesis?aivisDependencies825:'メタデータのみ検査済み。音響推論・話者登録は行いません。')+'')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(continueToSynthesis?'承認して合成検査':'承認して保存'))]));
+   final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text('AIVMX: ${meta['name']}'),content:SingleChildScrollView(child:Text('サンプルレート ${meta['sample_rate']} Hz\nSHA-256 $hash\n利用条件: ${meta['license']==''?'記載なし。配布元で確認してください。':meta['license']}\n' +(continueToSynthesis?aivisDependencies825:'メタデータのみ検査済み。音響推論・話者登録は行いません。')+'')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(continueToSynthesis?'承認して合成検査':'承認して保存'))]));
    if(approved!=true||cancel.cancelled)return null;final dest=Directory('${root.path}/$hash');final type=await FileSystemEntity.type(dest.path,followLinks:false);
    if(type==FileSystemEntityType.directory){if(!await _valid(File('${dest.path}/model.aivmx'),hash,null))throw StateError('既存AIVMXが改変されています');final receipt=File('${dest.path}/metadata.json');if(await FileSystemEntity.type(receipt.path,followLinks:false)!=FileSystemEntityType.file||await receipt.length()>100000||await receipt.readAsString()!=jsonEncode(meta))throw StateError('既存AIVMX記録不一致');return hash;}
    if(type!=FileSystemEntityType.notFound)throw StateError('AIVMX保存先不正');
@@ -334,7 +335,7 @@ Future<bool> addLocalAivis823(BuildContext context)async{
  if(bundledAivisAcousticAvailable)return addLocalAivis820(context);
  final picked=await openFile();if(!context.mounted||picked==null)return false;
  if(!picked.name.toLowerCase().endsWith('.aivmx')){
-  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('AIVMX (.aivmx) を選択してください')));return false;
+  ScaffoldMessenger.of(context).showSnackBar( SnackBar(content:Text(avsMessage822(context,'gui.91806736842c5555'))));return false;
  }
  // Read the original's real metadata before asking to install any dependency.
  // Unknown versions keep the earlier admitted engine path; no model is executed here.
@@ -345,8 +346,8 @@ Future<bool> addLocalAivis823(BuildContext context)async{
     '音源: '+info.name+'\n形式: '+info.architecture+'\n利用条件: '+
     (info.license.trim().isEmpty?'記載なし（配布元を確認）':info.license)+'\nSHA-256: '+info.digest;
  final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-  title:const Text('端末内AIVMXを追加'),content:SingleChildScrollView(child:SelectableText(picked.name+'\n'+details+'\n利用条件を確認してください。AVS専用エンジンに渡し、選択した音源で短文を合成します。外部サービスには送信しません。')),
-  actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して合成検査'))]));
+  title: Text(avsMessage822(context,'gui.6891707f3f2b151e')),content:SingleChildScrollView(child:SelectableText(picked.name+'\n'+details+'\n利用条件を確認してください。AVS専用エンジンに渡し、選択した音源で短文を合成します。外部サービスには送信しません。')),
+  actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.fe03fe2ae1edccae')))]));
  if(ok!=true||!context.mounted)return false;
  if(!await aivisInstallPresent()&&(!context.mounted||!await setupAivisRuntime(context)))return false;
  if(!context.mounted)return false;
@@ -363,13 +364,13 @@ Future<bool> setupBundledAivisAcoustic(BuildContext context)async{
   final models=await _aivisModels(ready:false);
   if(!context.mounted)return false;
   final selected=await showDialog<String>(context:context,builder:(c)=>AlertDialog(
-    title:const Text('AivisSpeech 音源の追加・検査'),
+    title: Text(avsMessage822(context,'gui.bf5bdb88671f9079')),
     content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-     const Text('音源を選んでから、必要な日本語解析とBERTを準備します。短い合成に成功したモデルのみを話者一覧に登録します。'),
+      Text(avsMessage822(context,'gui.2e49f22cfb7f7354')),
      for(final m in models)ListTile(title:Text(m['name'] as String),subtitle:Text((m['sha256'] as String).substring(0,12)),onTap:()=>Navigator.pop(c,m['sha256'] as String)),
     ])),actions:[
-     TextButton(onPressed:()=>Navigator.pop(c),child:const Text('取消')),
-     TextButton(onPressed:()=>Navigator.pop(c,'file'),child:const Text('端末内ファイル')),
+     TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+     TextButton(onPressed:()=>Navigator.pop(c,'file'),child: Text(avsMessage822(context,'gui.3cdd8eaf7b63d9fc'))),
      FilledButton(onPressed:()=>Navigator.pop(c,'hub'),child:const Text('AivisHub')),
     ]));
   if(selected==null||!context.mounted)return false;
@@ -473,15 +474,15 @@ Future<Map<String,dynamic>?> chooseAivisHubModel818(
  BuildContext context,{required bool mobile,required Future<List<Map<String,dynamic>>> Function(String,int) search,
 })async{
     var keyword='';var page=1;
-    final query=await showDialog<String>(context:context,builder:(c)=>AlertDialog(title:const Text('AivisHub公開音源検索'),content:TextField(maxLength:100,onChanged:(v)=>keyword=v,decoration:const InputDecoration(hintText:'名前・キーワード（空欄で人気順）')),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,keyword.trim()),child:const Text('検索'))]));
+    final query=await showDialog<String>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.53fb4998a72b7931')),content:TextField(maxLength:100,onChanged:(v)=>keyword=v,decoration: InputDecoration(hintText:avsMessage822(context,'gui.da908d1aca5ec116'))),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,keyword.trim()),child: Text(avsMessage822(context,'gui.3c2220c03a030f40')))]));
     if(query==null||!context.mounted)return null;Map<String,dynamic>? chosen;
     while(chosen==null){
      final rows=await search(query,page);if(!context.mounted)return null;
-     final selected=await showDialog<Object>(context:context,builder:(c)=>AlertDialog(title:Text('AivisHub $page ページ'),content:SizedBox(width:480,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[if(rows.isEmpty)const Text('該当する公開音源がありません'),for(final row in rows)ListTile(title:Text(row['name'] as String),subtitle:Text('${row['license']}\n${row['description']}',maxLines:4,overflow:TextOverflow.ellipsis),onTap:()=>Navigator.pop(c,row))]))),actions:[TextButton(onPressed:page>1?()=>Navigator.pop(c,-1):null,child:const Text('前へ')),TextButton(onPressed:rows.length>=24?()=>Navigator.pop(c,1):null,child:const Text('次へ')),TextButton(onPressed:()=>Navigator.pop(c),child:const Text('取消'))]));
+     final selected=await showDialog<Object>(context:context,builder:(c)=>AlertDialog(title:Text(avsFormat822(context,'format.71d0105906761900',{'v1': (page).toString()})),content:SizedBox(width:480,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[if(rows.isEmpty) Text(avsMessage822(context,'gui.673dc4ec4ebc3beb')),for(final row in rows)ListTile(title:Text(row['name'] as String),subtitle:Text('${row['license']}\n${row['description']}',maxLines:4,overflow:TextOverflow.ellipsis),onTap:()=>Navigator.pop(c,row))]))),actions:[TextButton(onPressed:page>1?()=>Navigator.pop(c,-1):null,child: Text(avsMessage822(context,'gui.66473c1f68e166cb'))),TextButton(onPressed:rows.length>=24?()=>Navigator.pop(c,1):null,child: Text(avsMessage822(context,'gui.f0222d825a3cfe91'))),TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.68f563da140e772e')))]));
      if(selected==null||!context.mounted)return null;if(selected is int){page+=selected;continue;}chosen=selected as Map<String,dynamic>;
     }
     final entry=chosen,id=entry['id'] as String,source='https://hub.aivis-project.com/aivm-models/$id';
-    final download=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text('${entry['name']} を取得'),content:SingleChildScrollView(child:SelectableText('配布元: $source\n公開利用条件: ${entry['license']}\n配布元で詳細条件を確認してください。モデル容量の事前上限なし。取得した音源は端末内だけで検査・合成します。' +(mobile?'\n'+aivisDependencies825:'')+'${mobile?'':'\nデスクトップでは公式エンジンがモデルを登録・合成検査します。'}')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して取得'))]));
+    final download=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(avsFormat822(context,'format.79cb161d0ba036c3',{'v1': (entry['name']).toString()})),content:SingleChildScrollView(child:SelectableText('配布元: $source\n公開利用条件: ${entry['license']}\n配布元で詳細条件を確認してください。モデル容量の事前上限なし。取得した音源は端末内だけで検査・合成します。' +(mobile?'\n'+aivisDependencies825:'')+'${mobile?'':'\nデスクトップでは公式エンジンがモデルを登録・合成検査します。'}')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.98c5ce89799b6aa0')))]));
     return download==true&&context.mounted?entry:null;
 }
 Future<bool> setupBundledAivisHub(BuildContext context)async{
@@ -513,7 +514,7 @@ Future<bool> setupBundledAivisHub(BuildContext context)async{
     final size=await _downloadAivisHub(id,model,cancel,report);report('AIVMX形式・SHA-256・利用条件検査');
     final meta=await runBundledAivisFrontend({'op':'inspect_aivmx','path':model.path});cancel.check();final hash=meta['sha256'] as String;
     if(meta['metadata_only']!=true||meta['bytes']!=size||!RegExp(r'^[a-f0-9]{64}$').hasMatch(hash)||!await _valid(model,hash,null))throw StateError('AIVMX照合失敗');
-    if(!context.mounted)return null;final approve=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text('音源の実行承認: ${meta['name']}'),content:SingleChildScrollView(child:SelectableText('取得元: $source\nモデル内利用条件: ${meta['license']==''?'記載なし。配布元で確認してください。':meta['license']}\nSHA-256: $hash\n${meta['sample_rate']} Hz\nモデルをネイティブONNXで実行します。実行はセキュリティサンドボックスではありません。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して合成検査'))]));
+    if(!context.mounted)return null;final approve=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(avsFormat822(context,'format.5ffc5d50427e1b8a',{'v1': (meta['name']).toString()})),content:SingleChildScrollView(child:SelectableText('取得元: $source\nモデル内利用条件: ${meta['license']==''?'記載なし。配布元で確認してください。':meta['license']}\nSHA-256: $hash\n${meta['sample_rate']} Hz\nモデルをネイティブONNXで実行します。実行はセキュリティサンドボックスではありません。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child: Text(avsMessage822(context,'gui.fe03fe2ae1edccae')))]));
     if(approve!=true)return null;cancel.check();
     final existing=await _aivisModels(ready:false),speakerId=int.parse(hash.substring(0,8),radix:16);
     if(existing.any((m)=>m['id']==speakerId&&m['sha256']!=hash)||(!existing.any((m)=>m['sha256']==hash)&&existing.length>=32))throw StateError('AIVMX話者ID衝突または管理上限32音源');
@@ -542,9 +543,9 @@ Future<bool> manageAivisHub593(BuildContext context)async{
   final root=Directory('${(await aivisRuntimeRoot()).path}/hub591'),rows=<Map<String,dynamic>>[];
   if(await root.exists()){await for(final entry in root.list(followLinks:false)){if(entry is! File||await entry.length()>65536)continue;try{final row=aivisHubReceipt593(entry.path.split(Platform.pathSeparator).last,await entry.readAsString());if(row!=null)rows.add(row);}catch(_){/* Ignore corrupt receipt. */}}}
   rows.sort((a,b)=>(a['name'] as String).compareTo(b['name'] as String));if(!context.mounted)return false;
-  final id=await showDialog<String>(context:context,builder:(c)=>AlertDialog(title:const Text('AivisHub 導入記録'),content:SizedBox(width:460,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('導入記録から選択すると、既存音源を再検査します。音源が失われている場合は公式配布元から再取得します。最新版への強制更新ではありません。'),if(rows.isEmpty)const Text('AVSから導入した音源の記録はありません'),for(final row in rows)ListTile(title:Text(row['name'] as String),subtitle:Text('${row['license']}\n${row['source']}',maxLines:3,overflow:TextOverflow.ellipsis),trailing:const Icon(Icons.refresh),onTap:()=>Navigator.pop(c,row['id'] as String))]))),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('閉じる'))]));
+  final id=await showDialog<String>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.d3b3bcbfd83c156e')),content:SizedBox(width:460,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[ Text(avsMessage822(context,'gui.1c069a8c2e72eaf9')),if(rows.isEmpty) Text(avsMessage822(context,'gui.17fd7d782dd115c5')),for(final row in rows)ListTile(title:Text(row['name'] as String),subtitle:Text('${row['license']}\n${row['source']}',maxLines:3,overflow:TextOverflow.ellipsis),trailing:const Icon(Icons.refresh),onTap:()=>Navigator.pop(c,row['id'] as String))]))),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));
   if(id==null||!context.mounted)return false;
   if(!await aivisInstallPresent()&&(!context.mounted||!await setupAivisRuntime(context)))return false;
   return await environmentTasks.run<bool>(aivisHubEnvironment,(report)async{final engine=InstalledAivis();environmentTasks.setCancellation(aivisHubEnvironment,engine.cancel);try{report('導入済みAivisHub音源の実合成を再検査・不足時再取得');await engine.execute('hub_install',hubUuid:id);return true;}finally{await engine.close();}},readyMessage:'AivisHub音源再検査成功')==true;
- }catch(e){if(context.mounted)await showDialog<void>(context:context,builder:(c)=>AlertDialog(title:const Text('AivisHub再検査失敗'),content:Text(e.toString(),maxLines:8,overflow:TextOverflow.ellipsis),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('閉じる'))]));return false;}
+ }catch(e){if(context.mounted)await showDialog<void>(context:context,builder:(c)=>AlertDialog(title: Text(avsMessage822(context,'gui.e1faa9441d1a4390')),content:Text(e.toString(),maxLines:8,overflow:TextOverflow.ellipsis),actions:[TextButton(onPressed:()=>Navigator.pop(c),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]));return false;}
 }

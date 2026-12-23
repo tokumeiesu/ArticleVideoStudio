@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'gltf_action_bank867.dart';
@@ -85,13 +86,13 @@ class _ImportedNlaDialog868State extends State<ImportedNlaDialog868>{
         onChanged:(i){if(i==null)return;final span=ImportedNla868.span(actions[i] as Map,live)!;setState((){index=i;from.text=s(span.$1);to.text=s(span.$2);message=null;});}),
       for(final row in [(from,'元範囲の開始（秒）'),(to,'元範囲の終了（秒）'),(at,'配置先の開始（秒）'),(fadeIn,'フェードイン（秒）'),(fadeOut,'フェードアウト（秒）')])
         TextField(controller:row.$1,decoration:InputDecoration(labelText:row.$2),keyboardType:const TextInputType.numberWithOptions(decimal:true)),
-      Text('影響度 ${weight.round()}%'),
+      Text(avsFormat822(context,'format.5e133a699a8da6c6',{'v1': (weight.round()).toString()})),
       Slider(value:weight,max:100,divisions:100,label:'${weight.round()}%',onChanged:(v)=>setState(()=>weight=v)),
       if(message!=null) Text(message!),
     ])),
     actions:[
-      TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),
-      FilledButton(onPressed:index==null?null:save,child:const Text('適用'))],
+      TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+      FilledButton(onPressed:index==null?null:save,child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))],
   );
 }
 
@@ -142,7 +143,7 @@ class _ImportedNlaStackDialog869State extends State<ImportedNlaStackDialog869>{
       OutlinedButton.icon(onPressed:strips.length<8?()=>edit():null,icon:const Icon(Icons.add),label:const Text('ストリップを追加')),
       if(problem!=null)Text(problem!),
     ])),
-    actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),
-      FilledButton(onPressed:()=>Navigator.pop(context,strips),child:const Text('適用'))],
+    actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
+      FilledButton(onPressed:()=>Navigator.pop(context,strips),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))],
   );
 }

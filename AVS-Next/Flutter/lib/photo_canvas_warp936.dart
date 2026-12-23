@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -84,7 +85,7 @@ class PhotoWarpBar936 extends StatelessWidget{
     Text(warp.puppet?'クリックでピン追加、ドラッグで変形':'格子の制御点をドラッグ'),
     IconButton(tooltip:'ガイド表示',isSelected:warp.visibleGuides,onPressed:warp.toggleGuides,icon:const Icon(Icons.grid_on)),
     if(warp.puppet)IconButton(tooltip:'選択ピンを削除',onPressed:warp.selected==null||warp.committing?null:warp.remove,icon:const Icon(Icons.delete_outline)),
-    TextButton(onPressed:warp.committing?null:warp.reset,child:const Text('リセット')),
+    TextButton(onPressed:warp.committing?null:warp.reset,child: Text(avsMessage822(context,'gui.c6fcc13426833034'))),
     TextButton(onPressed:warp.committing?null:warp.end,child:const Text('キャンセル (Esc)')),
     FilledButton.tonal(onPressed:warp.committing||!warp.changed?null:()=>unawaited(warp.apply()),child:const Text('適用 (Enter)')),
     if(warp.working||warp.committing)const SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2)),

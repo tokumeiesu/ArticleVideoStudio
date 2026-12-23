@@ -132,13 +132,13 @@ class _ConvexBooleanDialogState extends State<_ConvexBooleanDialog>{
     Wrap(spacing:4,children:[for(final p in [('union','和'),('difference','差'),('intersection','積')])ChoiceChip(label:Text(p.$2),selected:op==p.$1,onSelected:loading?null:(_)=>change(()=>op=p.$1))]),
     Wrap(spacing:4,children:[for(final p in [('cube','立方体'),('pyramid','四角錐'),('cylinder','円柱'),('sphere','球体')])OutlinedButton(onPressed:loading?null:()=>change((){operand=MeshDocument.initial().edit(primitive:p.$1);name=p.$2;}),child:Text(p.$2)),OutlinedButton(onPressed:loading?null:()=>load(readFile,'外部AVSM'),child:const Text('AVSM取得'))]),
     if(widget.sources.isNotEmpty)DropdownButton<int>(isExpanded:true,hint:const Text('素材プールから演算素材'),items:[for(var i=0;i<widget.sources.length;i++)DropdownMenuItem(value:i,child:Text(widget.sources[i].name,overflow:TextOverflow.ellipsis))],onChanged:loading?null:(i){if(i!=null)load(widget.sources[i].load,widget.sources[i].name);}),
-    Text('演算素材：$name（${operand.faces.length}三角面）'),
+    Text(avsFormat822(context,'format.09545e7e35eda923',{'v1': (name).toString(), 'v2': (operand.faces.length).toString()})),
     for(var i=0;i<3;i++)Row(children:[Text('XYZ'[i]),Expanded(child:Slider(min:-2,max:2,value:offset[i],onChanged:loading?null:(v)=>change(()=>offset[i]=v))),Text(offset[i].toStringAsFixed(2))]),
     Row(children:[const Text('倍率'),Expanded(child:Slider(min:.25,max:1.5,value:scale,onChanged:loading?null:(v)=>change(()=>scale=v))),Text(scale.toStringAsFixed(2))]),
     Row(children:[const Text('Z回転'),Expanded(child:Slider(min:-180,max:180,value:angle,onChanged:loading?null:(v)=>change(()=>angle=v))),Text('${angle.round()}°')]),
     const Text('各128三角面までの閉じた凸形状。演算素材はローカル座標を取得し、上の変換を使用。演算側の面は選択中の材質を使用します。属性付き・同一平面・退化形状は拒否します。'),
     if(loading)const LinearProgressIndicator(),if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
     OutlinedButton(onPressed:loading?null:calculate,child:const Text('結果を計算')),
-    if(result!=null)...[Text('頂点 ${result!.vertices.length} • 三角面 ${result!.faces.length}'),AspectRatio(aspectRatio:16/9,child:CustomPaint(painter:MeshPainter(result!,true)))],
+    if(result!=null)...[Text(avsFormat822(context,'format.e8126647b3a73f18',{'v1': (result!.vertices.length).toString(), 'v2': (result!.faces.length).toString()})),AspectRatio(aspectRatio:16/9,child:CustomPaint(painter:MeshPainter(result!,true)))],
   ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),FilledButton(onPressed:loading||result==null?null:()=>Navigator.pop(context,widget.nonDestructive?pending:result),child:const Text('確定'))]);
 }

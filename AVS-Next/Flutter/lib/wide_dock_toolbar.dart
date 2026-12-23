@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 
 /// Shared layout contract; no OS-specific chrome or duplicate editing controls.
@@ -20,7 +21,7 @@ class WideDockToolbar extends StatelessWidget {
     for(final w in controls){if(used+width(w)>available)break;used+=width(w);count++;}
     return Row(children:[
       Expanded(child:Align(alignment:Alignment.center,child:FittedBox(fit:BoxFit.scaleDown,child:Row(mainAxisSize:MainAxisSize.min,children:controls.take(count).toList())))),
-      if(count<controls.length)SizedBox(width:c.maxWidth.clamp(0.0,40.0).toDouble(),height:40,child:IconButton(padding:EdgeInsets.zero,tooltip:'その他の操作',icon:const Icon(Icons.more_horiz),onPressed:()=>showDialog<void>(context:context,builder:(dialog)=>AlertDialog(title:const Text('ドック操作'),content:SingleChildScrollView(child:Wrap(alignment:WrapAlignment.center,crossAxisAlignment:WrapCrossAlignment.center,children:controls.skip(count).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('閉じる'))])))),
+      if(count<controls.length)SizedBox(width:c.maxWidth.clamp(0.0,40.0).toDouble(),height:40,child:IconButton(padding:EdgeInsets.zero,tooltip:'その他の操作',icon:const Icon(Icons.more_horiz),onPressed:()=>showDialog<void>(context:context,builder:(dialog)=>AlertDialog(title:const Text('ドック操作'),content:SingleChildScrollView(child:Wrap(alignment:WrapAlignment.center,crossAxisAlignment:WrapCrossAlignment.center,children:controls.skip(count).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))])))),
     ]);
   });
 }

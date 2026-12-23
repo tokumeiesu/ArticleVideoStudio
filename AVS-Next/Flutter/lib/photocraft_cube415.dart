@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 // Embedded RGB8 .cube files, red varies fastest. No external path dependency.
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -66,11 +67,11 @@ class _CubeDialog415State extends State<CubeDialog415>{
   if(widget.onPreview!=null)const Text('中央キャンバス：プレビュー'),
   const Text('3D LUT ファイル'),
   OutlinedButton.icon(onPressed:busy?null:choose,icon:const Icon(Icons.folder_open),label:Text(name??(value==null?'3D LUTを読み込み…':'埋め込みLUTを置き換え…'))),
-  if(value!=null)Text('${value!.size} × ${value!.size} × ${value!.size} / RGB8 / 埋め込み'),
+  if(value!=null)Text(avsFormat822(context,'format.52991c72fa40d729',{'v1': (value!.size).toString(), 'v2': (value!.size).toString(), 'v3': (value!.size).toString()})),
   if(busy)const LinearProgressIndicator(),if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
   const SizedBox(height:8),const Text('補間'),
   RadioListTile<bool>(value:false,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??false),title:const Text('四面体')),
   RadioListTile<bool>(value:true,groupValue:linear,onChanged:busy?null:(v)=>setState(()=>linear=v??true),title:const Text('三線形')),
   const Text('.cube / 2〜33点 / 入出力0〜1。ディザ未対応。'),
- ])),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:const Text('キャンセル')),FilledButton(onPressed:busy||value==null?null:()=>Navigator.pop(context,CubeSettings415(value!.size,linear,value!.hex)),child:const Text('OK'))]);}
+ ])),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:busy||value==null?null:()=>Navigator.pop(context,CubeSettings415(value!.size,linear,value!.hex)),child:const Text('OK'))]);}
 }

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -22,7 +23,7 @@ Future<bool> setupNijiTracker697(BuildContext context)async{
       final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(
         title:const Text('内蔵nijitrack 環境の導入・検証'),
         content:const SingleChildScrollView(child:SelectableText('同梱のnijiexpose / nijitrackソースと固定MediaPipeモデルを使用し、SDL3・MediaPipe・Halideを上流の固定版レシピで取得・構築します。CMake 3.24以上、C/C++・Git、WindowsはVisual Studio 2022 C++とPowerShell 7、LinuxはClang・Ninja・JDK・X11/Xtst等、macOS Apple SiliconはXcode Command Line Tools・HomebrewのCMake/Ninja/jq/pkg-configとJDKが必要です。macOSの不足ツールは明示します。Intel Macは対象外です。Debian/Ubuntu系では不足分をapt-getで導入します（必要に応じて管理者承認。パッケージ処理中の中断は完了後に反映）。他のディストリビューションでは不足環境を明示します。依存取得とビルドは大きな空き容量を使用します。上流の依存導入スクリプトを実行します。合成画像1枚で推論とプレビューRGBA転送とVideo/Wireの4組の表示を検査し、カメラは起動しません。既存SDKは上書きしません。')),
-        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認・導入'))]));
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認・導入'))]));
       if(approved!=true||!context.mounted)return null;
       final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
       final root=await portableDataRoot(),job=await Directory.systemTemp.createTemp('avs-niji697-');

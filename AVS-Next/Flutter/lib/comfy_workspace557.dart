@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'workflow_canvas435.dart';
 
@@ -55,7 +56,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
       final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
         title: const Text('AVSグラフへ戻る'),
         content: const Text('公式GUIを閉じ、内蔵公式セッションの停止を要求します。公式側の未保存ワークフローは先に保存してください。AVS側のグラフは保持します。'),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child:  Text(avsMessage822(context,'gui.68f563da140e772e'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('戻る'))]));
       if (mounted && yes == true && widget.enabled) setState(() { official = false; panel = null; });
     } finally { switching = false; }
@@ -91,7 +92,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
             IconButton(tooltip: '実行オプション', onPressed: () => toggle(4), icon: const Icon(Icons.arrow_drop_down)),
             IconButton(tooltip: '中断', onPressed: widget.active ? widget.stop : null, icon: const Icon(Icons.stop_circle_outlined)),
           ],
-          IconButton(tooltip: '設定', onPressed: () => toggle(1), icon: const Icon(Icons.settings_outlined)),
+          IconButton(tooltip: avsMessage822(context,'gui.1275766841c0fe3a'), onPressed: () => toggle(1), icon: const Icon(Icons.settings_outlined)),
         ]))),
         if (!official && widget.active) LinearProgressIndicator(minHeight: 2,value:widget.progress?.clamp(0.0,1.0).toDouble()),
         Expanded(key:const ValueKey('comfy-viewport557'),child: Row(children: [
@@ -123,7 +124,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
         ])),
         if (!official && widget.status.isNotEmpty) Material(color: colors.surfaceContainerLow, child: SizedBox(height: 26, child: Row(children: [
           const SizedBox(width: 8), Expanded(child: Tooltip(message: widget.status, child: Text(widget.status, maxLines: 1, overflow: TextOverflow.ellipsis))),
-          InkWell(onTap: () => toggle(3),child:Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Text('結果 ${widget.resultCount}'))),
+          InkWell(onTap: () => toggle(3),child:Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Text(avsFormat822(context,'format.60dbb63ecee7dc3b',{'v1': (widget.resultCount).toString()})))),
         ]))),
       ]));
     });

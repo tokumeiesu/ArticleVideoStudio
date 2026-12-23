@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
@@ -189,7 +190,7 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
   try{
    final result=await showDialog<String>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update){
     final matches=searchNodes479([...workflowTemplates435.keys,...widget.catalog.keys],query);
-    return AlertDialog(title:const Text('ノードを検索'),content:SizedBox(width:420,height:350,child:Column(children:[TextField(autofocus:true,onChanged:(v)=>update(()=>query=v),onSubmitted:(_){if(matches.isNotEmpty)Navigator.pop(ctx,matches.first);},decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'ノード名を検索')),Expanded(child:ListView.builder(itemCount:matches.length,itemBuilder:(_,i)=>ListTile(dense:true,title:Text(matches[i]),onTap:()=>Navigator.pop(ctx,matches[i]))))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('閉じる'))]);
+    return AlertDialog(title: Text(avsMessage822(context,'gui.d8447587cb9bc752')),content:SizedBox(width:420,height:350,child:Column(children:[TextField(autofocus:true,onChanged:(v)=>update(()=>query=v),onSubmitted:(_){if(matches.isNotEmpty)Navigator.pop(ctx,matches.first);},decoration: InputDecoration(prefixIcon:Icon(Icons.search),hintText:avsMessage822(context,'gui.98cd569d2379f429'))),Expanded(child:ListView.builder(itemCount:matches.length,itemBuilder:(_,i)=>ListTile(dense:true,title:Text(matches[i]),onTap:()=>Navigator.pop(ctx,matches[i]))))])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))]);
    }));
    if(result==null||!mounted||!widget.enabled||widget.controller.text!=before||(!workflowTemplates435.containsKey(result)&&!widget.catalog.containsKey(result)))return;
    final graph=before.trim().isEmpty?<String,dynamic>{}:parseGraph435(before);add(graph,result,at:at);
@@ -197,13 +198,13 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
  }
  @override Widget build(BuildContext context){
  super.build(context);
- Map<String,dynamic> g;try{g=widget.controller.text.trim().isEmpty?{}:parseGraph435(widget.controller.text);}catch(_){return Column(children:[const Text('JSONの形式を修正するとノードを表示できます。'),TextButton(onPressed:widget.enabled&&!fileBusy?loadLayout:null,child:const Text('配置読込')),TextButton(onPressed:widget.enabled&&!fileBusy?loadApi557:null,child:const Text('ワークフローJSON読込'))]);}
+ Map<String,dynamic> g;try{g=widget.controller.text.trim().isEmpty?{}:parseGraph435(widget.controller.text);}catch(_){return Column(children:[ Text(avsMessage822(context,'gui.c7ba4a4242e4db2e')),TextButton(onPressed:widget.enabled&&!fileBusy?loadLayout:null,child: Text(avsMessage822(context,'gui.91fb299eeaccf5d0'))),TextButton(onPressed:widget.enabled&&!fileBusy?loadApi557:null,child: Text(avsMessage822(context,'gui.251bd75302306673')))]);}
  final keys=g.keys.toList();positions.removeWhere((k,_)=>!g.containsKey(k));selection.removeWhere((k)=>!g.containsKey(k));for(final group in groups558){group.removeWhere((k)=>!g.containsKey(k));}groups558.removeWhere((g)=>g.isEmpty);if(selected!=null&&!g.containsKey(selected))selected=null;_layoutNewNodes557(g);
  final id=selected,n=id==null?null:g[id];final inputs=n==null?null:n['inputs'] as Map<String,dynamic>;
  final c=Theme.of(context).colorScheme;
  final canvasWidth=positions.values.fold<double>(1200,(m,p)=>p.dx+_nodeWidth436+40>m?p.dx+_nodeWidth436+40:m);
  final canvasHeight=keys.fold<double>(600,(m,k){final bottom=positions[k]!.dy+_nodeHeight557(g,k)+40;return bottom>m?bottom:m;});
- final toolbar=SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[PopupMenuButton<String>(tooltip:'ワークフロー ファイル',icon:const Icon(Icons.menu),enabled:widget.enabled&&!fileBusy,onSelected:(v){if(v=='open')loadApi557();if(v=='save')saveApi557(g);if(v=='visual')saveVisual558(g);},itemBuilder:(_)=>const [PopupMenuItem(value:'open',child:Text('ワークフローJSON読込')),PopupMenuItem(value:'save',child:Text('API JSON保存')),PopupMenuItem(value:'visual',child:Text('ComfyUI画面形式で保存（対応ノード）'))]),TextButton.icon(onPressed:widget.enabled&&!fileBusy?()=>saveLayout(g):null,icon:const Icon(Icons.save_outlined),label:const Text('配置保存')),TextButton.icon(onPressed:widget.enabled&&!fileBusy?loadLayout:null,icon:const Icon(Icons.folder_open),label:const Text('配置読込')),TextButton.icon(onPressed:widget.enabled?()=>search479():null,icon:const Icon(Icons.search),label:const Text('ノード追加')),IconButton(tooltip:'複数選択',isSelected:multi558,onPressed:widget.enabled?()=>setState(()=>multi558=!multi558):null,icon:const Icon(Icons.select_all)),IconButton(tooltip:'選択ノード削除',onPressed:widget.enabled&&n!=null?()=>remove558(g):null,icon:const Icon(Icons.delete_outline)),IconButton(tooltip:'選択ノード複製',onPressed:widget.enabled&&selection.isNotEmpty?(){copy558(g);paste558(g,keepExternal:true);}:null,icon:const Icon(Icons.copy_all_outlined)),IconButton(tooltip:'グループ枠を作成',onPressed:widget.enabled&&selection.isNotEmpty?group558:null,icon:const Icon(Icons.group_work_outlined)),IconButton(tooltip:'グループ枠を解除',onPressed:widget.enabled&&groups558.any((g)=>g.any(selection.contains))?ungroup558:null,icon:const Icon(Icons.crop_free)),IconButton(tooltip:'全ノードを表示',onPressed:keys.isEmpty?null:()=>_fit557(g),icon:const Icon(Icons.fit_screen)),IconButton(tooltip:'選択ノードの詳細',isSelected:inspector557,onPressed:()=>setState(()=>inspector557=!inspector557),icon:const Icon(Icons.tune))]));
+ final toolbar=SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[PopupMenuButton<String>(tooltip:avsMessage822(context,'gui.154d06b7bd970bc9'),icon:const Icon(Icons.menu),enabled:widget.enabled&&!fileBusy,onSelected:(v){if(v=='open')loadApi557();if(v=='save')saveApi557(g);if(v=='visual')saveVisual558(g);},itemBuilder:(_)=> [PopupMenuItem(value:'open',child:Text(avsMessage822(context,'gui.251bd75302306673'))),PopupMenuItem(value:'save',child:Text(avsMessage822(context,'gui.c2317aa2a2472b37'))),PopupMenuItem(value:'visual',child:Text(avsMessage822(context,'gui.56acad7609c0e2f5')))]),TextButton.icon(onPressed:widget.enabled&&!fileBusy?()=>saveLayout(g):null,icon:const Icon(Icons.save_outlined),label: Text(avsMessage822(context,'gui.04cca7fbffcbb105'))),TextButton.icon(onPressed:widget.enabled&&!fileBusy?loadLayout:null,icon:const Icon(Icons.folder_open),label: Text(avsMessage822(context,'gui.91fb299eeaccf5d0'))),TextButton.icon(onPressed:widget.enabled?()=>search479():null,icon:const Icon(Icons.search),label: Text(avsMessage822(context,'gui.e24eda92a4788a4c'))),IconButton(tooltip:avsMessage822(context,'gui.7e58e1707af530a6'),isSelected:multi558,onPressed:widget.enabled?()=>setState(()=>multi558=!multi558):null,icon:const Icon(Icons.select_all)),IconButton(tooltip:avsMessage822(context,'gui.8f9baa5658585ef6'),onPressed:widget.enabled&&n!=null?()=>remove558(g):null,icon:const Icon(Icons.delete_outline)),IconButton(tooltip:avsMessage822(context,'gui.3302f4d7a1725f34'),onPressed:widget.enabled&&selection.isNotEmpty?(){copy558(g);paste558(g,keepExternal:true);}:null,icon:const Icon(Icons.copy_all_outlined)),IconButton(tooltip:avsMessage822(context,'gui.62b50fdd5b3d4a34'),onPressed:widget.enabled&&selection.isNotEmpty?group558:null,icon:const Icon(Icons.group_work_outlined)),IconButton(tooltip:avsMessage822(context,'gui.0479127e6c538b78'),onPressed:widget.enabled&&groups558.any((g)=>g.any(selection.contains))?ungroup558:null,icon:const Icon(Icons.crop_free)),IconButton(tooltip:avsMessage822(context,'gui.8f54e8c9982fb995'),onPressed:keys.isEmpty?null:()=>_fit557(g),icon:const Icon(Icons.fit_screen)),IconButton(tooltip:avsMessage822(context,'gui.d12f22c8ad78c9cc'),isSelected:inspector557,onPressed:()=>setState(()=>inspector557=!inspector557),icon:const Icon(Icons.tune))]));
  final graphView=LayoutBuilder(builder:(context,bounds){
   viewport557=Size(bounds.maxWidth,bounds.maxHeight);
   if(keys.isNotEmpty&&!hadGraph557){hadGraph557=true;WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)_fit557(g);});}
@@ -227,13 +228,13 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
       if(i<graphOutputs450(g,k,widget.catalog).length)Expanded(child:_outputPort(k,i,graphOutputs450(g,k,widget.catalog)[i],c))else const Spacer(),
      ])),
      for(final entry in _scalarEntries557(g[k]))_inline557(g,k,entry),
-     if(widget.previews[k]!=null)SizedBox(height:144,child:Image.memory(widget.previews[k]!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Text('画像表示失敗'))),
+     if(widget.previews[k]!=null)SizedBox(height:144,child:Image.memory(widget.previews[k]!,fit:BoxFit.contain,errorBuilder:(_,__,___)=> Text(avsMessage822(context,'gui.b0e144163821cf08')))),
      if(widget.mediaPreviews559[k]!=null)SizedBox(height:220,child:widget.mediaPreviews559[k]),
      const SizedBox(height:4),
     ]))),
   ])),
  )),
- if(keys.isEmpty)Center(child:Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('ワークフローを作成'),const Text('ダブルクリック / 長押しでノード追加'),TextButton.icon(onPressed:widget.enabled?()=>search479():null,icon:const Icon(Icons.add),label:const Text('ノード追加'))])))),
+ if(keys.isEmpty)Center(child:Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(mainAxisSize:MainAxisSize.min,children:[ Text(avsMessage822(context,'gui.d37409bbc50b6199')), Text(avsMessage822(context,'gui.aadea277a731c166')),TextButton.icon(onPressed:widget.enabled?()=>search479():null,icon:const Icon(Icons.add),label: Text(avsMessage822(context,'gui.e24eda92a4788a4c')))])))),
  if(keys.isNotEmpty&&viewport557.width>180&&viewport557.height>150)
    Positioned(right:8,bottom:8,child:Material(color:c.surfaceContainerHighest,borderRadius:BorderRadius.circular(6),
     child:SizedBox(width:126,height:84,child:AnimatedBuilder(animation:camera,builder:(_,__)=>GestureDetector(
@@ -245,11 +246,11 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
  ]));
  });
  final inspector=<Widget>[
- if(inputs!=null&&id!=null)...[Text('ノード $id の入力'),
-  if(widget.catalog.containsKey(n['class_type']))const Text('取得済み型情報（実行時に再検査）'),
-  for(final f in fields467(n,widget.catalog).entries)if(f.value['required']==false&&!inputs.containsKey(f.key))TextButton.icon(onPressed:widget.enabled?(){inputs[f.key]=f.value['default'];save(g);}:null,icon:const Icon(Icons.add),label:Text('${f.key} (${f.value['kind']}) を追加')),
+ if(inputs!=null&&id!=null)...[Text(avsFormat822(context,'format.74baf9784de709f0',{'v1': (id).toString()})),
+  if(widget.catalog.containsKey(n['class_type'])) Text(avsMessage822(context,'gui.42423cf69e9fa412')),
+  for(final f in fields467(n,widget.catalog).entries)if(f.value['required']==false&&!inputs.containsKey(f.key))TextButton.icon(onPressed:widget.enabled?(){inputs[f.key]=f.value['default'];save(g);}:null,icon:const Icon(Icons.add),label:Text(avsFormat822(context,'format.76c3c5cc60608472',{'v1': (f.key).toString(), 'v2': (f.value['kind']).toString()}))),
   for(final entry in inputs.entries)...[
-   if(fields467(n,widget.catalog)[entry.key]?['required']==false)TextButton.icon(onPressed:widget.enabled?(){inputs.remove(entry.key);save(g);}:null,icon:const Icon(Icons.remove_circle_outline),label:Text('${entry.key} を省略')),
+   if(fields467(n,widget.catalog)[entry.key]?['required']==false)TextButton.icon(onPressed:widget.enabled?(){inputs.remove(entry.key);save(g);}:null,icon:const Icon(Icons.remove_circle_outline),label:Text(avsFormat822(context,'format.fdd85e162940a388',{'v1': (entry.key).toString()}))),
    if(graphInputType450(n,entry.key,widget.catalog)!=null)_socketEditor(g,id,inputs,entry),
    if(graphInputType450(n,entry.key,widget.catalog)==null||(fields467(n,widget.catalog).containsKey(entry.key)&&!isLink435(entry.value)))...[
    if(fields467(n,widget.catalog)[entry.key]?['choices473'] is List<String>)
@@ -265,10 +266,10 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
    ],
   ],
  ],
- if(inputs==null)const Text('ノードを選択してください'),
- const Text('端子をドラッグして接続。右クリック・長押しで解除。数値・文字はEnterで確定。カスタム型は実行時に再検査します。'),
+ if(inputs==null) Text(avsMessage822(context,'gui.1c51b8b234b20cf4')),
+  Text(avsMessage822(context,'gui.1fa96f3f1e880bab')),
  ];
- final content=LayoutBuilder(builder:(context,bounds)=>Stack(children:[Positioned.fill(child:graphView),if(inspector557)Positioned(top:0,right:0,bottom:0,width:bounds.maxWidth.clamp(0.0,260.0).toDouble(),child:Material(elevation:4,color:c.surfaceContainer,child:Column(children:[Row(children:[const Expanded(child:Text('ノード詳細')),IconButton(tooltip:'詳細を閉じる',onPressed:()=>setState(()=>inspector557=false),icon:const Icon(Icons.close))]),Expanded(child:ListView(padding:const EdgeInsets.all(8),children:inspector))])))]));
+ final content=LayoutBuilder(builder:(context,bounds)=>Stack(children:[Positioned.fill(child:graphView),if(inspector557)Positioned(top:0,right:0,bottom:0,width:bounds.maxWidth.clamp(0.0,260.0).toDouble(),child:Material(elevation:4,color:c.surfaceContainer,child:Column(children:[Row(children:[ Expanded(child:Text(avsMessage822(context,'gui.02ee8e3db541d15e'))),IconButton(tooltip:avsMessage822(context,'gui.a3f170b121cd4c5c'),onPressed:()=>setState(()=>inspector557=false),icon:const Icon(Icons.close))]),Expanded(child:ListView(padding:const EdgeInsets.all(8),children:inspector))])))]));
  return Focus(focusNode:canvasFocus,onKeyEvent:(focus,event)=>keys558(focus,event,g),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[toolbar,
  if(widget.fillViewport)Expanded(child:content)else SizedBox(height:widget.viewportHeight,child:content),
  if(error.isNotEmpty)Tooltip(message:error,child:Text(error,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:c.error))),
@@ -309,7 +310,7 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
   final choices=field?['choices473'];final options=choices is List<String>?choices:entry.key=='crop'&&['ImageScale','ImageScaleBy'].contains(n['class_type'])?const ['disabled','center']:entry.key=='upscale_method'&&['ImageScale','ImageScaleBy'].contains(n['class_type'])?const ['nearest-exact','bilinear','area']:null;
   if(entry.value is String&&(entry.key=='text'||n['class_type']=='AVSVideoGenerate559'&&const ['prompt','negative'].contains(entry.key)||field?['multiline473']==true))return SizedBox(height:38,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6),child:Row(children:[Expanded(child:Text(entry.key,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10))),Expanded(flex:2,child:TextButton(onPressed:widget.enabled?()async{
     final before=widget.controller.text;var draft=entry.value as String;
-    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(entry.key),content:TextFormField(initialValue:draft,minLines:4,maxLines:10,maxLength:4096,onChanged:(v)=>draft=v),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('確定'))]));
+    final accepted=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(entry.key),content:TextFormField(initialValue:draft,minLines:4,maxLines:10,maxLength:4096,onChanged:(v)=>draft=v),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));
     if(mounted&&widget.enabled&&accepted==true&&widget.controller.text==before&&draft.runes.length<=4096)apply(draft);
    }:null,child:Text((entry.value as String).isEmpty?'入力':entry.value as String,maxLines:1,overflow:TextOverflow.ellipsis)))])));
   return SizedBox(height:38,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6,vertical:2),child:Row(children:[SizedBox(width:76,child:Tooltip(message:entry.key,child:Text(entry.key,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10)))),Expanded(child:
@@ -332,7 +333,7 @@ class _WorkflowCanvas435State extends State<WorkflowCanvas435> with AutomaticKee
  Widget _socketEditor(Map<String,dynamic> g,String id,Map<String,dynamic> inputs,MapEntry<String,dynamic> entry){
   final options=socketOptions435(g,id,entry.key,widget.catalog);final v=entry.value;
   final (String,int)? link=isLink435(v)?((v as List)[0] as String,v[1] as int):null;
-  return Row(children:[Expanded(child:DropdownButtonFormField<(String,int)>(key:ValueKey((id,entry.key,entry.value.toString())),value:options.contains(link)?link:null,isExpanded:true,decoration:InputDecoration(labelText:'${entry.key} : ${graphInputType450(g[id],entry.key,widget.catalog)}'),items:[for(final k in options)DropdownMenuItem(value:k,child:Text('${k.$1}:${k.$2} ${g[k.$1]['class_type']}${graphOutputs450(g,k.$1,widget.catalog)[k.$2]==unknownPort450?' (未検証)':''}'))],onChanged:widget.enabled?(value){if(value==null)return;inputs[entry.key]=[value.$1,value.$2];save(g);}:null)),if(link!=null)IconButton(tooltip:'接続解除',onPressed:widget.enabled?(){disconnect467(g[id],entry.key,widget.catalog);save(g);}:null,icon:const Icon(Icons.link_off))]);
+  return Row(children:[Expanded(child:DropdownButtonFormField<(String,int)>(key:ValueKey((id,entry.key,entry.value.toString())),value:options.contains(link)?link:null,isExpanded:true,decoration:InputDecoration(labelText:'${entry.key} : ${graphInputType450(g[id],entry.key,widget.catalog)}'),items:[for(final k in options)DropdownMenuItem(value:k,child:Text('${k.$1}:${k.$2} ${g[k.$1]['class_type']}${graphOutputs450(g,k.$1,widget.catalog)[k.$2]==unknownPort450?' (未検証)':''}'))],onChanged:widget.enabled?(value){if(value==null)return;inputs[entry.key]=[value.$1,value.$2];save(g);}:null)),if(link!=null)IconButton(tooltip:avsMessage822(context,'gui.33620bb81b28ae3a'),onPressed:widget.enabled?(){disconnect467(g[id],entry.key,widget.catalog);save(g);}:null,icon:const Icon(Icons.link_off))]);
  }
 
 }

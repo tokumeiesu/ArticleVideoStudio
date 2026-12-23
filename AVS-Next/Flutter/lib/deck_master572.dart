@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'deck_design563.dart';
@@ -15,7 +16,7 @@ class DeckMasterView572 extends StatelessWidget {
   return Column(children:[Row(children:[const Expanded(child:Padding(padding:EdgeInsets.all(8),child:Text('スライドマスター'))),TextButton.icon(onPressed:onClose,icon:const Icon(Icons.close),label:const Text('マスターを閉じる'))]),const Divider(height:1),Expanded(child:ListView(padding:const EdgeInsets.all(12),children:[
    Wrap(spacing:12,runSpacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
     DropdownButton<String>(value:master['theme'] as String,items:[for(final t in deckThemes563.keys)DropdownMenuItem(value:t,child:Text(deckLabel583(t)))],onChanged:enabled?(v){if(v!=null)onChange(preset({'theme':v,'variant':0}),true);}:null),
-    DropdownButton<int>(value:master['variant'] as int,items:[for(var i=0;i<4;i++)DropdownMenuItem(value:i,child:Text('配色 ${i+1}'))],onChanged:enabled?(v){if(v!=null)onChange(preset({'variant':v}),true);}:null),
+    DropdownButton<int>(value:master['variant'] as int,items:[for(var i=0;i<4;i++)DropdownMenuItem(value:i,child:Text(avsFormat822(context,'format.28651b1795897f4f',{'v1': (i + 1).toString()})))],onChanged:enabled?(v){if(v!=null)onChange(preset({'variant':v}),true);}:null),
     DropdownButton<String>(value:master['font'] as String,items:[for(final t in deckFonts563)DropdownMenuItem(value:t,child:Text(deckLabel583(t)))],onChanged:enabled?(v){if(v!=null)onChange({...master,'font':v},true);}:null),
     DropdownButton<String>(value:layout,items:[for(final e in deckLayouts563.entries)DropdownMenuItem(value:e.key,child:Text(e.value))],onChanged:enabled?(v){if(v!=null)onChange({...master,'layout':v},false);}:null),
    ]),

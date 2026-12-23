@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -22,7 +23,7 @@ Future<bool> setupSpeechRuntime(BuildContext context,String kind)async{
   final label=voice?'VOICEVOX CORE':'whisper.cpp';
   final detail=voice?'CORE 0.16.4・ONNX Runtime 1.23.2・辞書・0.vvmをAVSのデータ領域に導入し、ずんだもん／四国めたんの短い合成音声を検査します。利用条件 https://voicevox.hiroshiba.jp/term/ を確認してください。対応するWindows/Linux GPUでは公式GPU版も追加取得し歌唱合成を検査します（Linux CUDAは約1.5GBの追加ダウンロード）。失敗時はCPU版を維持します。導入後に読み上げドックで利用できます。':'whisper.cpp v1.8.3を導入します。Windowsは固定ZIP、Linux・macOSはGit・CMake・C++コンパイラー（不足時に導入確認）によるCPUビルドです。モデルは設定のWhisper文字起こしモデルから導入できます。';
   try{return await environmentTasks.run<bool>(kind,(report)async{
-    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text('$label の導入・検査'),content:SingleChildScrollView(child:SelectableText('$rid\n$detail')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(context,'format.8a6ec57cca77cfb3',{'v1': (label).toString()})),content:SingleChildScrollView(child:SelectableText('$rid\n$detail')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
     if(approved!=true||!context.mounted)return null;
     final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
     final root=Directory('${(await platform.applicationDataRoot()).path}/ai-runtime/$kind/$rid');await root.create(recursive:true);

@@ -79,7 +79,7 @@ class _ActionDialogState859 extends State<_ActionDialog859>{
         field(repeat,'反復（1〜16）','action-repeat859'),
         field(speed,'再生速度（25〜400%）','action-speed859'),
         SwitchListTile(title:const Text('逆再生'),value:reverse,onChanged:(v)=>setState(()=>reverse=v)),
-        Text('現在の設定：${seconds(widget.initial.durationUs)} 秒。配置・トリム・コピーは既存の共通タイムラインを使います。'),
+        Text(avsFormat822(context,'format.e19cc2e8fe2c4249',{'v1': (seconds(widget.initial.durationUs)).toString()})),
         if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
       ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
         FilledButton(key:const ValueKey('action-accept859'),onPressed:accept,child:Text(widget.skin.strip859==null?'Push Down':'適用'))]);

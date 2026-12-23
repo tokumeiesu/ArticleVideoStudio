@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'puppet_document.dart';
@@ -26,16 +27,16 @@ class PropertiesDock extends StatelessWidget {
   @override Widget build(BuildContext context){
     final s=DockServices.of(context),selected=selectedPlacements(s),rate=(s.project['tick_rate'] as int?)??1000;
     return ListView(padding:const EdgeInsets.all(8),children:[
-      Text('再生位置 ${seconds(s.snapshot['tick'] as int,rate)} 秒'),
-      Text('選択配置: ${selected.length}件'),
+      Text(avsFormat822(context,'format.e217ef88b7a0220a',{'v1': (seconds(s.snapshot['tick'] as int, rate)).toString()})),
+      Text(avsFormat822(context,'format.9a97617deef35e91',{'v1': (selected.length).toString()})),
       if(selected.isEmpty)const Text('タイムラインまたはプレイビューで素材を選択してください。'),
       for(final n in selected.take(32))Card(child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(n['name'] as String,style:Theme.of(context).textTheme.titleSmall),
         Text('${placementAsset(s,n)?['kind']??'フォルダー'}  /  ${s.items('lanes').where((l)=>l['id']==n['lane']).map((l)=>l['name']).join()}'),
-        Text('開始 ${seconds(n['start'] as int,rate)} 秒  /  長さ ${seconds(n['duration'] as int,rate)} 秒'),
+        Text(avsFormat822(context,'format.534f81457c7a930e',{'v1': (seconds(n['start'] as int, rate)).toString(), 'v2': (seconds(n['duration'] as int, rate)).toString()})),
         if(placementAsset(s,n)?['legacy'] is Map&&placementAsset(s,n)!['legacy']['Label'] is String)Text(placementAsset(s,n)!['legacy']['Label'] as String),
-        Text('X ${localPose(s,n)['x']}  Y ${localPose(s,n)['y']}  回転 ${localPose(s,n)['rotation']}°'),
-        Text('不透明度 ${((localPose(s,n)['opacity'] as num)*100).toStringAsFixed(1)}%'),
+        Text(avsFormat822(context,'format.4fa8c0c79b8106f9',{'v1': (localPose(s, n)['x']).toString(), 'v2': (localPose(s, n)['y']).toString(), 'v3': (localPose(s, n)['rotation']).toString()})),
+        Text(avsFormat822(context,'format.bc82e2b0f3f6ed18',{'v1': (((localPose(s, n)['opacity'] as num) * 100).toStringAsFixed(1)).toString()})),
       ]))),
       if(selected.length==1&&placementAsset(s,selected.single)?['kind']=='puppet')ListTile(
         title:const Text('2Dアニメーション'),subtitle:Text(PuppetAnimationChoice648.label(PuppetAnimationChoice648.choice(selected.single))),
@@ -43,14 +44,14 @@ class PropertiesDock extends StatelessWidget {
         onTap:!s.writable||s.playing||!s.transfers.editable(selected.single['id'] as String)?null:()async{
           final n=selected.single,id=n['id'] as String,rev=s.snapshot['revision'],path=placementAsset(s,n)!['path'] as String;
           try{final file=File(path);if(await file.length()>PuppetDocument.maxBytes)throw const FormatException('INPサイズ上限');final doc=PuppetDocument.parse(await file.readAsBytes());if(!context.mounted)return;
-            final result=await showDialog<(String?,)>(context:context,builder:(ctx)=>AlertDialog(title:const Text('クリップのアニメーション'),content:SizedBox(width:320,child:PuppetAnimationPicker648(doc:doc,choice:PuppetAnimationChoice648.choice(n),onChanged:(v)=>Navigator.pop(ctx,(v,)))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消'))]));
+            final result=await showDialog<(String?,)>(context:context,builder:(ctx)=>AlertDialog(title:const Text('クリップのアニメーション'),content:SizedBox(width:320,child:PuppetAnimationPicker648(doc:doc,choice:PuppetAnimationChoice648.choice(n),onChanged:(v)=>Navigator.pop(ctx,(v,)))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e')))]));
             if(result==null||!context.mounted)return;final current=DockServices.of(context);if(current.writable&&!current.playing&&current.snapshot['revision']==rev&&selectedPlacements(current).length==1&&selectedPlacements(current).single['id']==id)current.command({'op':'set_puppet_animation648','id':id,'animation':result.$1,'expected_revision':rev});
           }catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
         }),
       if(selected.length==1&&placementAsset(s,selected.single)?['kind']=='video')...[
         const Text('中間フレーム生成（元素材から別素材を作成）'),
         const Text('暫定CPU動き補償。元クリップは変更しません。生成素材を置き直し、既存の速度編集でスローモーションにできます。DD-FG／ZeroFGは未接続です。'),
-        if(platform.mediaFfmpegCandidates().isNotEmpty)Wrap(spacing:6,children:[for(final fps in interpolationFps468)TextButton(onPressed:s.writable&&s.poolActions?.importActive!=true&&s.poolActions?.interpolateVideo468!=null?()async{final asset=placementAsset(s,selected.single)!;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('$fps fps の補間素材を生成'),content:const Text('元動画全体をCPUで補間します。処理時間と保存容量が増える場合があります。元素材・元クリップは保持します。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('生成'))]));if(ok==true&&context.mounted){final current=DockServices.of(context);if(current.snapshot['revision']==s.snapshot['revision']&&current.writable)current.poolActions?.interpolateVideo468?.call(asset,fps);}}:null,child:Text('$fps fps'))])else const Text('このOSの補間バックエンドは未接続です。'),
+        if(platform.mediaFfmpegCandidates().isNotEmpty)Wrap(spacing:6,children:[for(final fps in interpolationFps468)TextButton(onPressed:s.writable&&s.poolActions?.importActive!=true&&s.poolActions?.interpolateVideo468!=null?()async{final asset=placementAsset(s,selected.single)!;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsFormat822(context,'format.5f0c1334304afe46',{'v1': (fps).toString()})),content:const Text('元動画全体をCPUで補間します。処理時間と保存容量が増える場合があります。元素材・元クリップは保持します。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('生成'))]));if(ok==true&&context.mounted){final current=DockServices.of(context);if(current.snapshot['revision']==s.snapshot['revision']&&current.writable)current.poolActions?.interpolateVideo468?.call(asset,fps);}}:null,child:Text('$fps fps'))])else const Text('このOSの補間バックエンドは未接続です。'),
       ],
       if(selected.length>32)const Text('先頭32件を表示'),
       if(selected.isNotEmpty&&s.openDock!=null)TextButton.icon(onPressed:()=>s.openDock!('素材・姿勢編集'),icon:const Icon(Icons.transform),label:const Text('素材・姿勢を編集')),

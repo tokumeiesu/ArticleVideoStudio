@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'speech_install_readiness949.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -25,7 +26,7 @@ Future<bool> aivisInstallPresent()async{
 Future<bool> setupAivisRuntime(BuildContext context)async{
   final rid=platform.environmentLlamaRid;if(rid==null)return false;
   try{return await environmentTasks.run<bool>(aivisEnvironment,(report)async{
-    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('AivisSpeech の導入・検査'),content:const SingleChildScrollView(child:SelectableText('公式固定版 AivisSpeech Engine 1.2.0 の全分割配布物を取得・照合して、AVS管理のデータ領域へ導入します。初期音源を取得する場合があります。利用条件 https://aivis-project.com/terms/ と音源の利用条件を確認してください。導入時と読み上げ制作時にのみAVS管理下でエンジンを起動します。導入時は短い合成を検査します。導入後に読み上げ・会話制作で利用できます。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+    final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('AivisSpeech の導入・検査'),content:const SingleChildScrollView(child:SelectableText('公式固定版 AivisSpeech Engine 1.2.0 の全分割配布物を取得・照合して、AVS管理のデータ領域へ導入します。初期音源を取得する場合があります。利用条件 https://aivis-project.com/terms/ と音源の利用条件を確認してください。導入時と読み上げ制作時にのみAVS管理下でエンジンを起動します。導入時は短い合成を検査します。導入後に読み上げ・会話制作で利用できます。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
     if(yes!=true||!context.mounted)return null;
     final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
     claimAivis();ExclusiveInferenceLease? memory;RandomAccessFile? lease;var locked=false;Directory? temp;

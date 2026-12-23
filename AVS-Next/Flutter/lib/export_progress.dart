@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'export_delivery946.dart';
 import 'dart:async';
 import 'dart:io';
@@ -75,10 +76,10 @@ class _ExportProgressState extends State<ExportProgress> {
             try{final ok=await savePublishedExport946(path);if(mounted)setState(()=>saveNotice946=ok?'選んだ場所に保存しました':'保存をキャンセルしました');}
             catch(e){if(mounted)setState(()=>saveNotice946='保存できませんでした。AVS内のファイルは保持しています。$e');}
             finally{if(mounted)setState(()=>saving946=false);}
-          },label:Text('保存先を選ぶ：${File(path).uri.pathSegments.last}')),
+          },label:Text(avsFormat822(context,'format.f52bde8a6bc91743',{'v1': (File(path).uri.pathSegments.last).toString()}))),
         if(saveNotice946.isNotEmpty)Text(saveNotice946),
       ],
     ]))),
-    actions:[if(finished)TextButton(onPressed:saving946?null:()=>Navigator.pop(context),child:const Text('閉じる'))else TextButton(onPressed:cancelled?null:cancel,child:const Text('中止'))],
+    actions:[if(finished)TextButton(onPressed:saving946?null:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))else TextButton(onPressed:cancelled?null:cancel,child: Text(avsMessage822(context,'gui.b9aa4cadbc48762e')))],
   ));
 }

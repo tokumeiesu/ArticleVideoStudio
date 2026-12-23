@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 
 import 'digest_sidecar919.dart';
@@ -34,7 +35,7 @@ class DigestSidecarControl919 extends StatelessWidget{
        for(final (i,cue) in data.cues.take(2).indexed)
          Text('${time(cue.start)} ～ ${time(cue.end)}　${cue.text}',
            key:ValueKey('digest-sidecars-919-cue-$i'),maxLines:1,overflow:TextOverflow.ellipsis),
-       if(cueCount>2)Text('ほか ${cueCount-2} 件'),
+       if(cueCount>2)Text(avsFormat822(context,'format.b38dea054a577f89',{'v1': (cueCount - 2).toString()})),
      ],
      CheckboxListTile(key:const ValueKey('digest-sidecars-919-chapters'),contentPadding:EdgeInsets.zero,
        controlAffinity:ListTileControlAffinity.leading,
@@ -46,7 +47,7 @@ class DigestSidecarControl919 extends StatelessWidget{
        for(final (i,chapter) in data.chapters.take(2).indexed)
          Text('${time(chapter.tick)}　${chapter.title}',
            key:ValueKey('digest-sidecars-919-chapter-$i'),maxLines:1,overflow:TextOverflow.ellipsis),
-       if(chapterCount>2)Text('ほか ${chapterCount-2} 件'),
+       if(chapterCount>2)Text(avsFormat822(context,'format.b38dea054a577f89',{'v1': (chapterCount - 2).toString()})),
      ],
    ]);
  }

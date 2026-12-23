@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'environment_transfer_recovery.dart';
 import 'inference_memory.dart';
 import 'voice_score295.dart';
@@ -135,7 +136,7 @@ Future<bool> installBundledPack433(int pack)async{
 Future<bool> setupBundledVoice(BuildContext context,{bool approvedWithAivisModel=false})async{
  if(!bundledVoiceAvailable)return false;
  try{return await environmentTasks.run<bool>(bundledVoiceEnvironment,(report)async{
-  final approved=approvedWithAivisModel||(await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('VOICEVOX CORE・音源導入'),content:const Text('同梱CORE 0.16.4・Open JTalk辞書を検査し、公式0.vvmを取得します。利用条件 https://voicevox.hiroshiba.jp/term/ と https://github.com/VOICEVOX/voicevox_vvm/releases/tag/0.16.4 を確認してください。合成中断は現在のネイティブ合成終了後に反映します。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))])))==true;
+  final approved=approvedWithAivisModel||(await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('VOICEVOX CORE・音源導入'),content:const Text('同梱CORE 0.16.4・Open JTalk辞書を検査し、公式0.vvmを取得します。利用条件 https://voicevox.hiroshiba.jp/term/ と https://github.com/VOICEVOX/voicevox_vvm/releases/tag/0.16.4 を確認してください。合成中断は現在のネイティブ合成終了後に反映します。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))])))==true;
   if(!approved||!context.mounted)return null;if(_busy)throw StateError('VOICEVOX処理中');_busy=true;final cancel=BundledVoiceCancel();File? pending;environmentTasks.setCancellation(bundledVoiceEnvironment,cancel.stop);
   try{report('同梱辞書の準備・整合性検査');final dict=await platform.prepareBundledVoiceDictionary();cancel.check();final root=await _root();await root.create(recursive:true);final model=await _fetch(root,cancel,report);report('ずんだもん・四国めたん合成検査');for(final style in [2,3]){await _run(dict,model,'synthesize',style,'こんにちは。',1,1,cancel);}if(!await _valid(model))throw StateError('音源改変');cancel.check();environmentTasks.setCancellation(bundledVoiceEnvironment,null);pending=File('${root.path}/.ready-${DateTime.now().microsecondsSinceEpoch}.tmp');await pending.writeAsString(_sha,flush:true);await pending.rename('${root.path}/ready.txt');return true;
   }catch(_){if(cancel.cancelled)return null;rethrow;}finally{environmentTasks.setCancellation(bundledVoiceEnvironment,null);try{if(pending!=null&&await pending.exists())await pending.delete();}finally{_busy=false;}}

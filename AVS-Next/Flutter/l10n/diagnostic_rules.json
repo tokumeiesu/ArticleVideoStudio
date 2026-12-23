@@ -1,0 +1,23 @@
+{
+  "exact": {
+    "0秒以上、開始より後で最大300秒の区間と名前を指定してください": "diagnostic.workspace.motionRange",
+    "フォルダーを指定してください": "diagnostic.workspace.folderRequired",
+    "フォルダー状態が変わりました": "diagnostic.workspace.folderChanged",
+    "ワークスペースは最大40件です": "diagnostic.workspace.limit",
+    "台本または会話が変わりました": "diagnostic.ai.dialogueChanged",
+    "対象や配置が変わったため案を破棄しました": "diagnostic.ai.planDiscarded",
+    "最新の配置が破損したため、以前の有効な配置を復元しました": "diagnostic.workspace.recoveredLayout",
+    "有効なマーカー時刻（秒）を入力してください。": "diagnostic.workspace.markerTime",
+    "移動先フォルダーの長さが不足しています": "diagnostic.workspace.destinationShort",
+    "編集状態が変わりました": "diagnostic.ai.editChanged",
+    "選択・時間・編集履歴が変わりました": "diagnostic.ai.selectionChanged"
+  },
+  "prefix": {
+    "シーン初期化: ": "diagnostic.workspace.init",
+    "プロジェクトの自動保存に失敗: ": "diagnostic.workspace.autosave",
+    "ユーザー配置の保存に失敗: ": "diagnostic.workspace.saveLayout",
+    "ユーザー配置の復元に失敗（初期配置を使用）: ": "diagnostic.workspace.restore",
+    "一時ファイルの削除: ": "diagnostic.workspace.cleanup",
+    "編集は確定済みですが表示更新に失敗: ": "diagnostic.workspace.refresh"
+  }
+}

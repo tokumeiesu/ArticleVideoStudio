@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -154,11 +155,11 @@ class _PhotoGraphicDialogState930 extends State<_PhotoGraphicDialog930>{
      ],
     ]),
    ],
-   TextButton.icon(icon:Icon(Icons.square,color:Color(g.color)),label:const Text('色'),onPressed:()async{
+   TextButton.icon(icon:Icon(Icons.square,color:Color(g.color)),label: Text(avsMessage822(context,'gui.ffee4722a5be22c8')),onPressed:()async{
      final col=await showColorCircle(context,Color(g.color));if(mounted&&col!=null)setState(()=>g=g.change(color:col.toARGB32()));
    }),
   ]))),
-  actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
+  actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
    FilledButton(onPressed:g.valid?()=>Navigator.pop(context,g):null,child:const Text('レイヤーに反映'))],
  );
 }

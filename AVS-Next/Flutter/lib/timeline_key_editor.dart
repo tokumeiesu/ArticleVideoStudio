@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 
@@ -48,7 +49,7 @@ class _TimelineChannelMarkerState extends State<TimelineChannelMarker>{
   if(!mounted||picked==null)return;
   if(keyEaseLabels.containsKey(picked)){ease(picked);return;}
   final text=TextEditingController(text:(at/rate).toStringAsFixed(3));
-  final result=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:Text(picked=='copy'?'キーの複製':'キーの移動'),content:TextField(controller:text,autofocus:true,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'移動先（秒）'),onSubmitted:(_){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());}),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),FilledButton(onPressed:(){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());},child:const Text('確定'))]));
+  final result=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:Text(picked=='copy'?'キーの複製':'キーの移動'),content:TextField(controller:text,autofocus:true,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'移動先（秒）'),onSubmitted:(_){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());}),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:(){final t=double.tryParse(text.text);if(t!=null&&t.isFinite&&t>=0&&t*rate<=3600000000)Navigator.pop(ctx,(t*rate).round());},child:const Text('確定'))]));
   text.dispose();if(mounted&&result!=null)move(result,picked=='copy');
  }
  @override Widget build(BuildContext context)=>GestureDetector(behavior:HitTestBehavior.opaque,onTap:widget.onSeek,onSecondaryTap:widget.editable?menu:null,onLongPress:widget.editable?menu:null,

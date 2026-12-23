@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,7 +27,7 @@ Future<String> _run(String exe,List<String> args,Duration timeout,{bool strictOu
 Future<String> desktopCudaInventory545(String exe,String script)async=>_run(exe,['-I','-S','-B',script,'--cuda-inventory545'],const Duration(seconds:15));
 Future<String> desktopGraphicsInventory546(String exe,String script,String root,String rid,String backend)async=>_run(exe,['-I','-S','-B',script,'--graphics-inventory546',root,rid,backend],const Duration(seconds:20));
 Future<String> verifyDesktopPython(String exe)async=>parseDesktopPythonProbe(await _run(exe,['-I','-S','-B','-c',desktopPythonProbe],const Duration(seconds:20)));
-Future<bool> _approve(BuildContext context,String title,String text)async=>await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(title),content:SingleChildScrollView(child:SelectableText(text)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認・実行'))]))??false;
+Future<bool> _approve(BuildContext context,String title,String text)async=>await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:Text(title),content:SingleChildScrollView(child:SelectableText(text)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認・実行'))]))??false;
 
 /// Caller owns the common setup gate. Never nest EnvironmentTasks.run.
 Future<String?> resolveDesktopPython(BuildContext context,void Function(String) report)async{

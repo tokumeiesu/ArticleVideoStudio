@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -83,6 +84,6 @@ Future<void> saveJizuraMp4939(BuildContext context,JizuraExport939 plan)async{
    if(!await File('${dir.path}/JIZURA.mp4').exists()&&await dir.list().isEmpty)await dir.delete();
   }
  }catch(e){
-  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('JIZURA MP4を書き出せませんでした: $e')));
+  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.543f073dc839a6dd',{'v1': (e).toString()}))));
  }
 }

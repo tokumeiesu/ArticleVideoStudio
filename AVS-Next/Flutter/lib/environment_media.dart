@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -26,7 +27,7 @@ Future<bool> setupMediaTools(BuildContext context)async{
     if(platform.mediaFfmpegCandidates().isEmpty)throw UnsupportedError('このOSは標準メディアアダプターを使用します');
     try{return await verifyMediaTools();}catch(_){/* approved setup below */}
     final plan=platform.environmentMediaInstallCommand();if(plan==null)throw UnsupportedError('利用できるOSパッケージ管理ツールがありません');if(!context.mounted)return null;
-    final approved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('FFmpeg・FFprobe導入'),content:SingleChildScrollView(child:Text('OSのパッケージ管理を使用します。アプリ外のシステム環境が変更されることがあります。OSの権限・利用条件の確認が必要な場合は承認してください。\n\n${plan.join(' ')}')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+    final approved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('FFmpeg・FFprobe導入'),content:SingleChildScrollView(child:Text('OSのパッケージ管理を使用します。アプリ外のシステム環境が変更されることがあります。OSの権限・利用条件の確認が必要な場合は承認してください。\n\n${plan.join(' ')}')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
     if(approved!=true)return null;report('OSパッケージ管理で導入中');await _execute(plan.first,plan.sublist(1),timeout:const Duration(minutes:20));report('FFmpeg・FFprobe実行検査');return await verifyMediaTools();
-  });return result!=null;}catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('メディア環境: $e')));return false;}
+  });return result!=null;}catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.766ca224d1d3c34d',{'v1': (e).toString()}))));return false;}
 }

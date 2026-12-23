@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -14,7 +15,7 @@ const llamaEnvironment='runtime.llama';
 Future<bool> setupLlamaRuntime(BuildContext context)async{
   final rid=platform.environmentLlamaRid;if(rid==null)return false;
   try{return await environmentTasks.run<bool>(llamaEnvironment,(report)async{
-    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('llama.cpp ランタイム導入'),content:Text('Avalonia版の固定公式配布物 b12708（$rid）をAVSのデータ領域に導入します。SHA-256照合後に展開し、--versionを検査します。モデルは設定画面の内蔵LLMモデルから導入します。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
+    final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(title:const Text('llama.cpp ランタイム導入'),content:Text(avsFormat822(context,'format.537a59e62fc2321a',{'v1': (rid).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('承認して導入'))]));
     if(approved!=true||!context.mounted)return null;
     final python=await resolveDesktopPython(context,report);if(python==null||!context.mounted)return null;
     final source=await rootBundle.loadString('assets/environment/llama_install.py');

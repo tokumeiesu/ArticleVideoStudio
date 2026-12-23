@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -83,7 +84,7 @@ class DawInstrumentPreview {
 Future<void> showDawInstrumentPreview(BuildContext context,DawInstrumentPreview preview,String label)async{
   final lifecycle=AppLifecycleListener(onInactive:preview.releaseAll,onPause:preview.releaseAll);
   try{await showDialog<void>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(
-    title:Text('楽器リアルタイム試聴 · $label'),
+    title:Text(avsFormat822(context,'format.d45acce1496a5aff',{'v1': (label).toString()})),
     content:SizedBox(width:480,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       const Text('48 kHzステレオ・独立試聴。タイムラインや書き出しには反映しません。'),
       ValueListenableBuilder<String>(valueListenable:preview.status,builder:(_,value,__)=>SelectableText(value)),

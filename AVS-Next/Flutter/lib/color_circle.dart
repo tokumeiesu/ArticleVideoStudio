@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -55,7 +56,7 @@ class _ColorCircleDialogState extends State<_ColorCircleDialog> {
             min: 0, max: channel == '色相' ? 360.0 : 1.0,
             value: channel == '色相' ? hsv.hue : channel == '彩度' ? hsv.saturation : hsv.value,
             onChanged: (v) => setState(() => hsv = channel == '色相' ? hsv.withHue(v % 360) : channel == '彩度' ? hsv.withSaturation(v) : hsv.withValue(v))))]),
-      ]))), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('キャンセル')),
+      ]))), actions: [TextButton(onPressed: () => Navigator.pop(context), child:  Text(avsMessage822(context,'gui.3672b0b92134a106'))),
         FilledButton(onPressed: () => Navigator.pop(context, color), child: const Text('確定'))]);
   }
 }

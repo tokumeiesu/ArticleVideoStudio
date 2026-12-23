@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ const voicePacks433=<int,String>{
 Future<bool> installVoicePack433(BuildContext context,int number)async{
  if(!voicePacks433.containsKey(number)||(platform.environmentLlamaRid==null&&!bundledVoiceAvailable))return false;
  if(!context.mounted)return false;
- final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(voicePacks433[number]!),content:const Text('公式VOICEVOX 0.16.4 音源を取得し、SHA-256・実合成を検査します。エンジンが未導入の場合はこの後に準備します。導入後は一覧から話者・スタイルを選べます。利用条件 https://voicevox.hiroshiba.jp/term/ を確認してください。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して取得'))]));
+ final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(voicePacks433[number]!),content:const Text('公式VOICEVOX 0.16.4 音源を取得し、SHA-256・実合成を検査します。エンジンが未導入の場合はこの後に準備します。導入後は一覧から話者・スタイルを選べます。利用条件 https://voicevox.hiroshiba.jp/term/ を確認してください。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して取得'))]));
  if(ok!=true||!context.mounted)return false;
  if(!await voicevoxInstallPresent()){if(!context.mounted||!await setupSpeechRuntime(context,voicevoxEnvironment))return false;}
  if(!context.mounted)return false;
@@ -94,7 +95,7 @@ class _VoicePackCatalog433State extends State<VoicePackCatalog433>{
  late Future<Set<int>> receipts;
  @override void initState(){super.initState();receipts=voicePackReceipts437();}
  void refresh(){if(mounted)setState(()=>receipts=voicePackReceipts437());}
- @override Widget build(BuildContext context)=>ListenableBuilder(listenable:environmentTasks,builder:(context,_)=>FutureBuilder<Set<int>>(future:receipts,builder:(context,snapshot){final recorded=snapshot.data??const <int>{};return ExpansionTile(title:Text('公式音源パック（0.16.4）・導入記録 ${recorded.length}/25'),children:[TextButton.icon(onPressed:refresh,icon:const Icon(Icons.refresh),label:const Text('導入記録を更新')),if(snapshot.connectionState==ConnectionState.waiting)const LinearProgressIndicator(),for(final e in voicePacks433.entries.where((e)=>e.value.toLowerCase().contains(widget.query.toLowerCase())))_row(context,e.key,e.value,recorded.contains(e.key))]);}));
+ @override Widget build(BuildContext context)=>ListenableBuilder(listenable:environmentTasks,builder:(context,_)=>FutureBuilder<Set<int>>(future:receipts,builder:(context,snapshot){final recorded=snapshot.data??const <int>{};return ExpansionTile(title:Text(avsFormat822(context,'format.9226054e4b56cc43',{'v1': (recorded.length).toString()})),children:[TextButton.icon(onPressed:refresh,icon:const Icon(Icons.refresh),label:const Text('導入記録を更新')),if(snapshot.connectionState==ConnectionState.waiting)const LinearProgressIndicator(),for(final e in voicePacks433.entries.where((e)=>e.value.toLowerCase().contains(widget.query.toLowerCase())))_row(context,e.key,e.value,recorded.contains(e.key))]);}));
  Widget _row(BuildContext context,int n,String name,bool recorded){final state=environmentTasks.state('voicevox.pack.$n'),match=RegExp(r'(\d+(?:\.\d+)?)%').firstMatch(state?.message??''),progress=match==null?null:(double.parse(match[1]!)/100).clamp(0.0,1.0).toDouble();final active=state?.active==true;
  return Card(clipBehavior:Clip.antiAlias,child:Stack(children:[if(active&&progress!=null)Positioned.fill(child:FractionallySizedBox(alignment:Alignment.centerLeft,widthFactor:progress,child:ColoredBox(color:Theme.of(context).colorScheme.primaryContainer))),ListTile(title:Text(name),subtitle:Text(active||state?.phase==EnvironmentPhase.failed?state!.message:recorded?'導入記録あり・実行時に再検査':'$n.vvm / 公式音源'),trailing:active?Text(progress==null?'検査中':'${(progress*100).round()}%'):Icon(recorded?Icons.check:Icons.download_outlined),onTap:widget.enabled&&environmentTasks.active==null&&(platform.environmentLlamaRid!=null||bundledVoiceAvailable)?()async{if(await installVoicePack433(context,n)){refresh();await widget.onInstalled();}}:null)]));}
 }

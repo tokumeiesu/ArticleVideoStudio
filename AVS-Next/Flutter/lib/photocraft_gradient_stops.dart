@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'color_circle.dart';
@@ -61,7 +62,7 @@ class _PhotoGradientStopsEditorState extends State<PhotoGradientStopsEditor>{
     if(!widget.enabled)return;select(alpha,i);
     final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;
     final point=overlay.globalToLocal(p);
-    final action=await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(point.dx,point.dy,1,1),overlay.size),items:[if(!alpha)const PopupMenuItem(value:'color',child:Text('カラー…')),PopupMenuItem(value:'delete',enabled:row(alpha).length>2&&(!widget.colorOnly||i>0&&i<row(alpha).length-1),child:const Text('削除'))]);
+    final action=await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(point.dx,point.dy,1,1),overlay.size),items:[if(!alpha)const PopupMenuItem(value:'color',child:Text('カラー…')),PopupMenuItem(value:'delete',enabled:row(alpha).length>2&&(!widget.colorOnly||i>0&&i<row(alpha).length-1),child: Text(avsMessage822(context,'gui.8deafb711f09a3a2')))]);
     if(!mounted)return;if(action=='color'){await editColor(i);}else if(action=='delete'){remove(alpha,i);}
   }
   void cancelDrag(){final c=dragBeforeColors,a=dragBeforeOpacity;dragBeforeColors=null;dragBeforeOpacity=null;if(c!=null&&a!=null&&widget.enabled)widget.onChanged(c,a);}
@@ -86,9 +87,9 @@ class _PhotoGradientStopsEditorState extends State<PhotoGradientStopsEditor>{
         ],
       ]));}),
       Row(children:[Expanded(child:Text(opacity?'不透明度ストップ':'カラーストップ')),IconButton(tooltip:'ストップを削除',onPressed:widget.enabled&&values.length>2&&(!widget.colorOnly||i>0&&i<values.length-1)?()=>remove(opacity,i):null,icon:const Icon(Icons.delete_outline))]),
-      Text('位置 ${(v[0]*100).toStringAsFixed(1)}%'),Slider(value:v[0],onChanged:widget.enabled&&(!widget.colorOnly||i>0&&i<values.length-1)?(x)=>move(opacity,i,x):null),
-      if(!widget.colorOnly&&i<values.length-1)...[Row(children:[Expanded(child:Text('中間点 ${(PhotoGradientRamp.midpoint(v)*100).round()}%')),TextButton(onPressed:widget.enabled?()=>setMidpoint(opacity,i,.5):null,child:const Text('50%'))]),Slider(key:const ValueKey('gradient-midpoint'),min:.01,max:.99,value:PhotoGradientRamp.midpoint(v),onChanged:widget.enabled?(x)=>setMidpoint(opacity,i,x):null)],
-      if(opacity)...[Text('不透明度 ${(v[1]*100).round()}%'),Slider(value:v[1],onChanged:widget.enabled?(x)=>setValue(true,i,x):null)]else OutlinedButton.icon(onPressed:widget.enabled?()=>editColor(i):null,icon:Container(width:20,height:18,color:Color(0xff000000|v[1].toInt())),label:Text('#${v[1].toInt().toRadixString(16).padLeft(6,'0').toUpperCase()}')),
+      Text(avsFormat822(context,'format.4508f5f7e3a05f5d',{'v1': ((v[0] * 100).toStringAsFixed(1)).toString()})),Slider(value:v[0],onChanged:widget.enabled&&(!widget.colorOnly||i>0&&i<values.length-1)?(x)=>move(opacity,i,x):null),
+      if(!widget.colorOnly&&i<values.length-1)...[Row(children:[Expanded(child:Text(avsFormat822(context,'format.cf6d6790808a74b5',{'v1': ((PhotoGradientRamp.midpoint(v) * 100).round()).toString()}))),TextButton(onPressed:widget.enabled?()=>setMidpoint(opacity,i,.5):null,child:const Text('50%'))]),Slider(key:const ValueKey('gradient-midpoint'),min:.01,max:.99,value:PhotoGradientRamp.midpoint(v),onChanged:widget.enabled?(x)=>setMidpoint(opacity,i,x):null)],
+      if(opacity)...[Text(avsFormat822(context,'format.bc82e2b0f3f6ed18',{'v1': ((v[1] * 100).round()).toString()})),Slider(value:v[1],onChanged:widget.enabled?(x)=>setValue(true,i,x):null)]else OutlinedButton.icon(onPressed:widget.enabled?()=>editColor(i):null,icon:Container(width:20,height:18,color:Color(0xff000000|v[1].toInt())),label:Text('#${v[1].toInt().toRadixString(16).padLeft(6,'0').toUpperCase()}')),
       Text(widget.colorOnly?'色ストップ（最大5点）。端点の位置は固定。空白をクリック／タップして追加、ドラッグで移動、右クリック／長押しで削除。':'上段：不透明度、下段：色。空白をクリック／タップして追加、ドラッグで移動、右クリック／長押しで削除。',style:const TextStyle(fontSize:11)),
     ]);
   }

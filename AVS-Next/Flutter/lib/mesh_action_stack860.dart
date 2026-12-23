@@ -103,7 +103,7 @@ class _BoneStackEditorState860 extends State<BoneStackEditor860>{
       for(var i=0;i<layers.length;i++)Card(child:ListTile(
         leading:IconButton(tooltip:'ミュート',icon:Icon(layers[i].muted?Icons.volume_off:Icons.volume_up),onPressed:()=>setState(()=>layers[i]=layers[i].edit(muted:!layers[i].muted))),
         title:Text(layers[i].strip.name),
-        subtitle:Text('${(layers[i].strip.offsetUs/1000000).toStringAsFixed(3)} 秒開始・${layers[i].influence}%'),
+        subtitle:Text(avsFormat822(context,'format.d41dd327810ca8cf',{'v1': ((layers[i].strip.offsetUs / 1000000).toStringAsFixed(3)).toString(), 'v2': (layers[i].influence).toString()})),
         onTap:()=>open(layers[i],i),
         trailing:PopupMenuButton<String>(
             key:ValueKey('action-share861-$i'),tooltip:'アクションを再利用',

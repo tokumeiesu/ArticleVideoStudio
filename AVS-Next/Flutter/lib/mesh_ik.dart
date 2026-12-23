@@ -88,7 +88,7 @@ class _MeshIkDialogState extends State<_MeshIkDialog>{
     coordinates('IKターゲット（モデル座標）',target),
     CheckboxListTile(contentPadding:EdgeInsets.zero,value:explicitPole,onChanged:(v)=>setState((){explicitPole=v!;invalidate();}),title:const Text('ポールターゲットを指定')),
     if(explicitPole)coordinates('ポール（モデル座標）',pole),
-    Text('曲げ角度 ${limits.start.round()}° – ${limits.end.round()}°（0°は伸び切り）'),
+    Text(avsFormat822(context,'format.9591557718953429',{'v1': (limits.start.round()).toString(), 'v2': (limits.end.round()).toString()})),
     RangeSlider(min:0,max:180,divisions:180,values:limits,onChanged:(v)=>setState((){limits=v;invalidate();})),
     Wrap(spacing:8,children:[OutlinedButton(onPressed:()=>setState(resetTargets),child:const Text('現在位置に戻す')),FilledButton(onPressed:solve,child:const Text('IK計算・プレビュー'))]),
     if(result!=null)Text('${result!.reached?'到達':'到達範囲・角度制限で補正'} / 残差 ${result!.residual.toStringAsFixed(5)} / 曲げ ${result!.flexion.toStringAsFixed(2)}°'),

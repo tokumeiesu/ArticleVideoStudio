@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -275,7 +276,7 @@ class SceneObjectTransformOverlayState extends State<SceneObjectTransformOverlay
           Text('${operation=='move'?'移動':operation=='rotate'?'回転':'拡縮'} $tag: $shape',style:const TextStyle(fontSize:11)),
           if(!panel&&!dragging)TextButton(key:const ValueKey('transform-numeric-resume847'),onPressed:numericPanel,child:const Text('数値・軸')),
           if(!dragging)TextButton(key:const ValueKey('transform-commit847'),onPressed:finish,child:const Text('確定')),
-          TextButton(key:const ValueKey('transform-cancel847'),onPressed:cancel,child:const Text('取消')),
+          TextButton(key:const ValueKey('transform-cancel847'),onPressed:cancel,child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
         ]),
         if(panel)Wrap(spacing:6,crossAxisAlignment:WrapCrossAlignment.center,children:[
           for(var i=0;i<3;i++)ChoiceChip(key:ValueKey('transform-axis-$i-847'),label:Text('XYZ'[i]),selected:axis==i,

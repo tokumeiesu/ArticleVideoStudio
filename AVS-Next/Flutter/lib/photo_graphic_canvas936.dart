@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -36,16 +37,16 @@ class _PhotoGraphicBar936State extends State<PhotoGraphicBar936>{
   return Focus(onKeyEvent:(_,e){if(e is KeyDownEvent&&e.logicalKey==LogicalKeyboardKey.escape&&!s.busy){s.end();return KeyEventResult.handled;}return KeyEventResult.ignored;},child:Material(color:Theme.of(context).colorScheme.surfaceContainerHigh,child:Wrap(spacing:7,crossAxisAlignment:WrapCrossAlignment.center,children:[
    Text(photoGraphicLabels930[g.kind]??g.kind),
    if(textTool)SizedBox(width:200,child:TextField(controller:text,enabled:!s.busy,maxLength:512,decoration:const InputDecoration(labelText:'テキスト',counterText:''),onChanged:(v)=>s.update(g.change(text:v)))),
-   IconButton(tooltip:'色',icon:Icon(Icons.circle,color:Color(g.color)),onPressed:s.busy?null:()async{final c=await showColorCircle(context,Color(g.color));if(c!=null&&mounted)s.update(s.g.change(color:c.toARGB32()));}),
+   IconButton(tooltip:avsMessage822(context,'gui.ffee4722a5be22c8'),icon:Icon(Icons.circle,color:Color(g.color)),onPressed:s.busy?null:()async{final c=await showColorCircle(context,Color(g.color));if(c!=null&&mounted)s.update(s.g.change(color:c.toARGB32()));}),
    SizedBox(width:145,child:Slider(min:textTool ? .01 : .001,max:textTool ? .5 : .1,value:textTool?g.size:g.stroke,label:textTool?'文字サイズ':'線幅',onChanged:s.busy?null:(v)=>s.update(textTool?g.change(size:v):g.change(stroke:v)))),
    if(!textTool)FilterChip(label:const Text('塗り'),selected:g.fill,onSelected:s.busy?null:(v)=>s.update(g.change(fill:v))),
    if(g.kind=='path')...[
-    FilterChip(label:const Text('閉じる'),selected:g.closed,onSelected:s.busy?null:(v)=>s.update(g.change(closed:v))),
+    FilterChip(label: Text(avsMessage822(context,'gui.603bc62f3f34e958')),selected:g.closed,onSelected:s.busy?null:(v)=>s.update(g.change(closed:v))),
     IconButton(tooltip:'アンカー移動',isSelected:s.movePoint,onPressed:s.busy?null:()=>setState(()=>s.movePoint=!s.movePoint),icon:const Icon(Icons.open_with)),
     IconButton(tooltip:'末尾のアンカーを削除',onPressed:s.busy||g.anchor.isEmpty?null:()=>s.update(g.change(anchor:g.anchor.take(g.anchor.length-1).toList())),icon:const Icon(Icons.backspace_outlined)),
    ],
    TextButton(onPressed:s.busy?null:s.end,child:const Text('キャンセル (Esc)')),
-   FilledButton.tonal(onPressed:s.busy||!g.valid?null:()=>unawaited(s.apply()),child:const Text('適用')),
+   FilledButton.tonal(onPressed:s.busy||!g.valid?null:()=>unawaited(s.apply()),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc'))),
    if(s.error.isNotEmpty)Text(s.error),
   ])));
  });

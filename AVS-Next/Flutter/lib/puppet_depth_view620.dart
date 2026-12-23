@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -151,7 +152,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
         if(error!=null)Text(error),
         if(values!=null)SizedBox(height:200,child:LayoutBuilder(builder:(ctx,c){final preview=PuppetDepthCage620(cage.points,cage.edges,values);final frame=PuppetDepthProjection620(yaw,pitch,Size(c.maxWidth,c.maxHeight),preview,1);return CustomPaint(painter:_DepthPainter620(preview,frame,values,anchors.toSet(),null,Theme.of(ctx).colorScheme,const [],null,null,Offset.zero),child:const SizedBox.expand());})),
         const Text('深度値へ焼き込みます。手続き的なDepth Opsは作成しません。',style:TextStyle(fontSize:11)),
-      ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('キャンセル')),FilledButton(onPressed:values==null?null:()=>Navigator.pop(ctx,values),child:const Text('適用'))]);
+      ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:values==null?null:()=>Navigator.pop(ctx,values),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
     }));
     if(!mounted||result==null)return;
     if(widget.revision!=revision||!widget.editable||widget.cage.points.length!=cage.points.length){widget.onError(StateError('深度編集対象が変更されました'));return;}
@@ -166,7 +167,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
       const Text('Depth / Adjust Vertex Depth',style:TextStyle(fontSize:12,fontWeight:FontWeight.w600)),
       for(final item in [('replace','選択',Icons.mouse),('add','追加',Icons.add),('remove','解除',Icons.remove)])IconButton(tooltip:item.$2,isSelected:mode==item.$1,onPressed:frozen!=null?null:()=>setState(()=>mode=item.$1),icon:Icon(item.$3,size:17)),
       IconButton(tooltip:'全選択',onPressed:frozen!=null?null:()=>setState(()=>selected.addAll(List<int>.generate(widget.cage.points.length,(i)=>i))),icon:const Icon(Icons.select_all,size:17)),
-      IconButton(tooltip:'選択解除',onPressed:frozen!=null?null:()=>setState(selected.clear),icon:const Icon(Icons.deselect,size:17)),
+      IconButton(tooltip:avsMessage822(context,'gui.41295add2251f9ec'),onPressed:frozen!=null?null:()=>setState(selected.clear),icon:const Icon(Icons.deselect,size:17)),
       IconButton(tooltip:'Depth Ring / Bake (2 points)',icon:const Icon(Icons.circle_outlined,size:17),onPressed:widget.editable&&selected.length==2&&frozen==null?()=>depthOperation621(true):null),
       IconButton(tooltip:'Flatten Depth Plane / Bake (1 point)',icon:const Icon(Icons.crop_square,size:17),onPressed:widget.editable&&selected.length==1&&frozen==null?()=>depthOperation621(false):null),
       TextButton(onPressed:widget.editable&&selected.isNotEmpty&&frozen==null?(){final v=List<double>.of(widget.cage.depths);for(final i in selected){v[i]=0;}if(selected.any((i)=>widget.cage.depths[i]!=0))commit(v);}:null,child:const Text('Reset selected Z')),

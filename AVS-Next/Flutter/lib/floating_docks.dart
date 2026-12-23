@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -111,7 +112,7 @@ class DockThemeStrip extends StatelessWidget {
         )),
         if(hidden.isNotEmpty)Expanded(child:Semantics(
           button:true,selected:hidden.contains(active),label:'その他のドック',
-          child:PopupMenuButton<String>(key:const ValueKey('dock-tab-overflow'),tooltip:'その他のドック (${hidden.length})',
+          child:PopupMenuButton<String>(key:const ValueKey('dock-tab-overflow'),tooltip:avsFormat822(context,'format.758f28d568d4c4d7',{'v1': (hidden.length).toString()}),
             onSelected:onActivate,itemBuilder:(_)=>[for(final name in hidden)CheckedPopupMenuItem<String>(value:name,checked:name==active,child:Text(_DockTitles.label(context,name)))],
             child:marker(hidden.contains(active),overflow:true)),
         )),

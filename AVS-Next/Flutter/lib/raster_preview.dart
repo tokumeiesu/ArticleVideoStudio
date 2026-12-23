@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'material_context_menu.dart';
 import 'dart:io';
 import 'dart:convert';
@@ -85,7 +86,7 @@ class _RasterPreviewState extends State<RasterPreview>{
     final gpuLayers=[for(final v in shown)if(v['id']==_id&&_pending!=null){...v,'transform':_pending!}else v];
     final sizes=_hitSizes;final selected=_selected;final size=selected==null?null:sizes[selected['path']];
     return Column(children:[
-      if(widget.showDebugControls&&(unsupported>0||supported.length>32)) Text('部分表示：未対応素材 $unsupported 件 / 表示上限32素材',style:Theme.of(context).textTheme.bodySmall),
+      if(widget.showDebugControls&&(unsupported>0||supported.length>32)) Text(avsFormat822(context,'format.2081f791137560b0',{'v1': (unsupported).toString()}),style:Theme.of(context).textTheme.bodySmall),
       Expanded(child:LayoutBuilder(builder:(context,c){
         final viewport=Size(c.maxWidth,c.maxHeight);
         return ColoredBox(color:Colors.black,child:Stack(fit:StackFit.expand,children:[
@@ -98,7 +99,7 @@ class _RasterPreviewState extends State<RasterPreview>{
           if(!widget.playing)for(final v in shown)if(widget.selectionIds.contains(v['id'])&&v['id']!=selected?['id']&&sizes[v['path']]!=null)Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:_Outline(PreviewGeometry(viewport,sizes[v['path']]!,v['transform'] as Json),handles:false)))),
           if(widget.rangeMode&&widget.onSelectRange!=null&&!widget.playing)Positioned.fill(child:GestureDetector(behavior:HitTestBehavior.opaque,dragStartBehavior:DragStartBehavior.down,onSecondaryTapUp:(d)=>openPlacementMenu(d.localPosition,d.globalPosition,viewport,shown,sizes),onTapUp:(d)=>widget.onSelect?.call(PreviewGeometry.topmost(shown,sizes,viewport,d.localPosition)),onPanStart:(d)=>setState((){rangeStart=d.localPosition;rangeRevision=widget.revision;marquee=Rect.fromPoints(d.localPosition,d.localPosition);}),onPanUpdate:(d){final p=rangeStart;if(p!=null)setState(()=>marquee=Rect.fromPoints(p,Offset(d.localPosition.dx.clamp(0.0,viewport.width).toDouble(),d.localPosition.dy.clamp(0.0,viewport.height).toDouble())));},onPanEnd:(_){final r=marquee;setState((){rangeStart=null;marquee=null;});if(r!=null&&rangeRevision==widget.revision)widget.onSelectRange?.call(previewRange583(shown,sizes,viewport,r));},onPanCancel:()=>setState((){rangeStart=null;marquee=null;}))),
           if(marquee!=null)Positioned.fromRect(rect:marquee!,child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:Colors.amber.withOpacity(.14),border:Border.all(color:Colors.amber))))),
-          if(!widget.showDebugControls&&(unsupported>0||supported.length>32)) Positioned(top:4,right:4,child:IgnorePointer(child:Text('部分表示：未対応 $unsupported 件 / 上限32素材',style:const TextStyle(color:Colors.white,backgroundColor:Colors.black54,fontSize:10)))),
+          if(!widget.showDebugControls&&(unsupported>0||supported.length>32)) Positioned(top:4,right:4,child:IgnorePointer(child:Text(avsFormat822(context,'format.1d74d60329264e4f',{'v1': (unsupported).toString()}),style:const TextStyle(color:Colors.white,backgroundColor:Colors.black54,fontSize:10)))),
           if(widget.showDebugControls&&gpuLayers.isNotEmpty) Positioned(right:6,top:6,child:Row(mainAxisSize:MainAxisSize.min,children:[FilterChip(label:Text(hasVideo?'GPU・AVI':hasMesh?'GPU・3D':hasVector?'GPU・Vector':hasBlend?'GPU・合成':'GPU'),selected:gpu,onSelected:!requiresGpu&&_pending==null?(v){if(widget.onPreferGpuChanged!=null){widget.onPreferGpuChanged!(v);}else{setState(()=>_gpuEnabled=v);}}:null),if(!gpu) IconButton.filledTonal(tooltip:'GPUフレーム試験',onPressed:_pending==null?()=>showGpuFrame(context,gpuLayers,viewport):null,icon:const Icon(Icons.science_outlined))])),
         ]));
       })),
@@ -122,7 +123,7 @@ class _RasterPreviewState extends State<RasterPreview>{
     final t=image['id']==_id&&_pending!=null?_pending!:image['transform'] as Json;
     double v(String key)=>(t[key] as num).toDouble();
     final Widget picture=image['kind']=='vector'?SlideVector939(key:ValueKey(image['path']),path:image['path'] as String):Image.file(File(image['path'] as String),fit:BoxFit.contain,alignment:Alignment.center,
-      errorBuilder:(context,error,stack)=>Center(child:Text('画像を開けません: ${image['name']}',style:const TextStyle(color:Colors.white))));
+      errorBuilder:(context,error,stack)=>Center(child:Text(avsFormat822(context,'format.7648cdc778a3ba48',{'v1': (image['name']).toString()}),style:const TextStyle(color:Colors.white))));
     return ClipRect(key:ValueKey(image['id']),child:Opacity(opacity:v('opacity'),child:Transform.translate(offset:Offset(c.maxWidth*v('x'),c.maxHeight*v('y')),child:Transform.rotate(angle:v('rotation')*math.pi/180,child:Transform.scale(scaleX:((t['scale_x']??t['scale']) as num).toDouble(),scaleY:((t['scale_y']??t['scale']) as num).toDouble(),child:picture)))));
   }
 }

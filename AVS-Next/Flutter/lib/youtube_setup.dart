@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -116,7 +117,7 @@ class _YouTubeSetupPanelState extends State<YouTubeSetupPanel> with WidgetsBindi
       const SizedBox(height:8),const YouTubeStudioGuide(),
       const SizedBox(height:8),const Text('① 下の「編集」で配信情報を確認 → ② 上のキー横のコピーアイコン → AVSへ戻る。対応OSでは隣接表示を要求し、分割されない場合はOSの画面分割を使用してください。'),
       const Text('下部のストリームURLのコピーではありません。'),
-      TextButton.icon(onPressed:()=>showDialog<void>(context:context,builder:(dialogContext)=>Dialog(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:720),child:SingleChildScrollView(child:Padding(padding:const EdgeInsets.all(12),child:Column(mainAxisSize:MainAxisSize.min,children:[const YouTubeStudioGuide(),TextButton(onPressed:()=>Navigator.of(dialogContext).pop(),child:const Text('閉じる'))])))))),icon:const Icon(Icons.zoom_in),label:const Text('ガイドを拡大')),
+      TextButton.icon(onPressed:()=>showDialog<void>(context:context,builder:(dialogContext)=>Dialog(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:720),child:SingleChildScrollView(child:Padding(padding:const EdgeInsets.all(12),child:Column(mainAxisSize:MainAxisSize.min,children:[const YouTubeStudioGuide(),TextButton(onPressed:()=>Navigator.of(dialogContext).pop(),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))])))))),icon:const Icon(Icons.zoom_in),label:const Text('ガイドを拡大')),
     ]))),
     CheckboxListTile(contentPadding:EdgeInsets.zero,value:autoPaste,onChanged:_launching||_reading?null:(v)=>setState((){_cancel();autoPaste=v??false;}),title:const Text('コピーしたキーを自動反映'),subtitle:const Text('許可時のみ、Studioを開いて戻った時に一度確認します。'),controlAffinity:ListTileControlAffinity.leading),
     TextField(controller:session.keyController,obscureText:true,enableSuggestions:false,autocorrect:false,enableIMEPersonalizedLearning:false,maxLength:256,maxLengthEnforcement:MaxLengthEnforcement.none,decoration:const InputDecoration(labelText:'ストリームキーのみ',counterText:'',filled:true,border:OutlineInputBorder(borderSide:BorderSide.none)),onChanged:(_){_cancel();setState(()=>_hint='');}),

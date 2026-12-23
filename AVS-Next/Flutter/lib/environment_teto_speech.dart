@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'openutau_admission.dart';
 import 'mobile_teto_speech314.dart';
 import 'dart:async';
@@ -49,7 +50,7 @@ Future<bool> setupTetoSpeech(BuildContext context)async{
     if(await officialTetoBundle948(ou,rid)==null){if(!context.mounted||!await setupOpenUtau(context,teto:true))return false;}
     if(!context.mounted)return false;
     return await environmentTasks.run<bool>(tetoSpeechEnvironment,(report)async{
-      final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('重音テト 話し声風合成の検査'),content:const Text('VOICEVOXによる日本語韻律解析と、公式UTAU重音テト音源・OpenUtauを組み合わせて、短い話し声風WAVを実際に生成します。公式の話し声モデルではありません。音源の利用条件を確認してください。検査成功後、読み上げ・会話制作から利用できます。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して検査'))]));
+      final yes=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('重音テト 話し声風合成の検査'),content:const Text('VOICEVOXによる日本語韻律解析と、公式UTAU重音テト音源・OpenUtauを組み合わせて、短い話し声風WAVを実際に生成します。公式の話し声モデルではありません。音源の利用条件を確認してください。検査成功後、読み上げ・会話制作から利用できます。'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して検査'))]));
       if(yes!=true||!context.mounted)return null;
       final voice=await voicevoxRuntimeRoot();final path=jsonDecode(await File('${voice.path}/python-path.json').readAsString());
       if(path is! String||path.isEmpty||File(path).absolute.path!=path||!await File(path).exists())throw StateError('VOICEVOX用Pythonを設定で再検査してください');

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:file_selector/file_selector.dart';
 import 'local_gguf322.dart';
 import 'environment_transfer_recovery.dart';
@@ -160,7 +161,7 @@ Future<bool> setupBundledDiffusionModel(BuildContext context,{String? alias,Stri
  if(video444&&(localModel==null||alias!=null||!bundledVideo444Available(backend)))return false;
  final task=video444?'diffusion.video.model':backend=='cpu'?mobileDiffusionModelEnvironment:'diffusion.gpu.model';
  try{return await environmentTasks.run<bool>(task,(report)async{
- final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text(video444?'同梱動画モデル導入':'同梱SD 1.5モデル導入'),content:SingleChildScrollView(child:SelectableText(localModel!=null?'端末内 ${localModel.name} を管理領域へコピーし、実生成を検査します。利用条件を確認してください。':'${alias??"推奨チェックポイント"}\nCreativeML Open RAIL-M / OpenRAIL利用条件を確認してください。https://huggingface.co/Comfy-Org/stable-diffusion-1.5 と https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5\n固定コミット・SHA-256照合、256px 1 step $backend 生成検査。通信障害時は最大2回自動再試行し、破損モデルは検証後に交換します。大量のRAM・空き容量が必要です。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
+ final approved=await showDialog<bool>(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:Text(video444?'同梱動画モデル導入':'同梱SD 1.5モデル導入'),content:SingleChildScrollView(child:SelectableText(localModel!=null?'端末内 ${localModel.name} を管理領域へコピーし、実生成を検査します。利用条件を確認してください。':'${alias??"推奨チェックポイント"}\nCreativeML Open RAIL-M / OpenRAIL利用条件を確認してください。https://huggingface.co/Comfy-Org/stable-diffusion-1.5 と https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5\n固定コミット・SHA-256照合、256px 1 step $backend 生成検査。通信障害時は最大2回自動再試行し、破損モデルは検証後に交換します。大量のRAM・空き容量が必要です。')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('承認して導入'))]));
  if(approved!=true||!context.mounted)return null;if(_busy)throw StateError('同梱画像生成処理中');_busy=true;final cancel=MobileDiffusionCancel();File? pending;environmentTasks.setCancellation(task,cancel.stop);
  try{await Isolate.run(()=>probeBundledDiffusionRuntime(backend));cancel.check();final root=await _root();await root.create(recursive:true);final previous=(await _selected(root))?['model'] as Map<String,dynamic>?;final spec=localModel!=null?await stageLocalAiModel(localModel,root,report,cancel.check,extension:'safetensors'):previous!=null&&(alias==null||previous['file']==alias)?previous:await _discover(cancel,alias,report);
  // Memory estimate is advisory; verified model loading determines success.

@@ -130,7 +130,7 @@ class _BoneRetargetDialog862 extends State<BoneRetargetDialog862>{
     if(result!=null){try{frame=scene(result!,stage);}on FormatException catch(_){frame=null;}}
     return AlertDialog(scrollable:true,title:const Text('ボーンアクションを転送'),content:SizedBox(width:540,
       child:Column(mainAxisSize:MainAxisSize.min,children:[
-        Text('${widget.action.strip.name}：元ボーンから対象ボーンへ'),
+        Text(avsFormat822(context,'format.4d7a6eb6b15f2b56',{'v1': (widget.action.strip.name).toString()})),
         const Text('親子を揃えて明示的に割り当てます。未指定のボーンは変更しません。'),
         TextButton(key:const ValueKey('retarget-suggest862'),onPressed:()=>update((){
           map.clear();
