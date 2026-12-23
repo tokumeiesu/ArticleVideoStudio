@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -72,19 +73,19 @@ class _TimelineMarkerStrip843State extends State<TimelineMarkerStrip843> {
   Future<void> menu(TimelineMarker843 marker,Offset at) async {
     final root=Overlay.of(context).context.findRenderObject()! as RenderBox;
     final action=await showMenu<String>(context:context,position:RelativeRect.fromSize(at&Size.zero,root.size),items:[
-      const PopupMenuItem(value:'seek',child:Text('このマーカーへ移動')),
-      if(widget.writable)...const [
-        PopupMenuItem(value:'rename',child:Text('名前を変更 (F2)')),
-        PopupMenuItem(value:'move',child:Text('時刻を指定して移動 (G)')),
-        PopupMenuItem(value:'move_head',child:Text('再生位置へ移動')),
-        PopupMenuItem(value:'duplicate',child:Text('再生位置に複製 (Shift+D)')),
-        PopupMenuItem(value:'delete',child:Text('マーカーを削除 (Delete)')),
+       PopupMenuItem(value:'seek',child:Text(avsMessage822(context,'gui.23911508b53abdd5'))),
+      if(widget.writable)... [
+        PopupMenuItem(value:'rename',child:Text(avsMessage822(context,'gui.5fcda50c4b1aa89d'))),
+        PopupMenuItem(value:'move',child:Text(avsMessage822(context,'gui.2747ff3b107a1564'))),
+        PopupMenuItem(value:'move_head',child:Text(avsMessage822(context,'gui.74ba22d633ea9ba3'))),
+        PopupMenuItem(value:'duplicate',child:Text(avsMessage822(context,'gui.92cee9da6a2f48a6'))),
+        PopupMenuItem(value:'delete',child:Text(avsMessage822(context,'gui.aebe99dc9ef5be96'))),
       ],
     ]);
     if(mounted&&action!=null){if(action=='seek'){widget.onSelect(marker);widget.onSeek(marker.tick);}else{widget.onAction(action,marker);}}
   }
   Future<void> list() async {
-    final item=await showDialog<TimelineMarker843>(context:context,builder:(context)=>AlertDialog(title:const Text('タイムラインマーカー'),
+    final item=await showDialog<TimelineMarker843>(context:context,builder:(context)=>AlertDialog(title: Text(avsMessage822(context,'gui.2f0e7c9a68818344')),
       content:SizedBox(width:360,height:300,child:ListView.builder(itemCount:widget.markers.length,itemBuilder:(ctx,i){
         final m=widget.markers[i];return ListTile(title:Text(m.name),subtitle:Text(rulerLabel(m.tick,widget.rate)),onTap:()=>Navigator.pop(ctx,m));
       }))));
@@ -101,11 +102,11 @@ class _TimelineMarkerStrip843State extends State<TimelineMarkerStrip843> {
       return KeyEventResult.handled;
     },child:SizedBox(height:30,child:ColoredBox(color:colors.surfaceContainerHigh,child:Row(children:[
       SizedBox(width:timelineHeaderWidth,child:Row(children:[
-        const SizedBox(width:4),const Expanded(child:Text('マーカー',overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11))),
+        const SizedBox(width:4), Expanded(child:Text(avsMessage822(context,'gui.d5633b967bd72bdc'),overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11))),
         for(final (label,icon,action) in [('前のマーカー',Icons.chevron_left,prev),('次のマーカー',Icons.chevron_right,next)])
           SizedBox(width:24,height:28,child:IconButton(tooltip:label,onPressed:action==null?null:(){widget.onSelect(action);widget.onSeek(action.tick);focus.requestFocus();},icon:Icon(icon,size:14),
             constraints:const BoxConstraints.tightFor(width:24,height:28),padding:EdgeInsets.zero)),
-        SizedBox(width:24,height:28,child:IconButton(tooltip:'マーカー一覧',onPressed:widget.markers.isEmpty?null:list,icon:const Icon(Icons.list,size:14),
+        SizedBox(width:24,height:28,child:IconButton(tooltip:avsMessage822(context,'gui.1c265a5fb0fb7643'),onPressed:widget.markers.isEmpty?null:list,icon:const Icon(Icons.list,size:14),
           constraints:const BoxConstraints.tightFor(width:24,height:28),padding:EdgeInsets.zero)),
       ])),
       Expanded(child:LayoutBuilder(builder:(context,c){

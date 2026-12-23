@@ -31,6 +31,9 @@ const workspaceIcons = <String,IconData>{
   'アニメーション': Icons.movie_creation_outlined, 'DAW': Icons.music_note_outlined,
 };
 
+String workspaceDisplayName822(BuildContext context,String name)=>
+    workspaceIcons.containsKey(name)?avsText822(context,name):name;
+
 /// One toolbar row. On small displays the workspace selector collapses to
 /// a picker rather than wrapping the entire editing area into extra rows.
 class ExpressiveWorkspaceTabs extends StatelessWidget {
@@ -45,9 +48,9 @@ class ExpressiveWorkspaceTabs extends StatelessWidget {
       if(c.maxWidth<fullWidth){
         return Center(child:FittedBox(fit:BoxFit.scaleDown,child:Row(mainAxisSize:MainAxisSize.min,children:[
           SizedBox(width:48,child:PopupMenuButton<String>(
-            key:const ValueKey('workspace-picker'),tooltip:avsText822(context,'ワークスペース切り替え','Switch workspace')+': '+avsText822(context,selected),
+            key:const ValueKey('workspace-picker'),tooltip:avsText822(context,'ワークスペース切り替え','Switch workspace')+': '+workspaceDisplayName822(context,selected),
             icon:Icon(workspaceIcons[selected]??Icons.dashboard_outlined),onSelected:onSelected,
-            itemBuilder:(_)=>[for(final name in names)CheckedPopupMenuItem(value:name,checked:name==selected,child:Text(avsText822(context,name)))])),
+            itemBuilder:(_)=>[for(final name in names)CheckedPopupMenuItem(value:name,checked:name==selected,child:Text(workspaceDisplayName822(context,name)))])),
           if(addAction!=null)SizedBox(width:48,child:addAction!),
         ])));
       }
@@ -90,7 +93,7 @@ class _WorkspaceTab extends StatelessWidget {
         final fg = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
         return Material(color: Color.lerp(scheme.surfaceContainer, scheme.secondaryContainer, value)!,
           shape: shape, clipBehavior: Clip.antiAlias, child: InkWell(customBorder: shape, onTap: onTap,
-            child: Tooltip(message:avsText822(context,name),triggerMode:reorderable?TooltipTriggerMode.manual:TooltipTriggerMode.longPress,child:SizedBox(width:48,height:48,
+            child: Tooltip(message:workspaceDisplayName822(context,name),triggerMode:reorderable?TooltipTriggerMode.manual:TooltipTriggerMode.longPress,child:SizedBox(width:48,height:48,
               child:Center(child:Icon(workspaceIcons[name]??Icons.dashboard_outlined,color:fg,size:20))))));
       }));
   }

@@ -3,14 +3,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:avs_next/avs_language822.dart';
 import 'package:avs_next/avs_gui_l10n.g.dart';
 import 'package:avs_next/dock_registry.dart';
+import 'package:avs_next/ai_edit_command_l10n.dart';
 
 void main(){
+ test('both language aliases reach the same local edit path while ordinary user text is untouched',(){
+  expect(avsLocalEditIntent(' APPLY VIDEO DRAFT '),'動画案を適用');
+  expect(avsLocalEditIntent('discard clip edit'),'クリップ編集案を破棄');
+  expect(avsLocalEditIntent('読み上げ案を適用'),'読み上げ案を適用');
+  expect(avsLocalEditIntent('Use the clip named “Apply Video Draft”'),'Use the clip named “Apply Video Draft”');
+ });
+
  test('known workspace and AI notifications are localized without altering technical detail',(){
   const en=AvsUi822(Locale('en')); const ja=AvsUi822(Locale('ja'));
   expect(localizeAvsDiagnostic822(en,'フォルダーを指定してください'),'Choose a folder.');
   expect(localizeAvsDiagnostic822(en,'プロジェクトの自動保存に失敗: 原稿.avs'), 'Could not autosave the project: 原稿.avs');
   expect(localizeAvsDiagnostic822(ja,'プロジェクトの自動保存に失敗: 原稿.avs'), 'プロジェクトの自動保存に失敗: 原稿.avs');
   expect(localizeAvsDiagnostic822(en,'任意の外部エラー'), '任意の外部エラー');
+  expect(localizeAvsDiagnostic822(en,'Bad state: 適用する動画案がありません。'),
+    'Operation unavailable: There is no video draft to apply.');
+  expect(localizeAvsDiagnostic822(en,'FormatException: ファイル上限'),
+    'Invalid input: The file exceeds the allowed size.');
+  expect(localizeAvsDiagnostic822(en,'Bad state: 原稿.avs'),
+    'Bad state: 原稿.avs');
+
  });
 
  test('every built-in dock title is English under the English locale',(){

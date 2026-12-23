@@ -394,7 +394,7 @@ class _CaptionStyleEditorState941 extends State<_CaptionStyleEditor941>{
   }
   Widget swatch(TextEditingController ctl,String title)=>TextField(controller:ctl,onChanged:(_)=>setState((){}),
     maxLength:7,decoration:InputDecoration(labelText:title,hintText:'RRGGBB',counterText:'',
-      errorText:color(ctl)==null?'6桁の16進数を指定':null,prefixIcon:Icon(Icons.circle,color:color(ctl))));
+      errorText:color(ctl)==null?avsMessage822(context,'gui.47d0baa6c688eff5'):null,prefixIcon:Icon(Icons.circle,color:color(ctl))));
   Widget step945(String label,int val,int min,int max,void Function(int) assign)=>Column(
     crossAxisAlignment:CrossAxisAlignment.start,children:[Text('$label：$val'),Slider(value:val.toDouble(),min:min.toDouble(),
       max:max.toDouble(),onChanged:(v)=>setState(()=>assign(v.round())))]);

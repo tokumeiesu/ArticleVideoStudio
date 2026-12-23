@@ -88,32 +88,32 @@ class _BoneStackEditorState860 extends State<BoneStackEditor860>{
   @override Widget build(BuildContext context){
     final activeCount=widget.skin.animation857.values.fold(0,(n,k)=>n+k.length);
     final canAdd=layers.length<8&&activeCount<=availableKeyCount&&widget.skin.defaultAction859(start)!=null;
-    return AlertDialog(scrollable:true,title:const Text('アクションの重ね合わせ'),content:SizedBox(width:560,child:Column(mainAxisSize:MainAxisSize.min,children:[
-      const Text('上から順に合成します。各アクションの位置とフェードを設定し、同じモデルクリップ内で重ねられます。'),
-      OutlinedButton(key:const ValueKey('layer-capture860'),onPressed:canAdd?snapshot:null,child:const Text('現在のキーをアクションとして保存')),
+    return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.f61e79120bbf91a9')),content:SizedBox(width:560,child:Column(mainAxisSize:MainAxisSize.min,children:[
+       Text(avsMessage822(context,'gui.42fe5e1542fbe56b')),
+      OutlinedButton(key:const ValueKey('layer-capture860'),onPressed:canAdd?snapshot:null,child: Text(avsMessage822(context,'gui.f91b3fc332e3f3a0'))),
       Wrap(spacing:8,children:[
-        OutlinedButton.icon(key:const ValueKey('action-import861'),onPressed:exchangeBusy861||layers.length>=8?null:()=>import861(BoneActionExchange861.choose),icon:const Icon(Icons.file_open),label:const Text('アクションを読み込む')),
+        OutlinedButton.icon(key:const ValueKey('action-import861'),onPressed:exchangeBusy861||layers.length>=8?null:()=>import861(BoneActionExchange861.choose),icon:const Icon(Icons.file_open),label: Text(avsMessage822(context,'gui.4c83dd4803aa54b3'))),
         TextButton(key:const ValueKey('action-paste861'),onPressed:exchangeBusy861||layers.length>=8?null:()=>import861(()async{
           final content=await Clipboard.getData(Clipboard.kTextPlain);
           if(content?.text==null)throw const FormatException('クリップボードにアクションがありません');
           return content!.text;
-        }),child:const Text('貼り付け')),
+        }),child: Text(avsMessage822(context,'gui.f2a160f4765723ae'))),
       ]),
       if(notice861!=null)Text(notice861!),
       for(var i=0;i<layers.length;i++)Card(child:ListTile(
-        leading:IconButton(tooltip:'ミュート',icon:Icon(layers[i].muted?Icons.volume_off:Icons.volume_up),onPressed:()=>setState(()=>layers[i]=layers[i].edit(muted:!layers[i].muted))),
+        leading:IconButton(tooltip:avsMessage822(context,'gui.e085115834f99e7e'),icon:Icon(layers[i].muted?Icons.volume_off:Icons.volume_up),onPressed:()=>setState(()=>layers[i]=layers[i].edit(muted:!layers[i].muted))),
         title:Text(layers[i].strip.name),
         subtitle:Text(avsFormat822(context,'format.d41dd327810ca8cf',{'v1': ((layers[i].strip.offsetUs / 1000000).toStringAsFixed(3)).toString(), 'v2': (layers[i].influence).toString()})),
         onTap:()=>open(layers[i],i),
         trailing:PopupMenuButton<String>(
-            key:ValueKey('action-share861-$i'),tooltip:'アクションを再利用',
+            key:ValueKey('action-share861-$i'),tooltip:avsMessage822(context,'gui.5571d7fbda499873'),
             enabled:!exchangeBusy861,
             itemBuilder:(_)=>[
-              const PopupMenuItem(value:'save',child:Text('アクションを書き出す')),
-              const PopupMenuItem(value:'copy',child:Text('アクションをコピー')),
-              PopupMenuItem(value:'up',enabled:i>0,child:const Text('上へ')),
-              PopupMenuItem(value:'down',enabled:i+1<layers.length,child:const Text('下へ')),
-              const PopupMenuItem(value:'remove',child:Text('アクションを取り除く')),
+               PopupMenuItem(value:'save',child:Text(avsMessage822(context,'gui.5bbf21fea509d4b0'))),
+               PopupMenuItem(value:'copy',child:Text(avsMessage822(context,'gui.274713b3c8b6cf7a'))),
+              PopupMenuItem(value:'up',enabled:i>0,child: Text(avsMessage822(context,'gui.5fbcf081f9f49a51'))),
+              PopupMenuItem(value:'down',enabled:i+1<layers.length,child: Text(avsMessage822(context,'gui.a0dfbaae598722b4'))),
+               PopupMenuItem(value:'remove',child:Text(avsMessage822(context,'gui.36dc5ec368db8fb9'))),
             ],
             onSelected:(choice){
               if(choice=='up'){move(i,i-1);return;}
@@ -132,8 +132,8 @@ class _BoneStackEditorState860 extends State<BoneStackEditor860>{
             }),
       )),
       if(error!=null)Text(error!),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
-      FilledButton(key:const ValueKey('layer-apply860'),onPressed:exchangeBusy861?null:()=>Navigator.pop(context,List<BoneLayer860>.of(layers)),child:const Text('適用'))]);
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+      FilledButton(key:const ValueKey('layer-apply860'),onPressed:exchangeBusy861?null:()=>Navigator.pop(context,List<BoneLayer860>.of(layers)),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }
 }
 class _LayerDialog860 extends StatefulWidget{
@@ -157,13 +157,13 @@ class _LayerDialogState860 extends State<_LayerDialog860>{
       OutlinedButton(onPressed:()async{
         final saved=await showDialog<BoneStrip859>(context:context,builder:(_)=>_ActionDialog859(widget.skin.withAction859(strip),strip,null,tracks860:widget.layer.tracks));
         if(mounted&&saved!=null)setState(()=>strip=saved);
-      },child:const Text('名前・時刻・反復・速度')),
+      },child: Text(avsMessage822(context,'gui.f7c35f01761bac34'))),
       field('フェードイン（秒）','layer-in860',i),field('フェードアウト（秒）','layer-out860',o),field('影響度（%）','layer-influence860',n),
       if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),FilledButton(key:const ValueKey('layer-save860'),onPressed:(){
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(key:const ValueKey('layer-save860'),onPressed:(){
       final a=time(i.text),b=time(o.text),p=int.tryParse(n.text);
       if(a==null||b==null||p==null||a>strip.durationUs||b>strip.durationUs||p<0||p>100){setState(()=>error='フェードはストリップの長さ以内、影響度は0〜100%です');return;}
       Navigator.pop(context,widget.layer.edit(strip:strip,fadeInUs:a,fadeOutUs:b,influence:p));
-    },child:const Text('アクションを保存'))]);
+    },child: Text(avsMessage822(context,'gui.b1faa3be954e667c')))]);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'avs_language822.dart';
 import 'deck_labels583.dart';
 import 'vector_editor.dart' show VectorShape,drawVectorArtwork;
 const deckShapeGroups564=<String,List<String>>{
@@ -113,4 +114,4 @@ const deckShapeLabels564=<String,String>{'rectangle':'四角形','ellipse':'楕�
 };
 class DeckShapeIcon564 extends StatelessWidget{const DeckShapeIcon564(this.kind,{super.key});final String kind;@override Widget build(BuildContext context)=>SizedBox(width:32,height:24,child:CustomPaint(painter:_IconPainter564(kind,Theme.of(context).colorScheme.primary)));}
 class _IconPainter564 extends CustomPainter{_IconPainter564(this.kind,this.color);final String kind;final Color color;@override void paint(Canvas c,Size s){final v=color.toARGB32();drawVectorArtwork(c,s,[VectorShape(kind,.06,.06,.88,.88,[(v>>16)&255,(v>>8)&255,v&255,255])]);}@override bool shouldRepaint(covariant _IconPainter564 old)=>old.kind!=kind||old.color!=color;}
-Widget deckShapeGallery564(ValueChanged<String>? insert)=>PopupMenuButton<String>(tooltip:'図形',enabled:insert!=null,onSelected:insert,itemBuilder:(_)=>[for(final group in deckShapeGroups564.entries)...[PopupMenuItem<String>(enabled:false,child:Text(deckLabel583(group.key))),for(final kind in group.value)PopupMenuItem(value:kind,child:Row(children:[DeckShapeIcon564(kind),const SizedBox(width:8),Text(deckShapeLabels564[kind]??kind)]))]],child:const Padding(padding:EdgeInsets.all(10),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.category_outlined,size:21),Text('図形 ▾',style:TextStyle(fontSize:11))])));
+Widget deckShapeGallery564(ValueChanged<String>? insert)=>Builder(builder:(context)=>PopupMenuButton<String>(tooltip:avsText822(context,'図形','Shapes'),enabled:insert!=null,onSelected:insert,itemBuilder:(_)=>[for(final group in deckShapeGroups564.entries)...[PopupMenuItem<String>(enabled:false,child:Text(deckLabel583(group.key))),for(final kind in group.value)PopupMenuItem(value:kind,child:Row(children:[DeckShapeIcon564(kind),const SizedBox(width:8),Text(deckShapeLabels564[kind]??kind)]))]],child:Padding(padding:const EdgeInsets.all(10),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.category_outlined,size:21),Text(avsText822(context,'図形 ▾','Shapes ▾'),style:const TextStyle(fontSize:11))]))));

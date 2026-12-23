@@ -143,7 +143,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
       Widget setting(String name,double value,double min,double max,ValueChanged<double> change)=>Row(children:[SizedBox(width:76,child:Text(name,style:const TextStyle(fontSize:11))),Expanded(child:Slider(value:value,min:min,max:max,onChanged:(v)=>refresh(()=>change(v)))),SizedBox(width:54,child:Text(value.toStringAsFixed(2),style:const TextStyle(fontSize:11)))]);
       final values=next;
       return AlertDialog(title:Text(ring?'Depth Ring / Bake':'Flatten Depth Plane / Bake'),content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        Text(ring?'選択した2点を端点に単一Ringを生成':'選択点を中心に楕円範囲を平坦化（Target 0 = 周辺平均）'),
+        Text(ring?avsMessage822(context,'gui.20409acc5e1b7aa9'):avsMessage822(context,'gui.53811147e927b4e7')),
         setting(ring?'Amount':'Target',amount,-2,2,(v)=>amount=v),
         if(!ring)setting('Radius X',rx,1,1000,(v)=>rx=v),
         setting(ring?'Width':'Radius Y',ry,1,400,(v)=>ry=v),
@@ -151,7 +151,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
         setting(ring?'Falloff':'Flatten',shape,ring?0.1:0.0,ring?8:1,(v)=>shape=v),
         if(error!=null)Text(error),
         if(values!=null)SizedBox(height:200,child:LayoutBuilder(builder:(ctx,c){final preview=PuppetDepthCage620(cage.points,cage.edges,values);final frame=PuppetDepthProjection620(yaw,pitch,Size(c.maxWidth,c.maxHeight),preview,1);return CustomPaint(painter:_DepthPainter620(preview,frame,values,anchors.toSet(),null,Theme.of(ctx).colorScheme,const [],null,null,Offset.zero),child:const SizedBox.expand());})),
-        const Text('深度値へ焼き込みます。手続き的なDepth Opsは作成しません。',style:TextStyle(fontSize:11)),
+         Text(avsMessage822(context,'gui.b8dd740cdb17b2be'),style:TextStyle(fontSize:11)),
       ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:values==null?null:()=>Navigator.pop(ctx,values),child: Text(avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
     }));
     if(!mounted||result==null)return;
@@ -166,7 +166,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
     return Column(children:[SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[
       const Text('Depth / Adjust Vertex Depth',style:TextStyle(fontSize:12,fontWeight:FontWeight.w600)),
       for(final item in [('replace','選択',Icons.mouse),('add','追加',Icons.add),('remove','解除',Icons.remove)])IconButton(tooltip:item.$2,isSelected:mode==item.$1,onPressed:frozen!=null?null:()=>setState(()=>mode=item.$1),icon:Icon(item.$3,size:17)),
-      IconButton(tooltip:'全選択',onPressed:frozen!=null?null:()=>setState(()=>selected.addAll(List<int>.generate(widget.cage.points.length,(i)=>i))),icon:const Icon(Icons.select_all,size:17)),
+      IconButton(tooltip:avsMessage822(context,'gui.89627108d27d8284'),onPressed:frozen!=null?null:()=>setState(()=>selected.addAll(List<int>.generate(widget.cage.points.length,(i)=>i))),icon:const Icon(Icons.select_all,size:17)),
       IconButton(tooltip:avsMessage822(context,'gui.41295add2251f9ec'),onPressed:frozen!=null?null:()=>setState(selected.clear),icon:const Icon(Icons.deselect,size:17)),
       IconButton(tooltip:'Depth Ring / Bake (2 points)',icon:const Icon(Icons.circle_outlined,size:17),onPressed:widget.editable&&selected.length==2&&frozen==null?()=>depthOperation621(true):null),
       IconButton(tooltip:'Flatten Depth Plane / Bake (1 point)',icon:const Icon(Icons.crop_square,size:17),onPressed:widget.editable&&selected.length==1&&frozen==null?()=>depthOperation621(false):null),
@@ -175,7 +175,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
       TextButton(onPressed:frozen!=null?null:()=>setState((){yaw=.6;pitch=.45;zoom=1;}),child:const Text('Reset view')),
     ])),
     SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[SizedBox(width:180,child:slider('Yaw',yaw,-math.pi,math.pi,(v)=>setState(()=>yaw=v))),SizedBox(width:180,child:slider('Pitch',pitch,-1.35,1.35,(v)=>setState(()=>pitch=v))),SizedBox(width:180,child:slider('Zoom',zoom,.25,4,(v)=>setState(()=>zoom=v)))])),
-    Text('${selected.length} / ${widget.cage.points.length} points • ${widget.bones.length} DepthBones${selectedBoneData==null?'':' • ${selectedBoneData.name}'} • ${widget.editable?'ドラッグで深度・ボーン編集':'読み取り専用'}',style:const TextStyle(fontSize:11)),
+    Text('${selected.length} / ${widget.cage.points.length} points • ${widget.bones.length} DepthBones${selectedBoneData==null?'':' • ${selectedBoneData.name}'} • ${widget.editable?avsMessage822(context,'gui.4261ec4d5f297122'):avsMessage822(context,'gui.83c5626e6a450d17')}',style:const TextStyle(fontSize:11)),
     Expanded(child:LayoutBuilder(builder:(ctx,c){if(c.maxWidth<1||c.maxHeight<1)return const SizedBox.shrink();final extras=boneBounds(),frame=frozen??PuppetDepthProjection620(yaw,pitch,Size(c.maxWidth,c.maxHeight),widget.cage,zoom,extraPoints:extras);
       return GestureDetector(behavior:HitTestBehavior.opaque,
         onTapUp:(d){final bh=hitBone(frame,d.localPosition);if(bh!=null){setState(()=>selectedBone=bh);return;}setState((){selectedBone=null;pick(frame.hit(widget.cage,d.localPosition),modifier());clearGesture();});},
@@ -185,7 +185,7 @@ class _PuppetDepthView620State extends State<PuppetDepthView620>{
         onPanEnd:(_){final next=working,drag=boneDrag,screenDelta=boneScreenDelta,frame=frozen;setState(clearGesture);if(drag!=null&&frame!=null&&screenDelta!=Offset.zero){try{final bone=widget.bones.firstWhere((b)=>b.index==drag.$1);final xy=boneAxis=='xy'?frame.boneXYDelta(screenDelta):Offset.zero,z=boneAxis=='z'?frame.boneZDelta(screenDelta):0.0;widget.onBoneMove?.call(drag.$1,drag.$2,bone.rigDelta(xy,z));}catch(e){widget.onError(e);}return;}if(next!=null&&List<int>.generate(next.length,(i)=>i).any((i)=>next[i]!=widget.cage.depths[i]))commit(next);},
         onPanCancel:()=>setState((){if(selecting){selected..clear()..addAll(initialSelection);}clearGesture();}),
         child:CustomPaint(painter:_DepthPainter620(widget.cage,frame,working??widget.cage.depths,Set<int>.of(selected),selecting&&rectEnd!=null&&down!=null?Rect.fromPoints(down!,rectEnd!):null,colors,widget.bones,selectedBone,boneDrag,boneScreenDelta),child:const SizedBox.expand()));
-    })),const Text('Depth Editと3D DepthBoneを同一投影で表示。Bone XY/Zを切り替えてRest端点を編集します。',style:TextStyle(fontSize:10))]);
+    })), Text(avsMessage822(context,'gui.c7211e460b21ec64'),style:TextStyle(fontSize:10))]);
   }
 }
 class _DepthPainter620 extends CustomPainter{

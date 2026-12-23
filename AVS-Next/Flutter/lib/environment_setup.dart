@@ -151,17 +151,17 @@ class _EnvironmentDialogState extends State<_EnvironmentDialog> {
       return ListTile(dense:true,title:Text(entry.title),subtitle:Text(message),trailing:state?.active==true?const SizedBox(width:20,height:20,child:CircularProgressIndicator(strokeWidth:2)):manual&&entry.action!=null?TextButton(onPressed:busy?null:()async{await entry.action!();},child:Text(avsText822(context,'選択','Select'))):Icon(state?.phase==EnvironmentPhase.ready?Icons.check_circle_outline:Icons.info_outline));
     }
     return PopScope(canPop:!busy,child:AlertDialog(title:Text(avsText822(context,'環境の導入・検証','Install and verify runtimes')),content:SizedBox(width:520,child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,mainAxisSize:MainAxisSize.min,children:[
-      const Text('この端末で利用できる環境をまとめて導入・検証します。既存環境を再利用し、必要な利用条件・権限の確認だけ表示します。Whisperは既存の固定モデルまたはtiny（MIT）を使用します。'),
+       Text(avsMessage822(context,'gui.88a6fb02a77f9bfa')),
       const SizedBox(height:12),
       FilledButton.icon(onPressed:busy?null:()=>_installAll(entries),icon:const Icon(Icons.download_outlined),label:Text(avsText822(context,'環境を一括導入・検証','Install and verify runtimes'))),
       TextButton.icon(onPressed:busy||_voiceChecking949?null:_checkVoice949,icon:const Icon(Icons.fact_check_outlined),
-        label:Text(_voiceChecking949?'音声の依存を確認中':'音声エンジン・音源の準備を確認（読み取りのみ）')),
+        label:Text(_voiceChecking949?avsMessage822(context,'gui.4a99039b0f217cce'):avsMessage822(context,'gui.7e50c0f938b49ba3'))),
       if(_progress.isNotEmpty)Text(_progress),if(_batch)const LinearProgressIndicator(),
       if(_batch)TextButton(onPressed:_stop?null:(){setState(()=>_stop=true);final active=environmentTasks.active;if(active!=null)environmentTasks.cancelActive(active);},child:Text(avsText822(context,'一括導入を中断','Cancel setup'))),
       const Divider(),Text(avsText822(context,'AIモデルの選択','Choose AI models'),style:const TextStyle(fontWeight:FontWeight.bold)),
-      const Text('GGUFなどのモデルは必要なものだけ選択します。モデル容量・RAM/VRAMの推定値は読み込み制限にしません。実メモリ不足によるOS終了・実行失敗が起こる場合があります。'),
+       Text(avsMessage822(context,'gui.68054129ce06e34b')),
       for(final e in entries.entries.where((e)=>_manual.contains(e.key)))status(e,manual:true),
-      ExpansionTile(title:const Text('環境・検査の詳細'),children:[for(final e in entries.entries.where((e)=>!_manual.contains(e.key)&&!_optional.contains(e.key)))status(e),for(final e in entries.entries.where((e)=>_optional.contains(e.key)))ListTile(dense:true,title:Text(e.value.title),subtitle:const Text('必要な機能の使用時に検査・準備'))]),
+      ExpansionTile(title: Text(avsMessage822(context,'gui.ef8f7937084ac181')),children:[for(final e in entries.entries.where((e)=>!_manual.contains(e.key)&&!_optional.contains(e.key)))status(e),for(final e in entries.entries.where((e)=>_optional.contains(e.key)))ListTile(dense:true,title:Text(e.value.title),subtitle: Text(avsMessage822(context,'gui.b2439ae0b816b777')))]),
       ListenableBuilder(listenable:inferenceMemory,builder:(context,_)=>Text(avsFormat822(context,'format.2aa4ae6cff9d6ac0',{'v1': (inferenceMemory.reservedHost ~/ memoryMiB).toString(), 'v2': (inferenceMemory.reservedDevice ~/ memoryMiB).toString()}))),
     ]))),actions:[TextButton(onPressed:busy?null:()=>Navigator.pop(context),child:Text(avsText822(context,'閉じる','Close')))]));
   });

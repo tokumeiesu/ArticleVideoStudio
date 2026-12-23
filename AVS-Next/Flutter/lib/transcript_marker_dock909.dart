@@ -636,7 +636,7 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
         for(final row in (review.captionReceipt?['captions'] as List?)??const [])
           Text(avsFormat822(context,'format.45930115976e0b5b',{'v1': (time(row['start'] as int)).toString(), 'v2': (row['text']).toString()})),
         for(final (i,row) in (_chapterReview??const <Json>[]).indexed)
-          Text('${_addChapters?'章マーカー':''}${_addHeadings?'／章見出し':''} ${time((review.plan['clips'] as List)[i]['start'] as int)}：${row['title']}'),
+          Text('${_addChapters?avsMessage822(context,'gui.29c7e3579bf21063'):''}${_addHeadings?avsMessage822(context,'gui.b9a3c5683ff59320'):''} ${time((review.plan['clips'] as List)[i]['start'] as int)}：${row['title']}'),
       ],
       if(marker!=null||extract!=null||review!=null)
          Text(avsMessage822(context,'gui.44f15492ad3e2fb5')),
@@ -687,7 +687,7 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
            ListTile(key:ValueKey('highlights-909-pick-$i'),selected:_selected==i,
              leading:Icon(_selected==i?Icons.radio_button_checked:Icons.radio_button_unchecked),
              title:Text(secs(_results[i].start)+' 〜 '+secs(_results[i].end)),
-             subtitle:Text('原文：'+_results[i].text),
+             subtitle:Text(avsMessage822(context,'gui.5c9a8a4039d65fea')+_results[i].text),
              onTap:valid?()=>setState(()=>_pick(i)):null),
          if(_results.isNotEmpty)...[
            TextButton(key:const ValueKey('highlights-909-seek'),
@@ -814,7 +814,7 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                        key:ValueKey('highlights-915-title-${_results[i].id}'),
                        initialValue:_chapterTitle(_results[i]),enabled:valid,maxLength:120,
                        decoration:InputDecoration(labelText:avsFormat822(context,'format.bd1bd8021dd71f5a',{'v1': (_batchOrder.indexOf(i) + 1).toString()}),
-                         errorText:validChapterTitle915(_chapterTitle(_results[i]))?null:'1行で名前を入力してください。'),
+                         errorText:validChapterTitle915(_chapterTitle(_results[i]))?null:avsMessage822(context,'gui.5eb8f6c16ce64456')),
                        onChanged:(value)=>setState((){_chapterEdits[_results[i].id]=value;_invalidateBatch();})),
                  ],
                  if(!_addOpening)TextButton(key:const ValueKey('highlights-911-review'),
@@ -841,7 +841,7 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                      final start=clip['start'] as int;
                      return ListTile(key:ValueKey('highlights-911-target-$j'),
                        title:Text('${j+1}. ${cue.text}'),
-                       subtitle:Text('元のタイムライン：${secs(cue.start)} ～ ${secs(cue.end)} ／ 追加先：${secs(start)} ～ ${secs(start+cue.duration)}\n元の素材内：${secs(clip["source_in"] as int)} ～ ${secs(clip["source_end"] as int)}'));
+                       subtitle:Text(avsFormat822(context,'format.bb793b5f150ed164',{'v1': (secs(cue.start)).toString(), 'v2': (secs(cue.end)).toString(), 'v3': (secs(start)).toString(), 'v4': (secs(start+cue.duration)).toString(), 'v5': (secs(clip["source_in"] as int)).toString(), 'v6': (secs(clip["source_end"] as int)).toString()})));
                    }),
                    if(review.captionReceipt case final receipt?)...[
                      Text(avsFormat822(context,'format.44466eb7f8a9e5e1',{'v1': ((receipt['captions'] as List).length).toString(), 'v2': (receipt['caption_lane_name']).toString(), 'v3': (review.captionStyle?.label).toString()}),
@@ -875,7 +875,7 @@ class TranscriptHighlightCardState909 extends State<TranscriptHighlightCard909> 
                      onPressed:valid&&s.snapshot['tick']==review.tick&&(!_addChapters||chapterUi)&&(!_addHeadings||headingUi)&&
                        (!_addOpening||(_opening!=null&&_openingValid(s,_opening!)))?
                        ()=>_applyBatch(context,reviewed,review):null,
-                     child:Text(_addHeadings?'見どころと章見出しをまとめて追加':_addOpening?'ナレーションと見どころをまとめて追加':review.captionReceipt==null?'新規レーンにまとめて追加':'見どころとテロップをまとめて追加')),
+                     child:Text(_addHeadings?avsMessage822(context,'gui.8cb5a23010534442'):_addOpening?avsMessage822(context,'gui.636c2e14e7238d87'):review.captionReceipt==null?avsMessage822(context,'gui.7b360cfc76c5ac37'):avsMessage822(context,'gui.efc14215c49e51f4'))),
                  ],
                ]),
            ],

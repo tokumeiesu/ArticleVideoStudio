@@ -111,7 +111,7 @@ class DockThemeStrip extends StatelessWidget {
           child:_DockStripTab(key:ValueKey('dock-tab-$name'),label:_DockTitles.label(context,name),active:name==active,onTap:()=>onActivate(name),onHover:(entered)=>onHover?.call(name,entered)),
         )),
         if(hidden.isNotEmpty)Expanded(child:Semantics(
-          button:true,selected:hidden.contains(active),label:'その他のドック',
+          button:true,selected:hidden.contains(active),label:avsMessage822(context,'gui.0fd2b15757bb8778'),
           child:PopupMenuButton<String>(key:const ValueKey('dock-tab-overflow'),tooltip:avsFormat822(context,'format.758f28d568d4c4d7',{'v1': (hidden.length).toString()}),
             onSelected:onActivate,itemBuilder:(_)=>[for(final name in hidden)CheckedPopupMenuItem<String>(value:name,checked:name==active,child:Text(_DockTitles.label(context,name)))],
             child:marker(hidden.contains(active),overflow:true)),
@@ -182,7 +182,7 @@ class _ExpressiveDockCardState extends State<ExpressiveDockCard>{
         return Stack(fit:StackFit.expand,children:[
           Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             DockThemeStrip(names:displayedTabs,active:name,onActivate:_activateDockTab,onHover:floating?null:hover),
-            AnimatedContainer(duration:duration,color:widget.front?colors.secondaryContainer:colors.surfaceContainerHigh,child:Row(children:[if(widget.header==null)Expanded(child:draggableTitle)else ...[SizedBox(width:math.min(132.0,c.maxWidth*.30),child:draggableTitle),Expanded(child:widget.header!)],if(widget.onHide!=null)IconButton(key:ValueKey('dock-hide-$name'),tooltip:'このドックを非表示にする',onPressed:widget.onHide,icon:const Icon(Icons.close,size:18),padding:EdgeInsets.zero,constraints:BoxConstraints.tightFor(width:math.min(48.0,c.maxWidth*.35),height:44))])),
+            AnimatedContainer(duration:duration,color:widget.front?colors.secondaryContainer:colors.surfaceContainerHigh,child:Row(children:[if(widget.header==null)Expanded(child:draggableTitle)else ...[SizedBox(width:math.min(132.0,c.maxWidth*.30),child:draggableTitle),Expanded(child:widget.header!)],if(widget.onHide!=null)IconButton(key:ValueKey('dock-hide-$name'),tooltip:avsMessage822(context,'gui.7a39dc3468fb7a27'),onPressed:widget.onHide,icon:const Icon(Icons.close,size:18),padding:EdgeInsets.zero,constraints:BoxConstraints.tightFor(width:math.min(48.0,c.maxWidth*.35),height:44))])),
             Expanded(child:LayoutBuilder(builder:(context,body){
               final minimum=name=='音楽トランスポート'||name=='ミキサー'?0.0:name=='タイムライン'||name=='タイムライン 2'?164.0:150.0;
               if(body.maxHeight>=minimum)return widget.child;

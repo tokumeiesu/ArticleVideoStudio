@@ -67,13 +67,13 @@ class _SpeechDockState extends State<SpeechDock>{
       final cast=p.cast,turns=p.turns,voices=p.voices;final slot=speaker.clamp(0,cast.length-1).toInt();
       return ListView(padding:const EdgeInsets.all(8),children:[
         SegmentedButton<bool>(segments: [ButtonSegment(value:false,label:Text(avsMessage822(context,'gui.0173d0112b23e373'))),ButtonSegment(value:true,label:Text(avsMessage822(context,'gui.11276962bb4ec52e')))],selected:{articleMode},onSelectionChanged:s.ai==null?null:(v)=>setState((){articleMode=v.single;articleTab=articleMode;})),
-        if(articleMode)TextButton(onPressed:()=>setState(()=>articleTab=!articleTab),child:Text(articleTab?'話者・会話編集へ':'記事・台本制作設定へ')),
+        if(articleMode)TextButton(onPressed:()=>setState(()=>articleTab=!articleTab),child:Text(articleTab?avsMessage822(context,'gui.13d9a136495a57fd'):avsMessage822(context,'gui.8385bc843c1407e5'))),
         if(articleMode&&articleTab&&s.ai!=null)ArticleDraftPanel(services:s,ai:s.ai!,speech:p,onApplied:()=>setState((){articleTab=false;conversation=true;}))else ...[
         SegmentedButton<bool>(segments: [ButtonSegment(value:false,label:Text(avsMessage822(context,'gui.65c842f9d71a61a7'))),ButtonSegment(value:true,label:Text(avsMessage822(context,'gui.c88715bdf2b32926')))],selected:{conversation},onSelectionChanged:(v)=>setState(()=>conversation=v.single)),
         if(!conversation)...[
-          Wrap(spacing:6,runSpacing:4,children:[for(var i=0;i<cast.length;i++)ChoiceChip(label:Text('${String.fromCharCode(65+i)} ${cast[i]?.name??"未選択"}'),selected:slot==i,onSelected:enabled?(_)=>setState(()=>speaker=i):null),ActionChip(avatar:const Icon(Icons.add,size:18),label: Text(avsMessage822(context,'gui.8c528d3731b0d874')),onPressed:enabled&&cast.length<6?(){p.setCount(cast.length+1);setState(()=>speaker=cast.length);}:null)]),
+          Wrap(spacing:6,runSpacing:4,children:[for(var i=0;i<cast.length;i++)ChoiceChip(label:Text('${String.fromCharCode(65+i)} ${cast[i]?.name??avsMessage822(context,'gui.364c55728654c3fa')}'),selected:slot==i,onSelected:enabled?(_)=>setState(()=>speaker=i):null),ActionChip(avatar:const Icon(Icons.add,size:18),label: Text(avsMessage822(context,'gui.8c528d3731b0d874')),onPressed:enabled&&cast.length<6?(){p.setCount(cast.length+1);setState(()=>speaker=cast.length);}:null)]),
           if(cast.length>1&&slot==cast.length-1&&!turns.any((t)=>t.speaker==slot))Align(alignment:Alignment.centerRight,child:TextButton(onPressed:enabled?(){p.setCount(cast.length-1);setState(()=>speaker=cast.length-2);}:null,child: Text(avsMessage822(context,'gui.2daa097a32bf070b')))),
-          Wrap(spacing:4,children:[for(final v in speechProviders)ChoiceChip(label:Text(v==speechProviders[2]?'OpenUtau / テト':v),selected:provider==v,onSelected:enabled?(_)=>setState((){provider=v;query='';}):null)]),
+          Wrap(spacing:4,children:[for(final v in speechProviders)ChoiceChip(label:Text(v==speechProviders[2]?avsMessage822(context,'gui.0b803bedf93edaf1'):v),selected:provider==v,onSelected:enabled?(_)=>setState((){provider=v;query='';}):null)]),
           TextField(key:ValueKey(provider),decoration: InputDecoration(prefixIcon:Icon(Icons.search),hintText:avsMessage822(context,'gui.940906a58af68c0f'),border:InputBorder.none),onChanged:(v)=>setState(()=>query=v)),
           _ProviderCard(p,provider),
           if(provider=='VOICEVOX')VoicePackCatalog433(query:query,enabled:enabled,onInstalled:()=>p.probe('VOICEVOX')),
@@ -89,7 +89,7 @@ class _SpeechDockState extends State<SpeechDock>{
           Row(children:[ Expanded(child:Text(avsMessage822(context,'gui.c88715bdf2b32926'))),IconButton(tooltip:avsMessage822(context,'gui.f94288f62b586078'),onPressed:enabled?()=>settings(p):null,icon:const Icon(Icons.settings_outlined))]),
           ReorderableListView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),buildDefaultDragHandles:false,itemCount:turns.length,onReorder:(from,to){if(!enabled)return;if(to>from)to--;if(to!=from)p.reorderTurn(turns[from].id,to);},itemBuilder:(context,i)=>_TurnCard(key:ValueKey(turns[i].id),production:p,turn:turns[i],index:i,enabled:enabled)),
           if(turns.isEmpty) Text(avsMessage822(context,'gui.3247fba5224281b1')),
-          Wrap(spacing:4,runSpacing:4,children:[for(var i=0;i<cast.length;i++)ActionChip(avatar:const Icon(Icons.add,size:16),onPressed:enabled&&cast[i]!=null&&turns.length<100?()=>p.addTurn(i):null,label:Text(cast[i]?.name??'話者 ${String.fromCharCode(65+i)}'))]),
+          Wrap(spacing:4,runSpacing:4,children:[for(var i=0;i<cast.length;i++)ActionChip(avatar:const Icon(Icons.add,size:16),onPressed:enabled&&cast[i]!=null&&turns.length<100?()=>p.addTurn(i):null,label:Text(cast[i]?.name??avsFormat822(context,'format.35928f169d60a59d',{'v1': (String.fromCharCode(65+i)).toString()})))]),
           FilledButton.icon(onPressed:s.writable&&!s.playing&&p.ready?s.generateSpeech:null,icon:const Icon(Icons.record_voice_over),label: Text(avsMessage822(context,'gui.8515273a9f1429da'))),
         ],
         ],

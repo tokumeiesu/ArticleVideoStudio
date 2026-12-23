@@ -73,18 +73,18 @@ class _CurveCaptureDialogState extends State<_CurveCaptureDialog>{
     Json? settings;String invalid='';MeshCurveSpec? next;
     if(splines.isNotEmpty){try{settings=widget.taper?{'taper_profile':MeshCurveProfileCapture.taper(splines[chosen],closedTarget:widget.target.closed)}:MeshCurveProfileCapture.sectionSettings(all?splines:[splines[chosen]],widget.target);next=widget.target.edit(settings);}on FormatException catch(e){invalid=e.message;settings=null;}}
     final result=settings,preview=next;
-    return AlertDialog(scrollable:true,title:Text(widget.taper?'カーブからテーパー取得':'カーブから断面取得'),content:SizedBox(width:400,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-      OutlinedButton.icon(onPressed:loading?null:()=>load(readFile,'外部AVSM'),icon:const Icon(Icons.folder_open),label:const Text('AVSMから取得')),
-      if(widget.sources.isNotEmpty)DropdownButton<int>(isExpanded:true,hint:const Text('素材プールから取得'),items:[for(var i=0;i<widget.sources.length;i++)DropdownMenuItem(value:i,child:Text(widget.sources[i].name,overflow:TextOverflow.ellipsis))],onChanged:loading?null:(i){if(i!=null)load(widget.sources[i].load,widget.sources[i].name);}),
+    return AlertDialog(scrollable:true,title:Text(widget.taper?avsMessage822(context,'gui.9818bd338c0d343e'):avsMessage822(context,'gui.04ecf2c61c6877ac')),content:SizedBox(width:400,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+      OutlinedButton.icon(onPressed:loading?null:()=>load(readFile,'外部AVSM'),icon:const Icon(Icons.folder_open),label: Text(avsMessage822(context,'gui.6fa1059eb7366ce4'))),
+      if(widget.sources.isNotEmpty)DropdownButton<int>(isExpanded:true,hint: Text(avsMessage822(context,'gui.1dabd59f919458c5')),items:[for(var i=0;i<widget.sources.length;i++)DropdownMenuItem(value:i,child:Text(widget.sources[i].name,overflow:TextOverflow.ellipsis))],onChanged:loading?null:(i){if(i!=null)load(widget.sources[i].load,widget.sources[i].name);}),
       if(loading)const LinearProgressIndicator(),if(sourceName.isNotEmpty)Text(sourceName),
-      if(splines.isNotEmpty)...[Wrap(spacing:4,children:[for(var i=0;i<splines.length;i++)ChoiceChip(label:Text('スプライン ${i+1}（${splines[i].closed?'閉':'開'}）'),selected:!all&&chosen==i,onSelected:loading?null:(_)=>setState((){chosen=i;all=false;}))]),
-        if(!widget.taper&&splines.length>1)SwitchListTile(title:const Text('全閉スプラインを階層断面へ'),value:all,onChanged:loading||splines.any((s)=>!s.closed)?null:(v)=>setState(()=>all=v)),
+      if(splines.isNotEmpty)...[Wrap(spacing:4,children:[for(var i=0;i<splines.length;i++)ChoiceChip(label:Text(avsFormat822(context,'format.2e7ff41dd83b7936',{'v1': (i+1).toString(), 'v2': (splines[i].closed?avsMessage822(context,'gui.4778aacfe87966ac'):avsMessage822(context,'gui.4458036c3c55f0d8')).toString()})),selected:!all&&chosen==i,onSelected:loading?null:(_)=>setState((){chosen=i;all=false;}))]),
+        if(!widget.taper&&splines.length>1)SwitchListTile(title: Text(avsMessage822(context,'gui.e8d8902ed8610d5c')),value:all,onChanged:loading||splines.any((s)=>!s.closed)?null:(v)=>setState(()=>all=v)),
       ],
       if(preview!=null&&widget.taper)SizedBox(height:120,width:double.infinity,child:CustomPaint(painter:_CurveTaperPainter(preview.taperProfile!,-1,Theme.of(context).colorScheme))),
       if(preview!=null&&!widget.taper)SizedBox(height:160,width:160,child:CustomPaint(painter:_CurveSectionPainter(preview.section!,-1,Theme.of(context).colorScheme,open:preview.sectionOpen,holes:preview.sectionHoles))),
       if(invalid.isNotEmpty||error.isNotEmpty)Text([error,invalid].where((x)=>x.isNotEmpty).join('\n'),style:TextStyle(color:Theme.of(context).colorScheme.error)),
-      Text(widget.taper?'Xを0～1の弧長位置、Yを0.1～2の倍率として取得します。':'XY経路を断面座標として取得します。最大24点／輪郭。開断面は端面なし。既存の断面・穴設定を置き換えます。'),
-      const Text('ローカル座標のスナップショット。直線上の中間サンプルだけ除去します。元の素材への自動追従はありません。'),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),FilledButton(onPressed:loading||result==null||error.isNotEmpty?null:()=>Navigator.pop(context,result),child:const Text('取得'))]);
+      Text(widget.taper?avsMessage822(context,'gui.261494cfd3ac4ebb'):avsMessage822(context,'gui.6fb28dde7924a330')),
+       Text(avsMessage822(context,'gui.109c281c4d69b671')),
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:loading||result==null||error.isNotEmpty?null:()=>Navigator.pop(context,result),child: Text(avsMessage822(context,'gui.0f91f3edb5ea8a93')))]);
   }
 }

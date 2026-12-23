@@ -1,7 +1,7 @@
 name: avs_next
 description: ArticleVideo Studio Next common GUI
 publish_to: none
-version: 1.0.1+1001
+version: 1.0.1+1002
 environment:
   sdk: '>=3.11.0 <4.0.0'
 dependencies:

@@ -18,7 +18,7 @@ BlendMode layerBlendMode(String key) => switch (key) {
 
 Future<String?> showLayerBlend(BuildContext context, String initial) => showDialog<String>(
   context: context,
-  builder: (ctx) => SimpleDialog(title: const Text('合成モード'), children: [
+  builder: (ctx) => SimpleDialog(title:  Text(avsMessage822(context,'gui.36d70119b58da6e5')), children: [
     for (final item in layerBlendLabels.entries) SimpleDialogOption(
       onPressed: () => Navigator.pop(ctx, item.key),
       child: Row(children: [Icon(initial == item.key ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 18),

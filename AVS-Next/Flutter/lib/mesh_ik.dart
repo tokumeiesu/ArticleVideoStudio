@@ -81,20 +81,20 @@ class _MeshIkDialogState extends State<_MeshIkDialog>{
   void invalidate(){result=null;error='';}
   void solve(){try{final next=MeshIk.solve(widget.source,endId,read(target),pole:explicitPole?read(pole):null,minFlex:limits.start,maxFlex:limits.end);setState((){result=next;error='';});}on FormatException catch(e){setState((){result=null;error=e.message;});}}
   Widget coordinates(String label,List<String> values)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label),Row(children:[for(var k=0;k<3;k++)Expanded(child:Padding(padding:const EdgeInsets.all(3),child:TextFormField(key:ValueKey('$label-$epoch-$k'),initialValue:values[k],keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true),decoration:InputDecoration(labelText:'${'XYZ'[k]}',isDense:true),onChanged:(v)=>setState((){values[k]=v;invalidate();}))))])]);
-  @override Widget build(BuildContext context){final doc=result?.document??widget.source,goal=read(target),guide=read(pole),mid=rig.joint(rig.joint(endId).parent!),root=rig.joint(mid.parent!);return AlertDialog(scrollable:true,title:const Text('2ボーン IK'),content:SizedBox(width:520,child:Column(mainAxisSize:MainAxisSize.min,children:[
+  @override Widget build(BuildContext context){final doc=result?.document??widget.source,goal=read(target),guide=read(pole),mid=rig.joint(rig.joint(endId).parent!),root=rig.joint(mid.parent!);return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.72b20aa4534af3fd')),content:SizedBox(width:520,child:Column(mainAxisSize:MainAxisSize.min,children:[
     AspectRatio(aspectRatio:16/9,child:GestureDetector(onPanUpdate:(d)=>setState(()=>view=view.edit(pitch:(view.pitch+d.delta.dy)%360,yaw:(view.yaw+d.delta.dx)%360)),child:MeshTextureImages(textures:doc.textureMaps,builder:(im)=>CustomPaint(painter:MeshPainter(doc.evaluated,true,view:view,textures:im),foregroundPainter:_IkOverlay(doc,view,endId,MeshIk._valid(goal)?goal:null,explicitPole&&MeshIk._valid(guide)?guide:null))))),
     DropdownButton<int>(isExpanded:true,value:endId,items:[for(final j in candidates)DropdownMenuItem(value:j.id,child:Text('${j.name} #${j.id}'))],onChanged:(v)=>setState((){endId=v!;resetTargets();})),
     Text('${root.name} → ${mid.name} → ${rig.joint(endId).name}'),
     coordinates('IKターゲット（モデル座標）',target),
-    CheckboxListTile(contentPadding:EdgeInsets.zero,value:explicitPole,onChanged:(v)=>setState((){explicitPole=v!;invalidate();}),title:const Text('ポールターゲットを指定')),
+    CheckboxListTile(contentPadding:EdgeInsets.zero,value:explicitPole,onChanged:(v)=>setState((){explicitPole=v!;invalidate();}),title: Text(avsMessage822(context,'gui.073c18ec6c854eae'))),
     if(explicitPole)coordinates('ポール（モデル座標）',pole),
     Text(avsFormat822(context,'format.9591557718953429',{'v1': (limits.start.round()).toString(), 'v2': (limits.end.round()).toString()})),
     RangeSlider(min:0,max:180,divisions:180,values:limits,onChanged:(v)=>setState((){limits=v;invalidate();})),
-    Wrap(spacing:8,children:[OutlinedButton(onPressed:()=>setState(resetTargets),child:const Text('現在位置に戻す')),FilledButton(onPressed:solve,child:const Text('IK計算・プレビュー'))]),
-    if(result!=null)Text('${result!.reached?'到達':'到達範囲・角度制限で補正'} / 残差 ${result!.residual.toStringAsFixed(5)} / 曲げ ${result!.flexion.toStringAsFixed(2)}°'),
+    Wrap(spacing:8,children:[OutlinedButton(onPressed:()=>setState(resetTargets),child: Text(avsMessage822(context,'gui.23bc237454562cd1'))),FilledButton(onPressed:solve,child: Text(avsMessage822(context,'gui.fe2e97b757a4decc')))]),
+    if(result!=null)Text(avsFormat822(context,'format.8492b0e57d3d60be',{'v1': (result!.reached?avsMessage822(context,'gui.ff63be46cc63c9a6'):avsMessage822(context,'gui.2fcaa1b377ba1fe0')).toString(), 'v2': (result!.residual.toStringAsFixed(5)).toString(), 'v3': (result!.flexion.toStringAsFixed(2)).toString()})),
     if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-    const Text('確定すると2関節のFK回転に反映します。常時追従する制約ではありません。')
-  ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result!.document),child:const Text('ポーズ確定'))]);}
+     Text(avsMessage822(context,'gui.c69f2422b9528be0'))
+  ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result!.document),child: Text(avsMessage822(context,'gui.681dd228a5f46939')))]);}
 }
 class _IkOverlay extends CustomPainter {
   _IkOverlay(this.doc,this.view,this.endId,this.target,this.pole);

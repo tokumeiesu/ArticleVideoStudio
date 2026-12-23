@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show compute;
@@ -34,5 +35,5 @@ class _GeneratedAudioPreview470State extends State<GeneratedAudioPreview470>{
  }
  @override void didUpdateWidget(covariant GeneratedAudioPreview470 oldWidget){super.didUpdateWidget(oldWidget);if(!widget.enabled||!identical(widget.audio,oldWidget.audio))stop();}
  @override void dispose(){closed=true;lifecycle.dispose();stop();super.dispose();}
- @override Widget build(BuildContext context)=>widget.compact598?IconButton(tooltip:error.isNotEmpty?error:active?'区間試聴を停止':'生成済み区間を試聴（タイムラインとは独立）',onPressed:active?stop:widget.enabled?play:null,icon:Icon(active?Icons.stop:Icons.headphones)):Column(children:[TextButton.icon(onPressed:active?stop:widget.enabled?play:null,icon:Icon(active?Icons.stop:Icons.play_arrow),label:Text(active?'試聴停止':'生成音声を試聴')),if(error.isNotEmpty)Text(error)]);
+ @override Widget build(BuildContext context)=>widget.compact598?IconButton(tooltip:error.isNotEmpty?error:active?avsMessage822(context,'gui.1a1aef736e915b20'):avsMessage822(context,'gui.a49d236afc2b57a4'),onPressed:active?stop:widget.enabled?play:null,icon:Icon(active?Icons.stop:Icons.headphones)):Column(children:[TextButton.icon(onPressed:active?stop:widget.enabled?play:null,icon:Icon(active?Icons.stop:Icons.play_arrow),label:Text(active?avsMessage822(context,'gui.547d9023bf9a4eef'):avsMessage822(context,'gui.ce78166e33e2731d'))),if(error.isNotEmpty)Text(error)]);
 }

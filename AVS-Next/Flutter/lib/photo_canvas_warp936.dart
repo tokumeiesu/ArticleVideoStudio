@@ -81,13 +81,13 @@ class PhotoWarpBar936 extends StatelessWidget{
  @override Widget build(BuildContext context)=>ListenableBuilder(listenable:warp,builder:(context,_)=>Material(
    color:Theme.of(context).colorScheme.surfaceContainerHigh,
    child:Wrap(spacing:8,crossAxisAlignment:WrapCrossAlignment.center,children:[
-    Text(warp.puppet?'パペットワープ':'メッシュワープ'),
-    Text(warp.puppet?'クリックでピン追加、ドラッグで変形':'格子の制御点をドラッグ'),
-    IconButton(tooltip:'ガイド表示',isSelected:warp.visibleGuides,onPressed:warp.toggleGuides,icon:const Icon(Icons.grid_on)),
-    if(warp.puppet)IconButton(tooltip:'選択ピンを削除',onPressed:warp.selected==null||warp.committing?null:warp.remove,icon:const Icon(Icons.delete_outline)),
+    Text(warp.puppet?avsMessage822(context,'gui.d4281b8815044a61'):avsMessage822(context,'gui.20c8a209c763ac55')),
+    Text(warp.puppet?avsMessage822(context,'gui.3141befa8138b1e7'):avsMessage822(context,'gui.c7c33124242ecfa6')),
+    IconButton(tooltip:avsMessage822(context,'gui.acda6af924d98c53'),isSelected:warp.visibleGuides,onPressed:warp.toggleGuides,icon:const Icon(Icons.grid_on)),
+    if(warp.puppet)IconButton(tooltip:avsMessage822(context,'gui.b6791785d75b75d8'),onPressed:warp.selected==null||warp.committing?null:warp.remove,icon:const Icon(Icons.delete_outline)),
     TextButton(onPressed:warp.committing?null:warp.reset,child: Text(avsMessage822(context,'gui.c6fcc13426833034'))),
-    TextButton(onPressed:warp.committing?null:warp.end,child:const Text('キャンセル (Esc)')),
-    FilledButton.tonal(onPressed:warp.committing||!warp.changed?null:()=>unawaited(warp.apply()),child:const Text('適用 (Enter)')),
+    TextButton(onPressed:warp.committing?null:warp.end,child: Text(avsMessage822(context,'gui.deb260969b477951'))),
+    FilledButton.tonal(onPressed:warp.committing||!warp.changed?null:()=>unawaited(warp.apply()),child: Text(avsMessage822(context,'gui.404a8ea3201062f0'))),
     if(warp.working||warp.committing)const SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2)),
     if(warp.message.isNotEmpty)Text(warp.message),
  ])));

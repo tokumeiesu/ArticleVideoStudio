@@ -71,6 +71,17 @@ String avsFormat822(BuildContext context,String id,Map<String,Object?> arguments
 String avsDiagnostic822(BuildContext context,String original) =>
   localizeAvsDiagnostic822(AvsUi822.of(context),original);
 String localizeAvsDiagnostic822(AvsUi822 ui,String original){
+ // Preserve original detail and never infer a translation from a partial match.
+ for(final (prefix,wrapper) in [
+  ('Bad state: ','diagnostic.wrapper.invalidState'),
+  ('FormatException: ','diagnostic.wrapper.invalidInput'),
+ ]){
+  if(original.startsWith(prefix)){
+   final detail=original.substring(prefix.length);
+   final known=avsExactGuiDiagnostics[detail];
+   if(known!=null)return ui.message(wrapper,{'detail':ui.message(known)});
+  }
+ }
  final exact=avsExactGuiDiagnostics[original];
  if(exact!=null)return ui.message(exact);
  for(final entry in avsPrefixGuiDiagnostics.entries){

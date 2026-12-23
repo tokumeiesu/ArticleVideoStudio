@@ -86,15 +86,15 @@ Future<void> showDawInstrumentPreview(BuildContext context,DawInstrumentPreview 
   try{await showDialog<void>(context:context,barrierDismissible:false,builder:(ctx)=>AlertDialog(
     title:Text(avsFormat822(context,'format.d45acce1496a5aff',{'v1': (label).toString()})),
     content:SizedBox(width:480,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      const Text('48 kHzステレオ・独立試聴。タイムラインや書き出しには反映しません。'),
+       Text(avsMessage822(context,'gui.40f418530af6206c')),
       ValueListenableBuilder<String>(valueListenable:preview.status,builder:(_,value,__)=>SelectableText(value)),
       if(preview.plan==null)...[
-        const Text('鍵盤を押して発音、離して停止。複数指の同時押下に対応。'),
+         Text(avsMessage822(context,'gui.1dcaee7a62b9315c')),
         ValueListenableBuilder<Set<int>>(valueListenable:preview.held,builder:(ctx,notes,_)=>Wrap(spacing:3,runSpacing:3,children:[for(var n=60;n<84;n++)Listener(
           behavior:HitTestBehavior.opaque,onPointerDown:(e)=>preview.keyDown(e.pointer,n),onPointerUp:(e)=>preview.keyUp(e.pointer),onPointerCancel:(e)=>preview.keyUp(e.pointer),
           child:Container(width:52,height:66,alignment:Alignment.center,decoration:BoxDecoration(color:notes.contains(n)?Theme.of(ctx).colorScheme.primaryContainer:Theme.of(ctx).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(5)),child:Text('${['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]}${n~/12-1}')))])),
-        TextButton(onPressed:preview.releaseAll,child:const Text('全鍵盤を解放')),
-      ]else const Text('選択した譜面をテンポ変更を含めて連続処理します。閉じると停止します。'),
-    ]))),actions:[FilledButton(onPressed:()=>Navigator.pop(ctx),child:const Text('停止・閉じる'))]));}
+        TextButton(onPressed:preview.releaseAll,child: Text(avsMessage822(context,'gui.ed97b88078e0acd9'))),
+      ]else  Text(avsMessage822(context,'gui.e9c531656a9ac1ca')),
+    ]))),actions:[FilledButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.1e145d8ec09d4fc5')))]));}
   finally{lifecycle.dispose();}
 }

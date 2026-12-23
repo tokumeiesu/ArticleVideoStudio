@@ -163,14 +163,14 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
       const SingleActivator(LogicalKeyboardKey.keyT):(){if(chosen!=null)interpolation.currentState?.showButtonMenu();},
     },child:Focus(autofocus:true,child:Dialog(insetPadding:const EdgeInsets.all(12),child:SizedBox(width:1060,height:680,child:Column(children:[
       Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
-        const Text('グラフエディター',style:TextStyle(fontSize:17,fontWeight:FontWeight.bold)),
-        IconButton(onPressed:add,tooltip:'再生位置にキーを挿入',icon:const Icon(Icons.add_circle_outline)),
-        IconButton(onPressed:chosen==null?null:remove,tooltip:'選択キーを削除',icon:const Icon(Icons.delete_outline)),
-        IconButton(onPressed:chosen==null?null:()=>numeric(chosen),tooltip:'キーの時刻・値を入力',icon:const Icon(Icons.edit)),
-        PopupMenuButton<String>(key:interpolation,enabled:chosen!=null,tooltip:'補間モード',onSelected:(m){if(chosen!=null)replace(chosen,chosen.changeMode(m));},
+         Text(avsMessage822(context,'gui.df7f44f281ddfef5'),style:TextStyle(fontSize:17,fontWeight:FontWeight.bold)),
+        IconButton(onPressed:add,tooltip:avsMessage822(context,'gui.43aed3f7b7f328af'),icon:const Icon(Icons.add_circle_outline)),
+        IconButton(onPressed:chosen==null?null:remove,tooltip:avsMessage822(context,'gui.479d579b32aee45d'),icon:const Icon(Icons.delete_outline)),
+        IconButton(onPressed:chosen==null?null:()=>numeric(chosen),tooltip:avsMessage822(context,'gui.897e7f995949f466'),icon:const Icon(Icons.edit)),
+        PopupMenuButton<String>(key:interpolation,enabled:chosen!=null,tooltip:avsMessage822(context,'gui.d89475701a7e6271'),onSelected:(m){if(chosen!=null)replace(chosen,chosen.changeMode(m));},
           itemBuilder:(_)=>[for(final entry in _modes851.entries)CheckedPopupMenuItem(value:entry.key,checked:chosen?.mode==entry.key,child:Text(entry.value))],
-          child:Padding(padding:const EdgeInsets.all(8),child:Text(_modes851[chosen?.mode]??'補間'))),
-        if(draft.containsKey(name))TextButton(onPressed:()=>setState((){draft.remove(name);selection=-1;dirty=true;}),child:const Text('一括キーに戻す')),
+          child:Padding(padding:const EdgeInsets.all(8),child:Text(_modes851[chosen?.mode]??avsMessage822(context,'gui.311159483215a922')))),
+        if(draft.containsKey(name))TextButton(onPressed:()=>setState((){draft.remove(name);selection=-1;dirty=true;}),child: Text(avsMessage822(context,'gui.f876af4d9f55c428'))),
         Text((time/widget.rate).toStringAsFixed(3)+' s / '+current.toStringAsFixed(3)),
       ])),
       if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
@@ -196,9 +196,9 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
         ])),Expanded(child:plot)]);
       })),
       Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:10,crossAxisAlignment:WrapCrossAlignment.center,children:[
-        const Text('横：時間　縦：値。キーやベジェハンドルをドラッグできます。'),
+         Text(avsMessage822(context,'gui.a270d58dfbf66fd2')),
         TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
-        FilledButton(onPressed:!dirty?null:()=>Navigator.pop(context,draft),child:const Text('カーブを確定')),
+        FilledButton(onPressed:!dirty?null:()=>Navigator.pop(context,draft),child: Text(avsMessage822(context,'gui.0745fd43174d5273'))),
       ])),
     ])))));
   }
@@ -258,9 +258,9 @@ class _SceneCurveValue851State extends State<_SceneCurveValue851>{
   late final val=TextEditingController(text:widget.keyframe.value.toString());
   String error='';
   @override void dispose(){time.dispose();val.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>AlertDialog(title:const Text('キーの時刻・値'),content:Column(mainAxisSize:MainAxisSize.min,children:[
-    TextField(controller:time,decoration:const InputDecoration(labelText:'素材内の時刻 (秒)'),keyboardType:const TextInputType.numberWithOptions(decimal:true)),
-    TextField(controller:val,decoration:const InputDecoration(labelText:'値'),keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true)),
+  @override Widget build(BuildContext context)=>AlertDialog(title: Text(avsMessage822(context,'gui.286b796bb42de966')),content:Column(mainAxisSize:MainAxisSize.min,children:[
+    TextField(controller:time,decoration: InputDecoration(labelText:avsMessage822(context,'gui.0bbe85bc0f5cef6c')),keyboardType:const TextInputType.numberWithOptions(decimal:true)),
+    TextField(controller:val,decoration: InputDecoration(labelText:avsMessage822(context,'gui.4d77965984d0365d')),keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true)),
     if(error.isNotEmpty)Text(error),
   ]),actions:[
     TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
@@ -268,6 +268,6 @@ class _SceneCurveValue851State extends State<_SceneCurveValue851>{
       final t=double.tryParse(time.text),v=double.tryParse(val.text);final (lo,hi)=widget.limits;
       if(t==null||!t.isFinite||t<0||t*widget.rate>3600000000||v==null||!v.isFinite||v<lo||v>hi){setState(()=>error='時刻または値が範囲外です');return;}
       Navigator.pop(context,((t*widget.rate).round(),v));
-    },child:const Text('確定')),
+    },child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4'))),
   ]);
 }

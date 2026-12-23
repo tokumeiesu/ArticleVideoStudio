@@ -70,7 +70,7 @@ class _ActionDialogState859 extends State<_ActionDialog859>{
   @override Widget build(BuildContext context){
     Widget field(TextEditingController c,String label,String id,{bool numeric=true})=>TextField(key:ValueKey(id),controller:c,maxLength:numeric?null:80,
       keyboardType:numeric?const TextInputType.numberWithOptions(decimal:true):TextInputType.text,decoration:InputDecoration(labelText:label));
-    return AlertDialog(scrollable:true,title:Text(widget.skin.strip859==null?'アクションをストリップへ':'アクション・ストリップ'),
+    return AlertDialog(scrollable:true,title:Text(widget.skin.strip859==null?avsMessage822(context,'gui.1e0077f0bcc1a048'):avsMessage822(context,'gui.de05cfa6affe0326')),
       content:SizedBox(width:430,child:Column(mainAxisSize:MainAxisSize.min,children:[
         field(name,'アクション名','action-name859',numeric:false),
         field(start,'アクション開始（秒）','action-start859'),
@@ -78,10 +78,10 @@ class _ActionDialogState859 extends State<_ActionDialog859>{
         field(offset,'クリップ素材上の開始位置（秒）','action-offset859'),
         field(repeat,'反復（1〜16）','action-repeat859'),
         field(speed,'再生速度（25〜400%）','action-speed859'),
-        SwitchListTile(title:const Text('逆再生'),value:reverse,onChanged:(v)=>setState(()=>reverse=v)),
+        SwitchListTile(title: Text(avsMessage822(context,'gui.7ac1c401294d9bf1')),value:reverse,onChanged:(v)=>setState(()=>reverse=v)),
         Text(avsFormat822(context,'format.e19cc2e8fe2c4249',{'v1': (seconds(widget.initial.durationUs)).toString()})),
         if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
-      ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
-        FilledButton(key:const ValueKey('action-accept859'),onPressed:accept,child:Text(widget.skin.strip859==null?'Push Down':'適用'))]);
+      ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+        FilledButton(key:const ValueKey('action-accept859'),onPressed:accept,child:Text(widget.skin.strip859==null?'Push Down':avsMessage822(context,'gui.26f3161d96c7ddfc')))]);
   }
 }

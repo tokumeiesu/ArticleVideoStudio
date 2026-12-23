@@ -467,7 +467,7 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
            for(final (i,c) in _ordered.indexed)
              TextFormField(key:ValueKey(('multi-digest-922-title',c.placement,c.cue.id)),initialValue:_title(c),
                enabled:valid,maxLength:120,decoration:InputDecoration(labelText:avsFormat822(context,'format.5b65133d8fe2a755',{'v1': (i + 1).toString(), 'v2': (c.name).toString()}),
-                 errorText:_titleValid(_title(c))?null:'1行で名前を入力してください。'),
+                 errorText:_titleValid(_title(c))?null:avsMessage822(context,'gui.5eb8f6c16ce64456')),
                onChanged:(v)=>setState((){_titleEdits[_titleKey(c)]=v;_invalidate();})),
            if(_ordered.isNotEmpty&&!_titlesValid) Text(avsMessage822(context,'gui.ea3bcd19bb340f2d')),
          ],
@@ -496,7 +496,7 @@ class MultiDigestCardState920 extends State<MultiDigestCard920> {
           Text(avsMessage822(context,'gui.179d439dc346cf83')),
          FilledButton(key:const ValueKey('multi-digest-920-apply'),
            onPressed:valid&&(!_withCaptions||captionUi)&&(!_withChapters||chapterUi)?()=>_apply(context,reviewed):null,
-           child:Text(_chapterReview!=null?'見どころとチャプターをまとめて追加':_captionReview==null?'新規レーンへ追加':'見どころとテロップをまとめて追加')),
+           child:Text(_chapterReview!=null?avsMessage822(context,'gui.b7612689b8641972'):_captionReview==null?avsMessage822(context,'gui.7b390087ae11ad33'):avsMessage822(context,'gui.efc14215c49e51f4'))),
        ],
        if(_status case final message?)Text(message,key:const ValueKey('multi-digest-920-status')),
      ]);

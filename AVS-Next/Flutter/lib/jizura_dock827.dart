@@ -194,8 +194,8 @@ class _JizuraDock827State extends State<JizuraDock827>{
       builder:(context,items,_)=>Container(key:const ValueKey('jizura-source833'),margin:const EdgeInsets.all(7),
         width:double.infinity,padding:const EdgeInsets.all(8),
         decoration:BoxDecoration(color:items.isNotEmpty?const Color(0xff295054):const Color(0xff182126),borderRadius:BorderRadius.circular(8)),
-        child:Text(asset==null?'曲なし。タイムライン・プールから音声・動画・歌詞付きMIDIをドロップ':
-         '${asset['name']??'音声素材'}${clipId==null?'　（プール）':'　（タイムライン）'}',maxLines:2,overflow:TextOverflow.ellipsis)));
+        child:Text(asset==null?avsMessage822(context,'gui.c302e7050f2ae2b7'):
+         '${asset['name']??avsMessage822(context,'gui.aa636ce005b0e9c9')}${clipId==null?avsMessage822(context,'gui.06a61f34a9706b4b'):avsMessage822(context,'gui.c260e97f85ce493f')}',maxLines:2,overflow:TextOverflow.ellipsis)));
    Widget lines()=>ListView(key:const ValueKey('jizura-left-scroll839'),padding:const EdgeInsets.symmetric(horizontal:4),children:[
     head('歌詞',Wrap(children:[
      TextButton(onPressed:allow?()=>_run(()=>_loadTimed(manual,rate)):null,child:const Text('LRC / SRT / VTT')),
@@ -242,7 +242,7 @@ class _JizuraDock827State extends State<JizuraDock827>{
       DropdownMenuItem(value:'sel',child:Text(avsMessage822(context,'gui.e71833f4e2a02007'))),DropdownMenuItem(value:'part',child:Text(avsMessage822(context,'gui.bd23dbdca985a3e4'))),DropdownMenuItem(value:'all',child:Text(avsMessage822(context,'gui.2946f7da9e3d34ab'))),
      ],onChanged:(v){if(v!=null)setState(()=>scope839=v);}),
      TextButton(onPressed:()=>setState(()=>selected839.addAll(Iterable<int>.generate(shown.length))),child: Text(avsMessage822(context,'gui.b5d73e81eed18e2a'))),
-     DropdownButton<int>(hint: Text(avsMessage822(context,'gui.54e303d2eec60089')),items:[for(var n=0;n<=12;n++)DropdownMenuItem(value:n,child:Text(n==0?'自動':'$n'))],
+     DropdownButton<int>(hint: Text(avsMessage822(context,'gui.54e303d2eec60089')),items:[for(var n=0;n<=12;n++)DropdownMenuItem(value:n,child:Text(n==0?avsMessage822(context,'gui.9957a2dbbd88073a'):'$n'))],
        onChanged:allow?(v){if(v!=null)batch((o,i)=>o['lock']==true?o:{...o,'cuts':v});}:null),
      TextButton(onPressed:allow?()=>batch((o,i)=>o['lock']==true?o:{...o,'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null,child: Text(avsMessage822(context,'gui.0f618491e544cf82'))),
      TextButton(onPressed:allow?()=>batch((o,i)=>{...o,'lockRequest839':true}):null,child: Text(avsMessage822(context,'gui.8a91b2480030e5bf'))),
@@ -261,11 +261,11 @@ class _JizuraDock827State extends State<JizuraDock827>{
           onPressed:allow?()=>_run(()=>_editTime(manual,i,rate)):null):null,
         onTap:()=>s.transport.seek(start)),
        if(details)Wrap(spacing:2,crossAxisAlignment:WrapCrossAlignment.center,children:[
-        DropdownButton<int>(value:n,items:[for(var j=0;j<=12;j++)DropdownMenuItem(value:j,child:Text(j==0?'カット自動':'$jカット'))],
+        DropdownButton<int>(value:n,items:[for(var j=0;j<=12;j++)DropdownMenuItem(value:j,child:Text(j==0?avsMessage822(context,'gui.44b2bbe8e5c3f558'):avsFormat822(context,'format.ff5c0c39a8816391',{'v1': (j).toString()})))],
           onChanged:allow&&o['lock']!=true?(v){if(v!=null)mv.editLine839(i,{'cuts':v});}:null),
         IconButton(tooltip:avsMessage822(context,'gui.291bf60127270c25'),icon:const Icon(Icons.adjust),onPressed:allow?(){manual.tapFrom839(i);s.transport.seek(start);}:null),
         IconButton(tooltip:avsMessage822(context,'gui.4a796817437ed565'),icon:const Icon(Icons.shuffle),onPressed:allow&&o['lock']!=true?()=>mv.editLine839(i,{'reroll':(o['reroll'] as int? ??0)+1,'keptCuts':null,'keptInter':null}):null),
-        IconButton(tooltip:o['lock']==true?'ロック解除':'ロック',icon:Icon(o['lock']==true?Icons.lock:Icons.lock_open),onPressed:allow?()=>mv.editLine839(i,{'lockRequest839':o['lock']!=true}):null),
+        IconButton(tooltip:o['lock']==true?avsMessage822(context,'gui.95f17aa318612597'):avsMessage822(context,'gui.0d6124047031e891'),icon:Icon(o['lock']==true?Icons.lock:Icons.lock_open),onPressed:allow?()=>mv.editLine839(i,{'lockRequest839':o['lock']!=true}):null),
         Checkbox(value:selected839.contains(i),onChanged:(v)=>setState((){if(v==true){selected839.add(i);}else{selected839.remove(i);}})),
        ]),
        if(details)for(var k=0;k<observed.length;k++)ListTile(dense:true,
@@ -288,7 +288,7 @@ class _JizuraDock827State extends State<JizuraDock827>{
      SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[
       const Padding(padding:EdgeInsets.symmetric(horizontal:12),child:Text('J I Z U R A')),
       Text(jizuraClock827(tick,rate),key:const ValueKey('jizura-tick')),
-      TextButton(onPressed:()=>setState(()=>details=!details),child:Text(details?'かんたん':'詳細')),
+      TextButton(onPressed:()=>setState(()=>details=!details),child:Text(details?avsMessage822(context,'gui.51acd09559c1ab38'):avsMessage822(context,'gui.86b65271098ace0c'))),
      ])),
      if(asset!=null)SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[
        if(asset['kind']!='midi')DropdownButton<String>(value:lang,items:[for(final e in whisperLanguages797.entries)
@@ -339,7 +339,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
     ]),
     const SizedBox(height:7),
     FutureBuilder<Map<String,dynamic>>(future:catalog837,builder:(context,state){
-     if(!state.hasData)return Text(state.hasError?'JIZURA スタイル一覧を読み込めません':'JIZURA スタイル一覧を読み込み中');
+     if(!state.hasData)return Text(state.hasError?avsMessage822(context,'gui.5bc7a894f63ffd81'):avsMessage822(context,'gui.826d1ad66a4dc507'));
      final cat=state.data!,themes=(cat['themes'] as List).cast<Map>(),styles=(cat['styles'] as List).cast<Map>();
      return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       DropdownButton<String>(key:const ValueKey('jizura-upstream-theme837'),isExpanded:true,value:mv.recommend837,
@@ -382,7 +382,7 @@ class _JizuraStyleDock833State extends State<JizuraStyleDock833>{
      Text(avsFormat822(context,'format.072557f0365d6d6e',{'v1': ((mv.motion * 100).round()).toString()})),
      Slider(value:mv.motion,onChanged:busy?null:(v){mv.setMotion(v);draft.setEnabled(true);}),
      DropdownButton<int>(value:mv.density,isExpanded:true,items:[
-       for(final n in [0,1,2,3])DropdownMenuItem(value:n,child:Text(n==0?'カットの細かさ：自動':'カットの細かさ：$n / 行'))],
+       for(final n in [0,1,2,3])DropdownMenuItem(value:n,child:Text(n==0?avsMessage822(context,'gui.24f9d69d5e8b3762'):avsFormat822(context,'format.afb293282c415072',{'v1': (n).toString()})))],
        onChanged:busy?null:(n){if(n!=null){mv.setDensity(n);draft.setEnabled(true);}}),
     ],
     if(tab==2)for(final (technique,label) in [

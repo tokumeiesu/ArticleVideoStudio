@@ -87,16 +87,16 @@ class _KnifeDialogState extends State<_KnifeDialog>{
   int start=0,end=1;double t=.5,s=.5;final bends=<Offset>[];
   @override Widget build(BuildContext context){final k=widget.knife;MeshDocument? candidate;String error='';try{candidate=k.cut(start,t,end,s,bends);}on FormatException catch(e){error=e.message;}
     final result=candidate;
-    return AlertDialog(scrollable:true,title:const Text('面内ナイフ'),content:SizedBox(width:400,child:Column(mainAxisSize:MainAxisSize.min,children:[
-      const Text('始点・終点の境界辺を選択。面内をタップして折れ点を順に追加します。'),
+    return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.d7c1ab7e438dd6f8')),content:SizedBox(width:400,child:Column(mainAxisSize:MainAxisSize.min,children:[
+       Text(avsMessage822(context,'gui.072b878daf01b1c0')),
       for(final first in [true,false])...[
-        Row(children:[Text(first?'始点':'終点'),const SizedBox(width:8),Expanded(child:DropdownButton<int>(isExpanded:true,value:first?start:end,items:[for(var i=0;i<k.loop.length;i++)DropdownMenuItem(value:i,child:Text(avsFormat822(context,'format.ba5a7ed66afbbf4e',{'v1': (i + 1).toString(), 'v2': (k.loop[i]).toString(), 'v3': (k.loop[(i + 1) % k.loop.length]).toString()})))],onChanged:(v){if(v!=null)setState((){if(first){start=v;}else{end=v;}});}))]),
+        Row(children:[Text(first?avsMessage822(context,'gui.87e903f5b52cb48a'):avsMessage822(context,'gui.ce02ad947c68e527')),const SizedBox(width:8),Expanded(child:DropdownButton<int>(isExpanded:true,value:first?start:end,items:[for(var i=0;i<k.loop.length;i++)DropdownMenuItem(value:i,child:Text(avsFormat822(context,'format.ba5a7ed66afbbf4e',{'v1': (i + 1).toString(), 'v2': (k.loop[i]).toString(), 'v3': (k.loop[(i + 1) % k.loop.length]).toString()})))],onChanged:(v){if(v!=null)setState((){if(first){start=v;}else{end=v;}});}))]),
         Slider(min:.01,max:.99,value:first?t:s,onChanged:(v)=>setState((){if(first){t=v;}else{s=v;}})),
       ],
       SizedBox(height:230,width:double.infinity,child:LayoutBuilder(builder:(_,c){final size=Size(c.maxWidth,c.maxHeight),map=_KnifeMap(k.boundary,size);return GestureDetector(behavior:HitTestBehavior.opaque,onTapUp:(d){final p=map.fromScreen(d.localPosition);if(bends.length<8&&k.inside(p))setState(()=>bends.add(p));},child:CustomPaint(painter:_KnifePainter(k,map,[k.edgePoint(start,t),...bends,k.edgePoint(end,s)],Theme.of(context).colorScheme)));})),
-      Wrap(spacing:4,children:[TextButton(onPressed:bends.isEmpty?null:()=>setState(()=>bends.removeLast()),child:const Text('最後の点を削除')),TextButton(onPressed:bends.isEmpty?null:()=>setState(bends.clear),child:const Text('直線に戻す'))]),
+      Wrap(spacing:4,children:[TextButton(onPressed:bends.isEmpty?null:()=>setState(()=>bends.removeLast()),child: Text(avsMessage822(context,'gui.4ecde93c06a43396'))),TextButton(onPressed:bends.isEmpty?null:()=>setState(bends.clear),child: Text(avsMessage822(context,'gui.a073beae528a1aaa')))]),
       Text(avsFormat822(context,'format.999a97eb0f22de7d',{'v1': (bends.length).toString()})),if(error.isNotEmpty)Text(error,style:TextStyle(color:Theme.of(context).colorScheme.error)),if(result!=null)Text(avsFormat822(context,'format.c7972767bc9a9e02',{'v1': (result.vertices.length).toString(), 'v2': (result.faces.length).toString()})),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result),child:const Text('切断を確定'))]);
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result),child: Text(avsMessage822(context,'gui.c309675ec7d5e9ce')))]);
   }
 }
 class _KnifeMap {

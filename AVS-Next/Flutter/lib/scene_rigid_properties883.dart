@@ -54,7 +54,7 @@ class SceneRigidProperties883 extends StatelessWidget {
       key:const ValueKey('rigid-properties883'),
       title: Text(avsMessage822(context,'gui.e448de37d25bbf7e')),
       subtitle:settings==null?null:Text(
-        settings['body_type']=='passive'?'パッシブ (Passive)':'アクティブ (Active)',
+        settings['body_type']=='passive'?avsMessage822(context,'gui.2d1944a923ceb28b'):avsMessage822(context,'gui.9efe53ec5c1527de'),
         key:const ValueKey('rigid-body-type883'),
       ),
       children:[
@@ -63,14 +63,14 @@ class SceneRigidProperties883 extends StatelessWidget {
             label: Text(avsMessage822(context,'gui.86153a5b203b7ab2')),
             onPressed:writable?()=>_send(s,_defaults,s.snapshot['revision']):null)
         else ...[
-          Text(settings['shape']=='mesh'?'衝突形状：メッシュ (Mesh)':settings['shape']=='hull'?'衝突形状：凸包 (Convex Hull)':settings['shape']=='box'?'衝突形状：箱':'衝突形状：球',
+          Text(settings['shape']=='mesh'?avsMessage822(context,'gui.ba100c25b99341cf'):settings['shape']=='hull'?avsMessage822(context,'gui.08ce3cb412bafd1c'):settings['shape']=='box'?avsMessage822(context,'gui.b287ed05eff4d040'):avsMessage822(context,'gui.aaa9b776ecb46b7b'),
             key:const ValueKey('rigid-body-shape-summary883')),
           if(settings['shape']=='box')
             Text(avsFormat822(context,'format.3b6ad12b52d737d0',{'v1': (_orientation884).toString()}),
               key:const ValueKey('rigid-box-orientation884'),
               style:const TextStyle(fontSize:11)),
           if(settings['shape']=='box' && settings['body_type']!='passive')
-            Text(settings['angular_dynamics']==true?'回転：衝突で変化':'回転：開始方向を維持',
+            Text(settings['angular_dynamics']==true?avsMessage822(context,'gui.c2b3b1d8b69471bb'):avsMessage822(context,'gui.c143080e2d101ad2'),
               key:const ValueKey('rigid-box-angular-summary885'),style:const TextStyle(fontSize:11)),
           if(settings['kinematic']==true)
              Text(avsMessage822(context,'gui.0de772f518baf811'),key:ValueKey('rigid-889-animated-summary')),
@@ -156,8 +156,8 @@ class SceneRigidProperties883 extends StatelessWidget {
                   key:const ValueKey('rigid-883-angular885'),
                   dense:true,contentPadding:EdgeInsets.zero,
                   title: Text(avsMessage822(context,'gui.bfe781e6580d7bb8')),
-                  subtitle:Text(angular?'接触で回転し、プレビューとベイクに反映します。':
-                    'オフでは衝突しても開始方向を維持します。'),
+                  subtitle:Text(angular?avsMessage822(context,'gui.9e86a274d6b6d4d7'):
+                    avsMessage822(context,'gui.fa95e6ab3c22da6c')),
                   value:angular,onChanged:(v)=>set(()=>angular=v),
                 )
               else if(shape=='box') Text(avsMessage822(context,'gui.ca01ab413a28f51c'),
@@ -165,14 +165,14 @@ class SceneRigidProperties883 extends StatelessWidget {
               if(role=='passive'&&(shape=='box'||shape=='sphere'||shape=='hull'||shape=='mesh'))
                 SwitchListTile(key:const ValueKey('rigid-889-animated'),dense:true,
                   contentPadding:EdgeInsets.zero,title: Text(avsMessage822(context,'gui.2eae66749cd1a8af')),
-                  subtitle:Text(shape=='mesh'?'共有タイムラインの位置・回転・拡縮を当たり判定に反映します。メッシュ側のキーは変えません。': '共有タイムラインの位置・向きで動き、他の剛体を押します。この物体のキーはベイクで変更しません。'),
+                  subtitle:Text(shape=='mesh'?avsMessage822(context,'gui.e574c3a85220f1fb'): avsMessage822(context,'gui.ab273041519b4bcd')),
                   value:driven,onChanged:(v)=>set(()=>driven=v)),
               valueField('friction','摩擦 (Friction)',values['friction']!,(v)=>values['friction']=v),
               valueField('restitution','反発 (Bounciness)',values['restitution']!,(v)=>values['restitution']=v),
               if(role=='active')Row(children:[for(var i=0;i<3;i++)Expanded(child:valueField(
                 'speed-$i','初速 ${'XYZ'[i]}',speed[i],(v)=>speed[i]=v))]),
               if(role=='passive')Padding(padding:EdgeInsets.only(top:8),child:Text(
-                driven?'アニメーションで動くパッシブ形状です。': '他の剛体を受け止める固定物体です。位置は記録されません。',style:const TextStyle(fontSize:11))),
+                driven?avsMessage822(context,'gui.769270f4267f3f11'): avsMessage822(context,'gui.9a2b713b5203ba69'),style:const TextStyle(fontSize:11))),
             ],
           ))),
           actions:[

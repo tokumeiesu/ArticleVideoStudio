@@ -856,7 +856,7 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;
       final pos=overlay.globalToLocal(global);
       final choice=direct?'edit':await showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(pos.dx,pos.dy,1,1),overlay.size),items:[
-        PopupMenuItem(value:'edit',child:Text(stop.alpha?'不透明度…':'カラー…')),
+        PopupMenuItem(value:'edit',child:Text(stop.alpha?avsMessage822(context,'gui.18dedfa5ee288850'):avsMessage822(context,'gui.cd93ba1d29d8ba70'))),
         PopupMenuItem(value:'delete',enabled:_gradientStops422.where((s)=>s.alpha==stop.alpha).length>2,child: Text(avsMessage822(context,'gui.8deafb711f09a3a2')))]);
       if(!current()||choice==null)return;
       PhotoEffectRecipe next=root;
@@ -1589,7 +1589,7 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
           final chosen = await showColorCircle(context, _color);
           if (mounted && chosen != null) setState(() => _color = chosen);
         } : null, icon: Container(width: 18, height: 18, decoration: BoxDecoration(color: _color, shape: BoxShape.circle, border: Border.all(color: Theme.of(context).colorScheme.outline))), label:  Text(avsMessage822(context,'gui.ffee4722a5be22c8'))),
-        IconButton(tooltip: _picking ? 'スポイトを解除' : 'スポイト', isSelected: _picking,
+        IconButton(tooltip: _picking ? avsMessage822(context,'gui.6a6bbc1b7b0902b2') : avsMessage822(context,'gui.6815a2d0401ffac5'), isSelected: _picking,
           onPressed: canChangeTool ? () => setState(() { _picking = !_picking; _pickMessage = null; }) : null,
           icon: const Icon(Icons.colorize)),
         if (_picking) PopupMenuButton<CanvasPickSource>(
@@ -1597,16 +1597,16 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
           onSelected: (v) => setState(() { _pickSource = v; _pickMessage = null; }),
           itemBuilder: (_) =>  [PopupMenuItem(value: CanvasPickSource.artwork, child: Text(avsMessage822(context,'gui.82a9c1c407dcf7d3'))),
             PopupMenuItem(value: CanvasPickSource.activeLayer, child: Text(avsMessage822(context,'gui.f8d8ac7ad9f0f956')))],
-          child: Padding(padding: const EdgeInsets.all(8), child: Text(_pickSource == CanvasPickSource.artwork ? '合成色 ▾' : '素材色 ▾'))),
+          child: Padding(padding: const EdgeInsets.all(8), child: Text(_pickSource == CanvasPickSource.artwork ? avsMessage822(context,'gui.5c2d296f4e30ac8d') : avsMessage822(context,'gui.989feca31369883d')))),
         IconButton(tooltip: 'Undo', onPressed: canPaint && _active == null && _strokes.isNotEmpty ? () => setState(() { _redo.add(_strokes.removeLast()); }) : null, icon: const Icon(Icons.undo)),
         IconButton(tooltip: 'Redo', onPressed: canPaint && _active == null && _redo.isNotEmpty ? () => setState(() { _strokes.add(_redo.removeLast()); }) : null, icon: const Icon(Icons.redo)),
         FilledButton.tonalIcon(onPressed: canPaint && _strokes.isNotEmpty && _active == null ? _save : null,
           icon: _saving ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.save_outlined),
-          label: Text(_saving ? '保存中' : 'レイヤーに反映')),
+          label: Text(_saving ? avsMessage822(context,'gui.13f84c5bb9e6d3eb') : avsMessage822(context,'gui.2cdcf91cec664c01'))),
       ]),
       Row(children: [ Text(avsMessage822(context,'gui.fc819ceeac5f395c')), Expanded(child: Slider(min: 1, max: 96, value: _width,
         onChanged: canChangeTool ? (v) => setState(() => _width = v) : null)), Text('${_width.round()} px')]),
-      Row(children: [Text(_erase ? '消去強度' : '不透明度'), Expanded(child: Slider(min: .05, max: 1, value: _opacity,
+      Row(children: [Text(_erase ? avsMessage822(context,'gui.422f70abe0f95115') : avsMessage822(context,'gui.0a6943450455cb86')), Expanded(child: Slider(min: .05, max: 1, value: _opacity,
         onChanged: canChangeTool ? (v) => setState(() => _opacity = v) : null)), Text('${(_opacity*100).round()}%')]),
       Row(children: [Checkbox(value: _pressure, onChanged: canPaint && _active == null ? (v) => setState(() => _pressure = v!) : null),  Expanded(child: Text(avsMessage822(context,'gui.e85bf90956a62221')))]),
       ],
@@ -1616,7 +1616,7 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       if(_showStyle421&&warp936==null) Text(avsMessage822(context,'gui.64430da76c020429')),
       if (_draft==null)  Text(avsMessage822(context,'gui.1a6328f9a06c3ab2')),
       if (_atLimit)  Text(avsMessage822(context,'gui.9ddcd7813d2238b8')),
-      if(!_toneReady) Text(_toneError??'調整レイヤーの描画を準備中…',style:TextStyle(color:Theme.of(context).colorScheme.error)),
+      if(!_toneReady) Text(_toneError??avsMessage822(context,'gui.9d14496f7e628037'),style:TextStyle(color:Theme.of(context).colorScheme.error)),
       if (_loadError != null) Padding(padding: const EdgeInsets.all(4), child: Text(_loadError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       Expanded(child: ClipRect(child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: LayoutBuilder(builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -1690,9 +1690,9 @@ class _ImageCanvasEditorState extends State<ImageCanvasEditor> {
       }))))),
       if(_canPaint&&_loadError!=null&&!widget.overview)Padding(padding:const EdgeInsets.all(4),child:Text(_loadError!,textAlign:TextAlign.center)),
       if (!_canPaint&&!_canMask&&!widget.overview&&(_images.isEmpty||!_loading&&_lastLayers933==null)) Padding(padding: const EdgeInsets.all(8), child: Text(
-        widget.layerId == null ? 'フォルダー内の画像レイヤーを選択してください。レイヤーがない場合は先に作成します。' :
-        widget.adjustmentMaskCanvas ? '調整マスクのサムネイルを選択すると描画できます。' : widget.basePath == null ? '画像レイヤーがありません。フォルダー内に新規レイヤーを作成してください。' :
-        _loadError ?? '編集可能なレイヤーを読み込み中です。', textAlign: TextAlign.center)),
+        widget.layerId == null ? avsMessage822(context,'gui.12bc72d88aa17f6c') :
+        widget.adjustmentMaskCanvas ? avsMessage822(context,'gui.5b05d73aca148122') : widget.basePath == null ? avsMessage822(context,'gui.c7183aa5cde0ce15') :
+        _loadError ?? avsMessage822(context,'gui.b249504cc02893d0'), textAlign: TextAlign.center)),
     ]);
   }
 }

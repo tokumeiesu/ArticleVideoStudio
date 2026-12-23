@@ -14,17 +14,17 @@ Future<void> showAivmxInspection826(BuildContext context,
   try {path=await (pick??_pick826)();}
   catch(_){
     if(context.mounted)ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content:Text('AIVMXファイルを開けませんでした。')));
+       SnackBar(content:Text(avsMessage822(context,'gui.f69e5f43e28cfc7f'))));
     return;
   }
   if(path==null||!context.mounted)return;
   final job=inspectAivmx826(File(path));
   await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
-    title:const Text('AIVMX 音源情報'),
+    title: Text(avsMessage822(context,'gui.2d4e80a6ada229b9')),
     content:SizedBox(width:480,child:FutureBuilder<AivmxInfo826>(
       future:job,builder:(context,snapshot) {
-       if(snapshot.hasError)return const Text(
-         'AIVMXの形式を確認できませんでした。音源は登録・実行されていません。');
+       if(snapshot.hasError)return  Text(
+         avsMessage822(context,'gui.285c1092f2db3482'));
        if(!snapshot.hasData)return const LinearProgressIndicator();
        final i=snapshot.data!;
        return SingleChildScrollView(child:SelectableText([

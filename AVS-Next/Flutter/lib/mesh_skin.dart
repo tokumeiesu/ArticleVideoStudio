@@ -109,27 +109,27 @@ class _MeshSkinDialogState extends State<_MeshSkinDialog>{
       if(skin.layers860.isNotEmpty)TextButton(key:const ValueKey('stack-edit-keys860'),onPressed:pending?null:(){
         if(!sourceEdit860&&skin.strip859!=null)change(()=>doc.skin!.withAction859(null));
         setState(()=>sourceEdit860=!sourceEdit860);
-      },child:Text(sourceEdit860?'合成プレビューへ':'元キーを編集')),
+      },child:Text(sourceEdit860?avsMessage822(context,'gui.e61728ccb249428a'):avsMessage822(context,'gui.377917494d4e28cb'))),
     ]),
     if(template!=null&&skin.layers860.isEmpty)Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:6,children:[
       OutlinedButton(key:const ValueKey('action-open859'),onPressed:pending?null:()async{
         final value=await showDialog<BoneStrip859>(context:context,builder:(_)=>_ActionDialog859(skin,template,clock));
         if(mounted&&value!=null)change(()=>doc.skin!.withAction859(value));
-      },child:Text(strip==null?'Push Down':'アクション・ストリップ')),
+      },child:Text(strip==null?'Push Down':avsMessage822(context,'gui.de05cfa6affe0326'))),
       if(strip!=null)...[
         TextButton(key:const ValueKey('action-lift859'),onPressed:()=>change(()=>doc.skin!.withAction859(null)),child: Text(avsMessage822(context,'gui.bf88001797c55d67'))),
-        Text('${strip.name} ×${strip.repeat} ・ ${strip.speed}% ${strip.reverse?'・ 逆再生':''}'),
+        Text(avsFormat822(context,'format.4c5a1d255c5c6c40',{'v1': (strip.name).toString(), 'v2': (strip.repeat).toString(), 'v3': (strip.speed).toString(), 'v4': (strip.reverse?avsMessage822(context,'gui.6e4e87028735fe20'):'').toString()})),
         if(us!=null)Text(avsFormat822(context,'format.aa6279b858620e65',{'v1': ((strip.actionUs(us) / 1000000).toStringAsFixed(3)).toString()})),
       ],
     ]),
     if(clock!=null&&strip==null&&!layered)Wrap(crossAxisAlignment:WrapCrossAlignment.center,children:[
-      IconButton(key:const ValueKey('bone-key-insert857'),tooltip:current==null?'位置・回転・拡縮をキーに記録 (I)':'位置・回転・拡縮キーを更新 (I)',icon:Icon(current==null?Icons.diamond_outlined:Icons.diamond),onPressed:canKey&&invalid==null&&(current!=null||keys.length<256)?insert857:null),
+      IconButton(key:const ValueKey('bone-key-insert857'),tooltip:current==null?avsMessage822(context,'gui.bebbd168297bf568'):avsMessage822(context,'gui.e4a43783f23378ca'),icon:Icon(current==null?Icons.diamond_outlined:Icons.diamond),onPressed:canKey&&invalid==null&&(current!=null||keys.length<256)?insert857:null),
       IconButton(key:const ValueKey('bone-key-delete857'),tooltip:avsMessage822(context,'gui.9acc7e0e58a38297'),icon:const Icon(Icons.remove_circle_outline),onPressed:current==null?null:delete857),
       IconButton(tooltip:avsMessage822(context,'gui.bf5a1c9da12bdecf'),icon:const Icon(Icons.skip_previous),onPressed:prev==null||pending?null:()=>jump(prev)),
       IconButton(tooltip:avsMessage822(context,'gui.3bfe29077ed4fd79'),icon:const Icon(Icons.skip_next),onPressed:next==null||pending?null:()=>jump(next)),
-      Text(us==null?'共通タイムラインをクリップ内へ':'素材 ${(us/1000000).toStringAsFixed(3)} 秒・${keys.length} キー'),
+      Text(us==null?avsMessage822(context,'gui.087cd90aa5813c9c'):avsFormat822(context,'format.067f5b1a38c83f99',{'v1': ((us/1000000).toStringAsFixed(3)).toString(), 'v2': (keys.length).toString()})),
       if(current!=null)DropdownButton<ShapeEase853>(value:current.ease,
-        items:[for(final mode in ShapeEase853.values)DropdownMenuItem(value:mode,child:Text(switch(mode){ShapeEase853.constant=>'一定',ShapeEase853.linear=>'リニア',ShapeEase853.smooth=>'なめらか'}))],
+        items:[for(final mode in ShapeEase853.values)DropdownMenuItem(value:mode,child:Text(switch(mode){ShapeEase853.constant=>avsMessage822(context,'gui.677ed7e2c32f919d'),ShapeEase853.linear=>avsMessage822(context,'gui.85ec2e18cd50658a'),ShapeEase853.smooth=>avsMessage822(context,'gui.48a288d22e97a88d')}))],
         onChanged:(mode){if(mode!=null)change(()=>skin.putBoneKey857(joint,current.us,current.rotation,ease:mode));}),
     ]),
     if(pending)TextButton(onPressed:()=>setState((){drafts.clear();trsDraft.clear();}),child: Text(avsMessage822(context,'gui.fc5070c5df1f24c5'))),

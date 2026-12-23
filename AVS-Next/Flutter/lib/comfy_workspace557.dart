@@ -54,10 +54,10 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
     switching = true;
     try {
       final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-        title: const Text('AVSグラフへ戻る'),
-        content: const Text('公式GUIを閉じ、内蔵公式セッションの停止を要求します。公式側の未保存ワークフローは先に保存してください。AVS側のグラフは保持します。'),
+        title:  Text(avsMessage822(context,'gui.f63fb8648457b080')),
+        content:  Text(avsMessage822(context,'gui.12d6e15e9fb783bb')),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child:  Text(avsMessage822(context,'gui.68f563da140e772e'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('戻る'))]));
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child:  Text(avsMessage822(context,'gui.fe5a52d5dc274140')))]));
       if (mounted && yes == true && widget.enabled) setState(() { official = false; panel = null; });
     } finally { switching = false; }
   }
@@ -81,16 +81,16 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
           Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
             TextButton.icon(onPressed: widget.enabled ? switchMode : null,
               icon: Icon(official ? Icons.web : Icons.account_tree_outlined, size: 18),
-              label: Text(official ? '公式 ComfyUI ▾' : 'Graph / 公式GUI ▾')),
-            if (!official) IconButton(key: const ValueKey('comfy-preset-open469'), tooltip: 'プリセット', onPressed: widget.preset, icon: const Icon(Icons.folder_open, size: 20)),
+              label: Text(official ? avsMessage822(context,'gui.3dcea56c5598b067') : avsMessage822(context,'gui.f2ebb02fbcff8f52'))),
+            if (!official) IconButton(key: const ValueKey('comfy-preset-open469'), tooltip: avsMessage822(context,'gui.48b0d832a6089e4c'), onPressed: widget.preset, icon: const Icon(Icons.folder_open, size: 20)),
             if (!official && !narrow) Text('Workflow', style: Theme.of(context).textTheme.labelMedium),
           ]))),
           if (!official) ...[
             if(width>=340) Tooltip(message: widget.runLabel, child: FilledButton.icon(key: const ValueKey('comfy-run557'),
               onPressed: widget.run, icon: const Icon(Icons.play_arrow, size: 18), label: const Text('Run'))) else IconButton(key:const ValueKey('comfy-run557'),tooltip:'Run: ${widget.runLabel}',onPressed:widget.run,icon:const Icon(Icons.play_arrow)),
             if(!narrow)TextButton(onPressed:()=>toggle(5),child:Text(widget.active?'1 active':'0 active')),
-            IconButton(tooltip: '実行オプション', onPressed: () => toggle(4), icon: const Icon(Icons.arrow_drop_down)),
-            IconButton(tooltip: '中断', onPressed: widget.active ? widget.stop : null, icon: const Icon(Icons.stop_circle_outlined)),
+            IconButton(tooltip: avsMessage822(context,'gui.d32a5a97295601db'), onPressed: () => toggle(4), icon: const Icon(Icons.arrow_drop_down)),
+            IconButton(tooltip: avsMessage822(context,'gui.436dc09ad9b04fbf'), onPressed: widget.active ? widget.stop : null, icon: const Icon(Icons.stop_circle_outlined)),
           ],
           IconButton(tooltip: avsMessage822(context,'gui.1275766841c0fe3a'), onPressed: () => toggle(1), icon: const Icon(Icons.settings_outlined)),
         ]))),
@@ -116,7 +116,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
               ])),
             if (panel != null) Positioned(left: 0, top: 0, bottom: 0, width: panelWidth,
               child: Material(elevation: 4, color: colors.surfaceContainer, child: Column(children: [
-                ListTile(dense: true, title: Text(titles[panel!]), trailing: IconButton(tooltip: 'パネルを閉じる', onPressed: () => setState(() => panel = null), icon: const Icon(Icons.close))),
+                ListTile(dense: true, title: Text(titles[panel!]), trailing: IconButton(tooltip: avsMessage822(context,'gui.bec4e3860289d8b2'), onPressed: () => setState(() => panel = null), icon: const Icon(Icons.close))),
                 const Divider(height: 1),
                 Expanded(child: ListView(key: ValueKey(panel), padding: const EdgeInsets.all(8), children: contents)),
               ]))),
@@ -138,5 +138,5 @@ class ComfyNodeLibrary558 extends StatefulWidget {
 }
 class _ComfyNodeLibrary558State extends State<ComfyNodeLibrary558>{
  String query='';
- @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'ノード検索'),onChanged:(v)=>setState(()=>query=v)),for(final type in searchNodes479(widget.types,query))ListTile(dense:true,title:Text(type),trailing:const Icon(Icons.add),onTap:widget.enabled?()=>widget.onAdd(type):null)]);
+ @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[TextField(decoration: InputDecoration(prefixIcon:Icon(Icons.search),hintText:avsMessage822(context,'gui.13b4934ae022eab4')),onChanged:(v)=>setState(()=>query=v)),for(final type in searchNodes479(widget.types,query))ListTile(dense:true,title:Text(type),trailing:const Icon(Icons.add),onTap:widget.enabled?()=>widget.onAdd(type):null)]);
 }

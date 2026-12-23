@@ -368,7 +368,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
             } on ArgumentError catch(e) {
               if(ctx.mounted)set((){error='剛体設定を確認してください: ${e.message ?? ''}';solving=false;});
             }
-          },child:Text(solving?'計算中…':previewOnly?'プレビューを計算':'ベイク')),
+          },child:Text(solving?avsMessage822(context,'gui.dad005d276d4e81a'):previewOnly?avsMessage822(context,'gui.7d5be9433cb367c5'):avsMessage822(context,'gui.82474813c3e61c99'))),
         ],
       );
     }));
@@ -411,7 +411,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
     var activeId='';
 
     final keys=await showDialog<({List<Json> edits,int end})>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,set)=>AlertDialog(
-      title:Text(selected.length==1?'剛体をキーフレームにベイク':'選択した ${selected.length} 体をキーフレームにベイク'),
+      title:Text(selected.length==1?avsMessage822(context,'gui.fa3412c09d6584e0'):avsFormat822(context,'format.4b4b7f218fe03bae',{'v1': (selected.length).toString()})),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
          Text(avsMessage822(context,'gui.8e89b17de7fff3eb')),
         DropdownButtonFormField<String>(key:const ValueKey('rigid-collider-source875'),
@@ -453,7 +453,7 @@ class SceneRigidBakePanel872 extends StatelessWidget{
           subtitle: Text(avsMessage822(context,'gui.c2746597ffc3960a')),
           value:autoExtent,onChanged:resolving?null:(v)=>set(()=>autoExtent=v)),
         if(collision!=RigidCollision873.origin&&!autoExtent)TextFormField(key:ValueKey(collision),initialValue:extent,
-          decoration:InputDecoration(labelText:collision==RigidCollision873.sphere?'球の半径':(mode!='level'?'箱：面法線方向の接触オフセット':'直方体の高さの半分')),
+          decoration:InputDecoration(labelText:collision==RigidCollision873.sphere?avsMessage822(context,'gui.65a642d0d9794e29'):(mode!='level'?avsMessage822(context,'gui.40b8ec33676cf61f'):avsMessage822(context,'gui.90880e8b97031327'))),
           keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:false),onChanged:(v)=>extent=v),
          Text(avsMessage822(context,'gui.bd355c7f400c6793')),
         Row(key:const ValueKey('rigid-velocity-row877'),children:[for(var i=0;i<3;i++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),

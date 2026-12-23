@@ -199,7 +199,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       if(!context.mounted)return;
       final action=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
         title: Text(avsMessage822(context,'gui.d7a1511ad533d0b8')),
-        content:SingleChildScrollView(child:SelectableText('次回起動用のPyPI依存候補です。実行中の環境は変更しません。\n未承認: ${pending.isEmpty?"なし":pending.join("\n")}\n承認済み: ${existing.isEmpty?"なし":existing.join("\n")}')),
+        content:SingleChildScrollView(child:SelectableText(avsFormat822(context,'format.978c991fd80a05ae',{'v1': (pending.isEmpty?avsMessage822(context,'gui.bedc69ee35839f3c'):pending.join("\n")).toString(), 'v2': (existing.isEmpty?avsMessage822(context,'gui.bedc69ee35839f3c'):existing.join("\n")).toString()}))),
         actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958'))),
           if(existing.isNotEmpty)TextButton(onPressed:()=>Navigator.pop(ctx,'reset'),child: Text(avsMessage822(context,'gui.be9f63f3cd061cce'))),
           if(pending.isNotEmpty)FilledButton(onPressed:()=>Navigator.pop(ctx,'apply'),child: Text(avsMessage822(context,'gui.6f6c3de838b2df75')))]));
@@ -412,7 +412,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       if(!context.mounted)return;
       final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
         title: Text(avsMessage822(context,'gui.0862446d08f4cb7f')),
-        content:SingleChildScrollView(child:Text('取得した第三者コードを別アプリプロセスで実行し、PyTorchが利用できる場合は小規模なTensor演算を検査します。セキュリティサンドボックスではなく、アプリと同じ権限です。信頼できる配布物のみ承認してください。異常終了・タイムアウトの可能性があります。\n\n候補: ${approval['id']}\nモジュール: ${modules.join(', ')}\n未解決: ${(approval['blockers'] as List).length} 件')),
+        content:SingleChildScrollView(child:Text(avsFormat822(context,'format.69fc1e140f172de3',{'v1': (approval['id']).toString(), 'v2': (modules.join(', ')).toString(), 'v3': ((approval['blockers'] as List).length).toString()}))),
         actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.a2ec9c59d324d072')))]));
       if(yes!=true){mobileProbeStatus496='検査をキャンセル';return;}
       mobileProbeStatus496='別アプリプロセスでネイティブimport・Tensor演算検査中';notifyListeners();
@@ -486,7 +486,7 @@ class ComfyUpstreamService479 extends ChangeNotifier with WidgetsBindingObserver
       if(issues.isNotEmpty){mobileBackendStatus507='不足依存: ${issues.join(" / ")}';return;}
       if(!platform.embeddedWorkflowAndroid537){mobileBackendStatus507='署名済み依存メタデータ検査成功（iOS公式起動未接続）';return;}
       if(!context.mounted)return;
-      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.aa177f131f4b3ada')),content:SelectableText('取得済み公式Pythonコードを同じアプリ権限の別プロセスで実行します。CPU限定・カスタムノード無効・モデル推論なし。検査後にプロセスを終了します。\n${const JsonEncoder.withIndent("  ").convert(identity)}'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.856aa4f7581b7769')))]));
+      final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.aa177f131f4b3ada')),content:SelectableText(avsFormat822(context,'format.36a45bb79d9ca1cf',{'v1': (const JsonEncoder.withIndent("  ").convert(identity)).toString()})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.856aa4f7581b7769')))]));
       if(yes!=true){mobileBackendStatus507='検査をキャンセル';return;}
       mobileBackendStatus507='公式バックエンド起動・HTTP/WebSocket検査中';notifyListeners();
       final value=await probeMobileBackend507(_root!,identity);
@@ -684,7 +684,7 @@ class ComfyUpstreamControl479 extends StatelessWidget {
   const ComfyUpstreamControl479({super.key});
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:comfyUpstream479,builder:(context,_){
     final u=comfyUpstream479;
-    return ExpansionTile(title: Text(avsMessage822(context,'gui.b21709db755e90f0')),subtitle:Text(u.staged==null?'公式ソース取得': '${u.staged!.tag} 取得済み・未接続'),children:[
+    return ExpansionTile(title: Text(avsMessage822(context,'gui.b21709db755e90f0')),subtitle:Text(u.staged==null?avsMessage822(context,'gui.878d5ff88f90988a'): avsFormat822(context,'format.47fb3dc23ab30345',{'v1': (u.staged!.tag).toString()})),children:[
       SwitchListTile(title: Text(avsMessage822(context,'gui.0c88a96a0258c6a2')),subtitle: Text(avsMessage822(context,'gui.d187c23e88b95b79')),value:u.automatic,onChanged:u.initialized&&!u.busy&&!u.backendRunning483?(v)=>unawaited(u.setAutomatic(v)):null),
       if(u.busy)const LinearProgressIndicator(),
       Text(u.status),
@@ -706,7 +706,7 @@ class ComfyUpstreamControl479 extends StatelessWidget {
       if(bundledWorkflowAvailable)...[
         Text(u.mobileTransport492),
         Text(u.mobileBackendStatus507),
-        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.probeOfficialMobile507(context)):null,icon:const Icon(Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?'公式起動前依存検査':'公式ComfyUI起動検査')),
+        TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.frontend!=null?()=>unawaited(u.probeOfficialMobile507(context)):null,icon:const Icon(Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?avsMessage822(context,'gui.7f7da159c9e52a74'):avsMessage822(context,'gui.ddfdc66092f47455'))),
         TextButton.icon(onPressed:u.initialized&&!u.busy&&!u.backendRunning483&&u.staged!=null?()=>unawaited(u.prepareCurrent(forceDependencies:true)):null,icon:const Icon(Icons.download),label: Text(avsMessage822(context,'gui.3ead1071b078b093'))),
         if(u.mobileStaged493!=null)ExpansionTile(title:Text(avsFormat822(context,'format.1a44fe58ab5ee834',{'v1': (u.mobileStaged493!['packages']).toString()})),children:[
            Text(avsMessage822(context,'gui.390e071925144d97')),
@@ -722,7 +722,7 @@ class ComfyUpstreamControl479 extends StatelessWidget {
           SelectableText(avsFormat822(context,'format.494744217e41332e',{'v1': (jsonEncode(u.mobileNative494!['signed_build_inputs'])).toString()})),
           SelectableText((u.mobileNative494!['audits'] as Map).entries.map((e)=>"${e.key}: ${(e.value['binaries'] as Map).length} ELF / 追加依存 ${e.value['metadata']['requires_dist']}").join('\n')),
            Text(avsMessage822(context,'gui.169788c54f3b0e76')),
-          TextButton.icon(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.nativeProbe496(context)):null,icon:Icon(platform.embeddedWorkflowIos537?Icons.copy:Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?'署名ビルド用lockをコピー':'ネイティブimport・Tensor演算を検査')),
+          TextButton.icon(onPressed:!u.busy&&!u.backendRunning483?()=>unawaited(u.nativeProbe496(context)):null,icon:Icon(platform.embeddedWorkflowIos537?Icons.copy:Icons.fact_check),label:Text(platform.embeddedWorkflowIos537?avsMessage822(context,'gui.1c983ccab72f04e4'):avsMessage822(context,'gui.aff7f82d0ab11910'))),
           Text(u.mobileProbeStatus496),
           if(u.mobileProbe496!=null)...[SelectableText(jsonEncode(u.mobileProbe496!['imports'])),SelectableText(avsFormat822(context,'format.81f9e77d164cdc7a',{'v1': (u.mobileProbe496!['native_extensions']).toString()})),SelectableText(avsFormat822(context,'format.8b3bebd881364090',{'v1': (const JsonEncoder.withIndent('  ').convert(u.mobileProbe496!['tensor497'])).toString()}))],
         ]),

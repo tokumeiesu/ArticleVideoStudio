@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -6,7 +7,7 @@ import 'package:flutter/material.dart';
 class YouTubeStudioGuide extends StatelessWidget {
   const YouTubeStudioGuide({super.key});
   @override Widget build(BuildContext context)=>Semantics(
-    image:true,label:'YouTube Studio 配置図。①下の配信情報カードの編集、②上のキー横のコピーアイコン。ストリームURLではありません。',
+    image:true,label:avsMessage822(context,'gui.cc110e5eb953f979'),
     child:ClipRRect(borderRadius:BorderRadius.circular(10),child:const AspectRatio(aspectRatio:640/384,child:CustomPaint(painter:YouTubeStudioGuidePainter()))));
 }
 class YouTubeStudioGuidePainter extends CustomPainter {

@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'floating_docks.dart';
@@ -268,7 +269,7 @@ class DockTreeView extends StatelessWidget {
   final void Function(String,String,String)? onFloatingDock;
   final DockNode? root;final ValueChanged<DockNode> onChanged;final Widget Function(String) buildDock;
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(ctx,c){
-    final original=root;if(original==null)return const Center(child:Text('ドックを追加してください'));
+    final original=root;if(original==null)return  Center(child:Text(avsMessage822(context,'gui.e509a05f0ea83119')));
     if(c.maxWidth<=0||c.maxHeight<=0)return const SizedBox.shrink();
     final height=c.maxHeight;
     final tree=fitDockTree(original,Size(c.maxWidth,height),preferred:preferred);

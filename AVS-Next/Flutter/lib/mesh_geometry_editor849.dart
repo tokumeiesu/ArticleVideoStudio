@@ -66,18 +66,18 @@ class _GeometryNodesEditor849State extends State<GeometryNodesEditor849>{
             onPressed:from==null||from==n.id?null:()=>connect(from!,n.id,n.inputs.length),
             style:TextButton.styleFrom(foregroundColor:const Color(0xff67d5bb),disabledForegroundColor:Colors.white70,
               backgroundColor:candidates.isEmpty?null:const Color(0xff487363),tapTargetSize:MaterialTapTargetSize.shrinkWrap),
-            child:const Text('＋ 入力を接続',style:TextStyle(fontSize:11))))),
+            child: Text(avsMessage822(context,'gui.b7bed56b0be29bd0'),style:TextStyle(fontSize:11))))),
       if(n.kind==GeometryKind849.set_position)TextButton(onPressed:()=>values(n),
         style:TextButton.styleFrom(foregroundColor:Colors.white70,tapTargetSize:MaterialTapTargetSize.shrinkWrap),
-        child:Text('オフセット  '+n.a.map((v)=>v.toStringAsFixed(2)).join(' / '),style:const TextStyle(fontSize:11))),
+        child:Text(avsMessage822(context,'gui.078e64953debc722')+n.a.map((v)=>v.toStringAsFixed(2)).join(' / '),style:const TextStyle(fontSize:11))),
       if(n.kind==GeometryKind849.subdivide_mesh)Row(mainAxisAlignment:MainAxisAlignment.center,children:[
         _joinButton877('レベルを下げる',Icons.remove,n.a[0]<=0?null:()=>change(()=>graph.set(n.copy(a:[n.a[0]-1,0,0])))),
-        TextButton(onPressed:()=>values(n),child:Text('レベル '+n.a[0].toInt().toString(),style:const TextStyle(color:Colors.white70,fontSize:11))),
+        TextButton(onPressed:()=>values(n),child:Text(avsMessage822(context,'gui.d70e3839e31bc501')+n.a[0].toInt().toString(),style:const TextStyle(color:Colors.white70,fontSize:11))),
         _joinButton877('レベルを上げる',Icons.add,n.a[0]>=6?null:()=>change(()=>graph.set(n.copy(a:[n.a[0]+1,0,0])))),
       ]),
       if(n.kind.adjustable850&&n.kind!=GeometryKind849.subdivide_mesh&&n.kind!=GeometryKind849.set_position)TextButton(onPressed:()=>values(n),
         style:TextButton.styleFrom(foregroundColor:Colors.white70,tapTargetSize:MaterialTapTargetSize.shrinkWrap),
-        child:const Text('値を編集',style:TextStyle(fontSize:11))),
+        child: Text(avsMessage822(context,'gui.d5d63528298a913c'),style:TextStyle(fontSize:11))),
     ])));
   Widget _joinButton877(String tooltip,IconData icon,VoidCallback? onPressed)=>IconButton(
     tooltip:tooltip,onPressed:onPressed,icon:Icon(icon,size:15),color:const Color(0xff67d5bb),
@@ -88,13 +88,13 @@ class _GeometryNodesEditor849State extends State<GeometryNodesEditor849>{
     return LayoutBuilder(builder:(context,box)=>Dialog(insetPadding:const EdgeInsets.all(12),
       child:SizedBox(width:math.min(1100,box.maxWidth-24),height:math.min(740,box.maxHeight-24),child:Column(children:[
         Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
-          const Text('ジオメトリノード',style:TextStyle(fontSize:17,fontWeight:FontWeight.bold)),
-          PopupMenuButton<GeometryKind849>(tooltip:'ノードを追加',enabled:graph.nodes.length<16,icon:const Icon(Icons.add_box_outlined),
+           Text(avsMessage822(context,'gui.2883050294b81f45'),style:TextStyle(fontSize:17,fontWeight:FontWeight.bold)),
+          PopupMenuButton<GeometryKind849>(tooltip:avsMessage822(context,'gui.6304cbb77d778288'),enabled:graph.nodes.length<16,icon:const Icon(Icons.add_box_outlined),
             onSelected:(k)=>change(()=>graph.add(k,Offset(44+((graph.nodes.length-2)%4)*200.0,220+((graph.nodes.length-2)~/4)*170.0))),
             itemBuilder:(_)=>[for(final k in available850)PopupMenuItem(value:k,child:Text(k.label))]),
           if(chosen!=null&&chosen.kind!=GeometryKind849.group_input&&chosen.kind!=GeometryKind849.group_output)
-            IconButton(tooltip:'選択ノードを削除',onPressed:(){final id=chosen.id;setState((){selected=null;if(from==id)from=null;refresh(graph.remove(id));});},icon:const Icon(Icons.delete_outline)),
-          Text(out==null?'出力を確認してください':'出力：'+out.vertices.length.toString()+' 頂点・'+out.faces.length.toString()+' 三角面'),
+            IconButton(tooltip:avsMessage822(context,'gui.707b62bea509efd1'),onPressed:(){final id=chosen.id;setState((){selected=null;if(from==id)from=null;refresh(graph.remove(id));});},icon:const Icon(Icons.delete_outline)),
+          Text(out==null?avsMessage822(context,'gui.b813d486ab33c84c'):avsMessage822(context,'gui.82795b6e4605e18a')+out.vertices.length.toString()+avsMessage822(context,'gui.b314605f78d4c285')+out.faces.length.toString()+avsMessage822(context,'gui.2a673d78a8469b13')),
         ])),
         if(error.isNotEmpty)Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),child:Text(error,style:TextStyle(color:palette.error))),
         Expanded(child:LayoutBuilder(builder:(context,size){
@@ -103,17 +103,17 @@ class _GeometryNodesEditor849State extends State<GeometryNodesEditor849>{
             child:SizedBox(width:1180,height:900,child:Stack(children:[
               Positioned.fill(child:CustomPaint(painter:_GeometryLinks849(graph))),for(final n in graph.nodes)card(n),
             ]))));
-          final preview=out==null?const Center(child:Text('出力なし')):AspectRatio(aspectRatio:16/9,child:MeshTextureImages(
+          final preview=out==null? Center(child:Text(avsMessage822(context,'gui.adcb74b883cbb0c2'))):AspectRatio(aspectRatio:16/9,child:MeshTextureImages(
             textures:out.textureMaps,builder:(images)=>RepaintBoundary(child:CustomPaint(painter:MeshPainter(out,false,solidPreview:true,workbenchGrid:true,textures:images)))));
           if(size.maxWidth<650)return Column(children:[Expanded(flex:3,child:canvas),Expanded(child:Center(child:preview))]);
           return Row(children:[Expanded(child:canvas),SizedBox(width:252,child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            const Text('評価後プレビュー'),const SizedBox(height:8),preview,
-            const Padding(padding:EdgeInsets.all(8),child:Text('出力→入力の順に押すか、ソケット間をドラッグ。見出しをドラッグすると移動できます。')),
+             Text(avsMessage822(context,'gui.dd8539e3ec584c80')),const SizedBox(height:8),preview,
+             Padding(padding:EdgeInsets.all(8),child:Text(avsMessage822(context,'gui.0fc25df5ef6bcbe4'))),
           ]))]);
         })),
         Padding(padding:const EdgeInsets.all(8),child:Row(mainAxisAlignment:MainAxisAlignment.end,children:[
-          TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),const SizedBox(width:8),
-          FilledButton(onPressed:out==null?null:()=>Navigator.pop(context,graph),child:const Text('グループを保存')),
+          TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),const SizedBox(width:8),
+          FilledButton(onPressed:out==null?null:()=>Navigator.pop(context,graph),child: Text(avsMessage822(context,'gui.22257e98449acaa8'))),
         ])),
       ])),
     ));
@@ -174,20 +174,20 @@ class _GeometryValues849State extends State<_GeometryValues849>{
         items:[for(final (i,name) in [(0,'Nゴン'),(1,'三角形ファン'),(2,'なし')])
           DropdownMenuItem(value:i,child:Text(name))]),
       if(n.kind==GeometryKind849.merge_by_distance)DropdownButtonFormField<int>(
-        initialValue:mergeMode,decoration:const InputDecoration(labelText:'モード'),
+        initialValue:mergeMode,decoration: InputDecoration(labelText:avsMessage822(context,'gui.65554eeade287ca1')),
         onChanged:(mode)=>setState(()=>mergeMode=mode!),
         items:[for(final (i,name) in [(0,'すべて'),(1,'接続のみ')])DropdownMenuItem(value:i,child:Text(name))]),
       if(instanceTransform)SwitchListTile(contentPadding:EdgeInsets.zero,
-        title:const Text('ローカル空間'),value:rows[2][0].text=='1.0'||rows[2][0].text=='1',
+        title: Text(avsMessage822(context,'gui.9189e65e9cb24afa')),value:rows[2][0].text=='1.0'||rows[2][0].text=='1',
         onChanged:(value)=>setState(()=>rows[2][0].text=value?'1':'0')),
       for(final (i,label,count) in settings)...[
         Text(label),Row(children:[for(var j=0;j<count;j++)Expanded(child:Padding(
-          padding:const EdgeInsets.symmetric(horizontal:4),child:TextField(controller:rows[i][j],decoration:InputDecoration(labelText:n.kind==GeometryKind849.subdivide_mesh?'レベル':n.kind==GeometryKind849.ico_sphere?const ['半径','細分化'][j]:n.kind==GeometryKind849.merge_by_distance?'距離':n.kind==GeometryKind849.uv_sphere?const ['セグメント','リング','半径'][j]:(n.kind==GeometryKind849.cylinder||n.kind==GeometryKind849.cone)?(i==0?const ['頂点数','側面の分割','ふたの分割'][j]:n.kind==GeometryKind849.cone?const ['上面の半径','底面の半径','深度'][j]:const ['半径','深度'][j]):'XYZ'[j]),
+          padding:const EdgeInsets.symmetric(horizontal:4),child:TextField(controller:rows[i][j],decoration:InputDecoration(labelText:n.kind==GeometryKind849.subdivide_mesh?avsMessage822(context,'gui.01b234782487c638'):n.kind==GeometryKind849.ico_sphere?_geometryLabelsL10n0(context)[j]:n.kind==GeometryKind849.merge_by_distance?avsMessage822(context,'gui.bcca376427ad9953'):n.kind==GeometryKind849.uv_sphere?_geometryLabelsL10n1(context)[j]:(n.kind==GeometryKind849.cylinder||n.kind==GeometryKind849.cone)?(i==0?_geometryLabelsL10n2(context)[j]:n.kind==GeometryKind849.cone?_geometryLabelsL10n3(context)[j]:_geometryLabelsL10n4(context)[j]):'XYZ'[j]),
           keyboardType:const TextInputType.numberWithOptions(signed:true,decimal:true))))]),
       ],
       if(error.isNotEmpty)Text(error),
     ]))),actions:[
-      TextButton(onPressed:()=>Navigator.pop(context),child:const Text('キャンセル')),
+      TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.3672b0b92134a106'))),
       FilledButton(onPressed:(){
         final v=[for(final r in rows)[for(final c in r)double.tryParse(c.text)]];
         if(v.expand((x)=>x).any((x)=>x==null||!x.isFinite)){setState(()=>error='有効な数値を入力してください');return;}
@@ -195,7 +195,17 @@ class _GeometryValues849State extends State<_GeometryValues849>{
         if(n.kind==GeometryKind849.cone)v[2][0]=cylinderFill.toDouble();
         if(n.kind==GeometryKind849.merge_by_distance)v[0][1]=mergeMode.toDouble();
         Navigator.pop(context,n.copy(a:v[0].cast<double>(),b:v[1].cast<double>(),c:v[2].cast<double>()));
-      },child:const Text('確定')),
+      },child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4'))),
     ]);
   }
 }
+
+List<String> _geometryLabelsL10n0(BuildContext context)=>[avsText822(context,'半径','Radius'),avsText822(context,'細分化','Subdivisions')];
+
+List<String> _geometryLabelsL10n1(BuildContext context)=>[avsText822(context,'セグメント','Segments'),avsText822(context,'リング','Rings'),avsText822(context,'半径','Radius')];
+
+List<String> _geometryLabelsL10n2(BuildContext context)=>[avsText822(context,'頂点数','Vertex Count'),avsText822(context,'側面の分割','Side Segments'),avsText822(context,'ふたの分割','Cap Segments')];
+
+List<String> _geometryLabelsL10n3(BuildContext context)=>[avsText822(context,'上面の半径','Top Radius'),avsText822(context,'底面の半径','Base Radius'),avsText822(context,'深度','Depth')];
+
+List<String> _geometryLabelsL10n4(BuildContext context)=>[avsText822(context,'半径','Radius'),avsText822(context,'深度','Depth')];

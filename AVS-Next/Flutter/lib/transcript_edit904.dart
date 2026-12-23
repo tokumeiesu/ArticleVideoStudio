@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'core.dart';
@@ -93,8 +94,8 @@ class _TranscriptEditCard904State extends State<TranscriptEditCard904>{
    final current=draft, valid=current!=null&&validTranscript904(services,current)&&!applying;
    final rate=(services.project['tick_rate'] as int?)??1000;
    String fmt(int ticks)=>(ticks/rate).toStringAsFixed(3);
-   return ExpansionTile(key:const ValueKey('transcript-edit-904'),title:const Text('文字起こしからテロップ案'),
-     subtitle:const Text('保存済みの文字起こしのみ。音声や原文を外部へ送信しません。'),children:[
+   return ExpansionTile(key:const ValueKey('transcript-edit-904'),title: Text(avsMessage822(context,'gui.b86195cf619a3313')),
+     subtitle: Text(avsMessage822(context,'gui.2ddf9af8aa6edfcc')),children:[
      TextButton(onPressed:available?(){
        try{
          final tick=services.snapshot['tick'] as int;
@@ -107,24 +108,24 @@ class _TranscriptEditCard904State extends State<TranscriptEditCard904>{
            result=null;
          });
        }catch(e){setState(()=>draft=null);notice(e);}
-     }:null,child:const Text('選択素材から下書きを作る')),
+     }:null,child: Text(avsMessage822(context,'gui.2d3dcbf946943c01'))),
      if(!saved&&['video','audio'].contains(sourceKind))TextButton(onPressed:services.openDock==null?null:()=>services.openDock!('映像・音声解析'),
-       child:const Text('映像・音声解析で文字起こしを保存')),
+       child: Text(avsMessage822(context,'gui.de5e2d7b6662d00c'))),
      if(current!=null)...[
-       Text('未配置：'+(offset+1).toString()+'〜'+(offset+count).toString()+' / '+current.rows.length.toString()+' 行'),
-       if(!valid&&!applying)const Text('選択・再生位置・履歴が変わりました。下書きを取得し直してください。'),
+       Text(avsMessage822(context,'gui.e17d4e2b866f350a')+(offset+1).toString()+'〜'+(offset+count).toString()+' / '+current.rows.length.toString()+avsMessage822(context,'gui.d8e700c0004f9010')),
+       if(!valid&&!applying) Text(avsMessage822(context,'gui.4790521f8e6c078a')),
        Wrap(spacing:8,children:[
-         IconButton(tooltip:'最初の字幕へ',onPressed:valid&&offset>0?()=>setState((){offset=0;count=(current.rows.length).clamp(1,count).toInt();}):null,icon:const Icon(Icons.first_page)),
-         IconButton(tooltip:'開始字幕を1つ前へ',onPressed:valid&&offset>0?()=>setState(()=>offset--):null,icon:const Icon(Icons.chevron_left)),
-         IconButton(tooltip:'開始字幕を1つ次へ',onPressed:valid&&offset+1<current.rows.length?()=>setState((){offset++;count=(current.rows.length-offset).clamp(1,count).toInt();}):null,icon:const Icon(Icons.chevron_right)),
-         TextButton(onPressed:valid&&offset+count<current.rows.length?()=>setState((){offset+=count;count=(current.rows.length-offset).clamp(1,count).toInt();}):null,child:const Text('次の範囲')),
+         IconButton(tooltip:avsMessage822(context,'gui.e5a26df659149050'),onPressed:valid&&offset>0?()=>setState((){offset=0;count=(current.rows.length).clamp(1,count).toInt();}):null,icon:const Icon(Icons.first_page)),
+         IconButton(tooltip:avsMessage822(context,'gui.7ba470338659f02f'),onPressed:valid&&offset>0?()=>setState(()=>offset--):null,icon:const Icon(Icons.chevron_left)),
+         IconButton(tooltip:avsMessage822(context,'gui.f828ccf598379b25'),onPressed:valid&&offset+1<current.rows.length?()=>setState((){offset++;count=(current.rows.length-offset).clamp(1,count).toInt();}):null,icon:const Icon(Icons.chevron_right)),
+         TextButton(onPressed:valid&&offset+count<current.rows.length?()=>setState((){offset+=count;count=(current.rows.length-offset).clamp(1,count).toInt();}):null,child: Text(avsMessage822(context,'gui.5a716b645447d530'))),
        ]),
-       DropdownButton<int>(value:count,items:[for(var n=1;n<=transcriptBatchLimit904&&n<=current.rows.length-offset;n++)DropdownMenuItem(value:n,child:Text(n.toString()+' 行'))],
+       DropdownButton<int>(value:count,items:[for(var n=1;n<=transcriptBatchLimit904&&n<=current.rows.length-offset;n++)DropdownMenuItem(value:n,child:Text(n.toString()+avsMessage822(context,'gui.d8e700c0004f9010')))],
          onChanged:valid?(n){if(n!=null)setState(()=>count=n);}:null),
        DropdownButton<SubtitleStyle827>(value:style,items:[for(final v in SubtitleStyle827.values)DropdownMenuItem(value:v,child:Text(v.label))],
          onChanged:valid?(v){if(v!=null)setState(()=>style=v);}:null),
        for(final row in current.rows.skip(offset).take(count))
-         ListTile(dense:true,title:Text(row.text),subtitle:Text(fmt(row.start)+' 〜 '+fmt(row.start+row.duration)+' 秒')),
+         ListTile(dense:true,title:Text(row.text),subtitle:Text(fmt(row.start)+' 〜 '+fmt(row.start+row.duration)+avsMessage822(context,'gui.ace17c0fca3dfa48'))),
        if(applying)const LinearProgressIndicator(),
        Wrap(spacing:8,children:[
          FilledButton(onPressed:valid?()async{
@@ -133,8 +134,8 @@ class _TranscriptEditCard904State extends State<TranscriptEditCard904>{
              if(mounted)setState((){result=count.toString()+' 行を配置しました。Undo 1回で戻せます。';draft=null;});
            }catch(e){if(mounted)notice(e);}
            finally{if(mounted)setState(()=>applying=false);}
-         }:null,child:const Text('選択範囲を配置')),
-         TextButton(onPressed:applying?null:()=>setState(()=>draft=null),child:const Text('案を破棄')),
+         }:null,child: Text(avsMessage822(context,'gui.6e9ca336d354c217'))),
+         TextButton(onPressed:applying?null:()=>setState(()=>draft=null),child: Text(avsMessage822(context,'gui.028c698ded73ddb3'))),
        ]),
      ],
      if(result!=null)Text(result!),

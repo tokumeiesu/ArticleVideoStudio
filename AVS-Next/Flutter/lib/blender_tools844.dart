@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 // AVS implementation. Embedded Blender Authors' original toolbar vectors are
 // credited in Docs/Next-00.844-BlenderVectorMaterial.md; see accompanying GPL.
 import 'dart:convert';
@@ -72,7 +73,7 @@ class BlenderToolShelf844 extends StatelessWidget {
         SizedBox(width:46,height:44,child:GestureDetector(onLongPress:id=='select'?actions['selection_group']:null,
           onSecondaryTap:id=='select'?actions['selection_group']:null,child:IconButton(
           key:ValueKey('blender-shelf-$id'),
-          tooltip:id=='select'&&actions.containsKey('selection_group')?'選択（長押しで選択ツール）':label,isSelected:selected==id||(id=='select'&&selected=='box'),onPressed:enabled?actions[id]:null,
+          tooltip:id=='select'&&actions.containsKey('selection_group')?avsMessage822(context,'gui.2fae803e59fa63cc'):label,isSelected:selected==id||(id=='select'&&selected=='box'),onPressed:enabled?actions[id]:null,
           style:IconButton.styleFrom(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(3)),padding:EdgeInsets.zero,
             backgroundColor:selected==id?const Color(0xff30587b):const Color(0x00000000),
             hoverColor:const Color(0xff464646),focusColor:const Color(0xff4b6c85)),

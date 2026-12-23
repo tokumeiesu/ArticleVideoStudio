@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'dock_registry.dart';
+import 'avs_language822.dart';
 
 typedef DockViewBuilder = Widget Function(String placement);
 /// A role factory is supplied once by the shell or migrated module. Dock
@@ -12,7 +13,7 @@ class DockHost {
   final Map<DockRole,DockViewBuilder> _builders;
   Widget build(String placement,Iterable<String> external){
     final registration=dockRegistration(placement,external);
-    if(registration==null)return const Center(child:Text('未登録ドック'));
+    if(registration==null)return Builder(builder:(context)=>Center(child:Text(avsText822(context,'未登録ドック','Unregistered dock'))));
     final buildView=registration.builder??_builders[registration.role];
     if(buildView==null)throw StateError('Missing factory for $placement');
     return buildView(placement);

@@ -41,13 +41,13 @@ class _ChainKnifeDialogState extends State<_ChainKnifeDialog>{
   late final fractions=List<double>.filled(widget.chain.chain.length+1,.5);
   @override Widget build(BuildContext context){final c=widget.chain,colors=Theme.of(context).colorScheme;MeshDocument? candidate;String error='';
     try{candidate=c.cut(start,end,fractions);}on FormatException catch(e){error=e.message;}final result=candidate,crossings=[start,...c.shared,end];
-    Widget endpoint(bool first)=>Row(children:[Text(first?'始点辺':'終点辺'),const SizedBox(width:8),Expanded(child:DropdownButton<(int,int)>(isExpanded:true,value:first?start:end,items:[for(final e in first?c.starts:c.endsAt)DropdownMenuItem(value:e,child:Text('${e.$1} → ${e.$2}'))],onChanged:(e){if(e!=null)setState((){if(first){start=e;}else{end=e;}});} ))]);
-    return AlertDialog(scrollable:true,title:const Text('連続面ナイフ'),content:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[
+    Widget endpoint(bool first)=>Row(children:[Text(first?avsMessage822(context,'gui.b8e20d38a324ffbf'):avsMessage822(context,'gui.7f5f0f77aa822cd3')),const SizedBox(width:8),Expanded(child:DropdownButton<(int,int)>(isExpanded:true,value:first?start:end,items:[for(final e in first?c.starts:c.endsAt)DropdownMenuItem(value:e,child:Text('${e.$1} → ${e.$2}'))],onChanged:(e){if(e!=null)setState((){if(first){start=e;}else{end=e;}});} ))]);
+    return AlertDialog(scrollable:true,title: Text(avsMessage822(context,'gui.152bb365c8e4e011')),content:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[
       Text(avsFormat822(context,'format.d05e88e008deb147',{'v1': (c.chain.length).toString()})),endpoint(true),endpoint(false),
       for(var i=0;i<fractions.length;i++)...[
-        Text('${i==0?'始点':i==fractions.length-1?'終点':'共有辺 $i'}  ${crossings[i].$1} → ${crossings[i].$2}  ${(fractions[i]*100).round()}%'),Slider(min:.01,max:.99,value:fractions[i],onChanged:(v)=>setState(()=>fractions[i]=v)),
+        Text('${i==0?avsMessage822(context,'gui.87e903f5b52cb48a'):i==fractions.length-1?avsMessage822(context,'gui.ce02ad947c68e527'):avsFormat822(context,'format.4c97f0c30c23b9b7',{'v1': (i).toString()})}  ${crossings[i].$1} → ${crossings[i].$2}  ${(fractions[i]*100).round()}%'),Slider(min:.01,max:.99,value:fractions[i],onChanged:(v)=>setState(()=>fractions[i]=v)),
         if(i<c.chain.length) SizedBox(height:140,width:double.infinity,child:LayoutBuilder(builder:(_,constraints){final k=c.chain[i],a=c.edge(k,crossings[i]),b=c.edge(k,crossings[i+1]);return CustomPaint(painter:_KnifePainter(k,_KnifeMap(k.boundary,Size(constraints.maxWidth,constraints.maxHeight)),[k.edgePoint(a,c.local(k,a,fractions[i])),k.edgePoint(b,c.local(k,b,fractions[i+1]))],colors));})),
       ],if(error.isNotEmpty)Text(error,style:TextStyle(color:colors.error)),if(result!=null)Text(avsFormat822(context,'format.c7972767bc9a9e02',{'v1': (result.vertices.length).toString(), 'v2': (result.faces.length).toString()})),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消')),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result),child:const Text('連続切断を確定'))]);
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:result==null?null:()=>Navigator.pop(context,result),child: Text(avsMessage822(context,'gui.8badd3533a1a2808')))]);
   }
 }

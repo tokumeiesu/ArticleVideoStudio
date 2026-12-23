@@ -16,12 +16,12 @@ class SpeechSampleCheck757 extends StatelessWidget {
       Row(children:[
         Expanded(child:Text(state,maxLines:2,overflow:TextOverflow.ellipsis)),
         if(checking)TextButton(onPressed:()=>production.cancelAudioCheck757(provider),child: Text(avsMessage822(context,'gui.b9aa4cadbc48762e')))
-        else TextButton(onPressed:enabled&&production.canCheckAudio757(provider)?()=>production.checkAudio757(provider):null,child:const Text('試し生成')),
+        else TextButton(onPressed:enabled&&production.canCheckAudio757(provider)?()=>production.checkAudio757(provider):null,child: Text(avsMessage822(context,'gui.f148c6a5ab5c09b6'))),
       ]),
       if(state.startsWith('合成できませんでした'))TextButton(onPressed:()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
         title:Text(avsFormat822(context,'format.ca733de23b642b14',{'v1': (provider).toString()})),content:SingleChildScrollView(child:SelectableText(state)),
         actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.603bc62f3f34e958')))],
-      )),child:const Text('合成エラー詳細')),
+      )),child: Text(avsMessage822(context,'gui.2dbdecd489771bf5'))),
       if(sample!=null)GeneratedAudioPreview470(audio:sample,enabled:enabled),
     ]);
   });
