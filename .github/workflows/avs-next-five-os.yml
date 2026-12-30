@@ -65,6 +65,8 @@ jobs:
           persist-credentials: false
       - name: Verify CI receipt collector
         run: python -B -m unittest discover -s tools/ci -p "test_*.py"
+      - name: Verify source inventory and actual bytes
+        run: python -B tools/ci/verify_checkout.py AVS-Next
       - name: Verify checked-out catalog before undertaking native compilation
         run: python -B AVS-Next/Tools/gui_l10n.py AVS-Next/Flutter --check --strict
       - name: Prepare Linux dependencies and verified AppImage inputs
