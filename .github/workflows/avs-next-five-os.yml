@@ -34,7 +34,7 @@ jobs:
               'linux': 'ubuntu-24.04',
               'android': 'ubuntu-24.04',
               'macos': 'macos-26',
-              'ios': 'macos-26',
+              'ios': 'macos-26-intel',
           }
           name = os.environ['REQUESTED']
           if name != 'all' and name not in targets:
@@ -52,6 +52,10 @@ jobs:
     runs-on: '${{ matrix.runner }}'
     timeout-minutes: 150
     env:
+      # Keep committed LF bytes for source snapshots and generated catalog validation.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
       AVS_NEXT_BUILD_CACHE: 'off'
       AVS_NEXT_UNSIGNED_IPA: '${{ matrix.target == ''ios'' && ''1'' || ''0'' }}'
       AVS_TARGET: '${{ matrix.target }}'
@@ -61,6 +65,8 @@ jobs:
           persist-credentials: false
       - name: Verify CI receipt collector
         run: python -B -m unittest discover -s tools/ci -p "test_*.py"
+      - name: Verify checked-out catalog before undertaking native compilation
+        run: python -B AVS-Next/Tools/gui_l10n.py AVS-Next/Flutter --check --strict
       - name: Prepare Linux dependencies and verified AppImage inputs
         if: matrix.target == 'linux'
         shell: bash
@@ -99,7 +105,8 @@ jobs:
         if: matrix.target == 'android'
         with:
           distribution: temurin
-          java-version: '17'
+          # AGP 9.3 lint may call Java 21 collection APIs (Google issue 539636543).
+          java-version: '21'
       - name: Prepare Android SDK and Rust adapter
         if: matrix.target == 'android'
         shell: bash

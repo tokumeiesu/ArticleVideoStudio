@@ -12,7 +12,7 @@ Manager, an attached Windows PC, or a private Apple SDK.
 | Linux x64 | ubuntu-24.04 | AppImage |
 | Android ARM64 and x64 | ubuntu-24.04 | APK |
 | macOS | macos-26 | DMG |
-| iOS ARM64 device | macos-26 | IPA marked RESIGN-REQUIRED |
+| iOS ARM64 device | macos-26-intel | IPA marked RESIGN-REQUIRED |
 
 Download a successful job's artifact for its package, SHA-256, and build
 receipt. The receipt must match the checked-out source manifest and emitted
