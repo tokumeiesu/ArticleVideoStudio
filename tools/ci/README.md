@@ -25,3 +25,7 @@ Android isn't Play Store-signed; macOS output isn't notarized. No release,
 store upload, certificate, or distribution signing secrets are used. Confirm
 licenses, package contents, distribution eligibility and real-device operation
 separately before promoting an artifact.
+
+CI artifacts identify the checkout commit in the artifact name and the
+checkout source manifest in the receipt. Test maintenance on main does
+not change or replace historical GitHub Release packages or tags.
