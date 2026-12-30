@@ -57,7 +57,7 @@ void main(){
     for(final style in SubtitleStyle827.values){
       expect(key('caption-900-preset-${style.name}'),findsOneWidget);
     }
-    await t.tap(find.text('Open caption presets'));await t.pumpAndSettle();
+    await t.tap(key('caption-900-open-presets'));await t.pumpAndSettle();
     expect(opened,['caption_presets900']);
 
     await t.tap(key('caption-900-preset-caution'));await t.pumpAndSettle();

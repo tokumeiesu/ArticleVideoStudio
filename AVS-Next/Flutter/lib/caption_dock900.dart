@@ -166,6 +166,7 @@ class _CaptionCreateState900 extends State<CaptionCreateDock900> {
         ]),
         if(services.openDock!=null)
           Align(alignment:Alignment.centerLeft,child:TextButton.icon(
+            key:const ValueKey('caption-900-open-presets'),
             onPressed:()=>services.openDock!('caption_presets900'),
             icon:const Icon(Icons.style_outlined),label:Text(avsMessage822(context,'gui.59d0fa11816e0119')))),
         const SizedBox(height:8),
