@@ -30,7 +30,7 @@ jobs:
           import json
           import os
           targets = {
-              'windows': 'windows-2025',
+              'windows': 'windows-2022',
               'linux': 'ubuntu-24.04',
               'android': 'ubuntu-24.04',
               'macos': 'macos-26',
@@ -93,6 +93,11 @@ jobs:
         if: matrix.target == 'windows'
         shell: pwsh
         run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vsVersion = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+          if ($LASTEXITCODE -ne 0 -or $vsVersion -notmatch '^17\.') {
+            throw "Expected Visual Studio 2022 C++ toolchain, found: $vsVersion"
+          }
           $setup = Join-Path $env:RUNNER_TEMP 'nsis-3.11-setup.exe'
           $prefix = Join-Path $env:RUNNER_TEMP 'avs-nsis'
           curl.exe --fail --location --retry 3 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11-setup.exe' --output $setup
