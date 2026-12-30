@@ -37,8 +37,8 @@ class PhotoCraftChrome extends StatelessWidget {
       final liveGradient420=layer?['parent']==s.folderFocus('image')&&layer?['effective_visible']==true&&layer?['photo_smart']==null&&effectRecord420 is Map&&effectRecord420['enabled']==true&&effectRaw420 is Map&&photoLiveGradient422(PhotoEffectRecipe.fromJson(Map<String,dynamic>.from(effectRaw420)))!=null;
       void dock(String name)=>s.openDock?.call(name);
       void panel(int index){c.requestPhotoPanel(index);dock('画像編集');}
-      PopupMenuItem<VoidCallback> item(String title,VoidCallback? action)=>PopupMenuItem<VoidCallback>(value:action,enabled:action!=null,child:Text(title));
-      Widget menu(String title,List<PopupMenuEntry<VoidCallback>> entries)=>PopupMenuButton<VoidCallback>(tooltip:title,onSelected:(fn)=>fn(),itemBuilder:(_)=>entries,padding:EdgeInsets.zero,child:Padding(padding:const EdgeInsets.symmetric(horizontal:7,vertical:5),child:Text(title,style:const TextStyle(fontSize:12))));
+      PopupMenuItem<VoidCallback> item(String title,VoidCallback? action)=>PopupMenuItem<VoidCallback>(value:action,enabled:action!=null,child:Text(avsText822(context,title)));
+      Widget menu(String title,List<PopupMenuEntry<VoidCallback>> entries,{String? english})=>PopupMenuButton<VoidCallback>(tooltip:avsText822(context,title,english),onSelected:(fn)=>fn(),itemBuilder:(_)=>entries,padding:EdgeInsets.zero,child:Padding(padding:const EdgeInsets.symmetric(horizontal:7,vertical:5),child:Text(avsText822(context,title,english),style:const TextStyle(fontSize:12))));
       final undo=c.can('undo')?()=>c.run('undo'):edit&&s.snapshot['can_undo']==true?()=>s.command({'op':'undo'}):null;
       final redo=c.can('redo')?()=>c.run('redo'):edit&&s.snapshot['can_redo']==true?()=>s.command({'op':'redo'}):null;
       return Material(color:Theme.of(context).colorScheme.surfaceContainerHigh,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -49,15 +49,15 @@ class PhotoCraftChrome extends StatelessWidget {
           MenuAnchor(builder:(context,controller,child)=>InkWell(onTap:()=>controller.isOpen?controller.close():controller.open(),child: Padding(padding:EdgeInsets.symmetric(horizontal:7,vertical:5),child:Text(avsMessage822(context,'gui.7220b11d6e60075a'),style:TextStyle(fontSize:12)))),menuChildren:[
             MenuItemButton(onPressed:edit&&doc?b.addLayer:null,child: Text(avsMessage822(context,'gui.4e1d0c5ac63c0de3'))),
             SubmenuButton(menuChildren:[MenuItemButton(onPressed:edit&&doc&&b.addGradientLayer!=null?(){b.addGradientLayer!();dock('画像編集');}:null,child: Text(avsMessage822(context,'gui.40c41153df6ea424')))],child: Text(avsMessage822(context,'gui.91b89bfddf233e15'))),
-            SubmenuButton(menuChildren:[if(!photoDocumentIsolated(s)) MenuItemButton(onPressed:null,child:Text(avsMessage822(context,'gui.8a27c4109adad188'))),for(final e in photoAdjustmentMenu)MenuItemButton(onPressed:edit&&doc&&photoDocumentIsolated(s)&&photoAdjustmentSupported(e.$1)?()=>editPhotoDocumentAdjustment(context,mode:e.$1):null,child:Text(e.$2))],child: Text(avsMessage822(context,'gui.d361c13ae4c9bf4b'))),
+            SubmenuButton(menuChildren:[if(!photoDocumentIsolated(s)) MenuItemButton(onPressed:null,child:Text(avsMessage822(context,'gui.8a27c4109adad188'))),for(final e in photoAdjustmentMenu)MenuItemButton(onPressed:edit&&doc&&photoDocumentIsolated(s)&&photoAdjustmentSupported(e.$1)?()=>editPhotoDocumentAdjustment(context,mode:e.$1):null,child:Text(avsText822(context,e.$2)))],child: Text(avsMessage822(context,'gui.d361c13ae4c9bf4b'))),
             SubmenuButton(menuChildren:[
                MenuItemButton(onPressed:null,child:Text(avsMessage822(context,'gui.d8279787ecf0a152'))),
               MenuItemButton(onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null?(){c.requestPhotoFilter('bevel');dock('画像編集');}:null,child: Text(avsMessage822(context,'gui.78bb2b0f9a7a95e7'))),
               for(final entry in const [('stroke','境界線…'),('innerShadow','シャドウ（内側）…'),('innerGlow','光彩（内側）…'),('satin','サテン…'),('colorOverlay','カラーオーバーレイ…'),('gradientOverlay','グラデーションオーバーレイ…'),('patternOverlay','パターンオーバーレイ…'),('outerGlow','光彩（外側）…'),('dropShadow','ドロップシャドウ…')])
-                MenuItemButton(onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null&&(const ['stroke','innerGlow','colorOverlay','outerGlow','dropShadow','innerShadow','gradientOverlay']).contains(entry.$1)?(){c.requestPhotoFilter(entry.$1);dock('画像編集');}:null,child:Text(entry.$2)),
+                MenuItemButton(onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null&&(const ['stroke','innerGlow','colorOverlay','outerGlow','dropShadow','innerShadow','gradientOverlay']).contains(entry.$1)?(){c.requestPhotoFilter(entry.$1);dock('画像編集');}:null,child:Text(avsText822(context,entry.$2))),
             ],child: Text(avsMessage822(context,'gui.b42c5e18aceb7a1e'))),
             SubmenuButton(menuChildren:[if(layer?['kind']==photoAdjustmentKind)MenuItemButton(onPressed:edit&&doc&&layer?['parent']==s.folderFocus('image')&&s.transfers.editable(layer!['id'] as String)?()=>editPhotoAdjustmentMask(context,layer):null,child: Text(avsMessage822(context,'gui.78ed579be1560c56'))),MenuItemButton(onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null?(){c.targetMask(b.activeId!);dock('画像キャンバス');}:null,child: Text(avsMessage822(context,'gui.e62034dd4c70d15f'))),MenuItemButton(onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null?(){c.requestPhotoFilter('mask');dock('画像編集');}:null,child: Text(avsMessage822(context,'gui.7a0e406ebe298d20')))],child: Text(avsMessage822(context,'gui.8877645fa0938676'))),
-            SubmenuButton(menuChildren:[for(final entry in photoSmartMenu)if(entry.$1=='')const Divider(height:8)else MenuItemButton(onPressed:smartEditable&&photoSmartAllowed(layer,entry.$1)?()=>b.smartAction!(b.activeId!,entry.$1,s.snapshot['revision'] as int):null,child:Text(entry.$2))],child: Text(avsMessage822(context,'gui.6f2424b7bb2b2fb9'))),
+            SubmenuButton(menuChildren:[for(final entry in photoSmartMenu)if(entry.$1=='')const Divider(height:8)else MenuItemButton(onPressed:smartEditable&&photoSmartAllowed(layer,entry.$1)?()=>b.smartAction!(b.activeId!,entry.$1,s.snapshot['revision'] as int):null,child:Text(avsText822(context,entry.$2)))],child: Text(avsMessage822(context,'gui.6f2424b7bb2b2fb9'))),
             MenuItemButton(onPressed:edit&&doc&&photoCanClip(s,layer)?()=>togglePhotoClip(s,layer!):null,child:Text(photoClipBase(layer)!=null?avsMessage822(context,'gui.78bbdf3fc76c5516'):avsMessage822(context,'gui.6f4159654a1e02a9'))),
             MenuItemButton(onPressed:edit&&doc&&b.mergeLayers!=null&&((s.snapshot['selection'] as List?)?.length??0)>1?()=>b.mergeLayers!(false):null,child: Text(avsMessage822(context,'gui.f7f1d0de3f64e448'))),
             MenuItemButton(onPressed:edit&&doc&&b.mergeLayers!=null?()=>b.mergeLayers!(true):null,child: Text(avsMessage822(context,'gui.86417e5d5582d533'))),
@@ -76,10 +76,10 @@ class PhotoCraftChrome extends StatelessWidget {
             ]) SubmenuButton(menuChildren:[
               for(final entry in group.$2)MenuItemButton(key:ValueKey('photo-filter-'+entry.$1),
                 onPressed:edit&&doc&&b.activeId!=null&&layer?['kind']=='image'&&layer?['photo_smart']==null&&layer?['graphic930']==null
-                  ?(){c.requestPhotoFilter(entry.$1);dock('画像編集');}:null,child:Text(entry.$2)),
-            ],child:Text(group.$1)),
+                  ?(){c.requestPhotoFilter(entry.$1);dock('画像編集');}:null,child:Text(avsText822(context,entry.$2))),
+            ],child:Text(avsText822(context,group.$1))),
           ]),
-          menu('表示',[item('画面に合わせる  Ctrl+0',doc?()=>c.view(1):null),item('拡大',doc?()=>c.view(c.zoom*1.25):null),item('縮小',doc?()=>c.view(c.zoom/1.25):null),item('ナビゲーター',()=>dock('ナビゲーター'))]),
+          menu('表示',[item('画面に合わせる  Ctrl+0',doc?()=>c.view(1):null),item('拡大',doc?()=>c.view(c.zoom*1.25):null),item('縮小',doc?()=>c.view(c.zoom/1.25):null),item('ナビゲーター',()=>dock('ナビゲーター'))],english:'View'),
           menu('ウィンドウ',[for(final n in ['画像キャンバス','プレイビュー','画像編集','タイムライン','素材プール','画像レイヤー','階層・フォルダー'])item(n,()=>dock(n))]),
           menu('ヘルプ',[item('対応状況：ブラシ・選択・色調補正',null)]),
         ])),
@@ -138,7 +138,7 @@ class PhotoCraftToolRail extends StatelessWidget {
   final RasterControls? localControls;final bool localEditable;
   @override Widget build(BuildContext context){final s=localControls==null?DockServices.of(context):null;final c=localControls??s?.raster?.controls;if(c==null)return const SizedBox.shrink();
     return ListenableBuilder(listenable:c,builder:(context,_){final edit=(s==null?localEditable:s.writable&&!s.playing)&&!c.editing&&!c.hasDraft&&!c.hasCompositeDraft&&(localControls==null||!c.can('save'));
-      Widget slot(String title,IconData icon,{String? tool,VoidCallback? action})=>IconButton(tooltip:tool!=null||action!=null?title:avsFormat822(context,'format.940c61594ee73f21',{'v1': (title).toString()}),icon:Icon(icon,size:20),padding:EdgeInsets.zero,constraints:const BoxConstraints.tightFor(width:34,height:29),isSelected:tool!=null&&(c.currentTool==tool||tool=='pen'&&c.currentTool=='maskBrush'),onPressed:!edit?null:tool!=null?()=>c.tool(tool):action);
+      Widget slot(String title,IconData icon,{String? tool,VoidCallback? action})=>IconButton(tooltip:tool!=null||action!=null?avsText822(context,title):avsFormat822(context,'format.940c61594ee73f21',{'v1': avsText822(context,title)}),icon:Icon(icon,size:20),padding:EdgeInsets.zero,constraints:const BoxConstraints.tightFor(width:34,height:29),isSelected:tool!=null&&(c.currentTool==tool||tool=='pen'&&c.currentTool=='maskBrush'),onPressed:!edit?null:tool!=null?()=>c.tool(tool):action);
       Widget marquee(){
         Future<void> choose(Offset position)async{if(!edit)return;final v=await contextChoice(context,position,[contextItem('rect','長方形選択ツール (M)',Icons.crop_square),contextItem('ellipse','楕円形選択ツール (M)',Icons.circle_outlined),contextItem('row','一行選択ツール',Icons.horizontal_rule),contextItem('column','一列選択ツール',Icons.more_vert)]);if(context.mounted&&v!=null)c.tool(v);}
         const names={'rect':'長方形選択ツール (M)','ellipse':'楕円形選択ツール (M)','row':'一行選択ツール','column':'一列選択ツール'};
@@ -197,7 +197,7 @@ class _PhotoNewDocumentDialog extends StatefulWidget{
  const _PhotoNewDocumentDialog();@override State<_PhotoNewDocumentDialog> createState()=>_PhotoNewDocumentDialogState();
 }
 class _PhotoNewDocumentDialogState extends State<_PhotoNewDocumentDialog>{
- final name=TextEditingController(text:'名称未設定'),width=TextEditingController(text:'1920'),height=TextEditingController(text:'1080');bool white=false;
+ late final TextEditingController name=TextEditingController(text:avsText822(context,'名称未設定'));final width=TextEditingController(text:'1920'),height=TextEditingController(text:'1080');bool white=false;
  @override void dispose(){name.dispose();width.dispose();height.dispose();super.dispose();}
  @override Widget build(BuildContext context){final w=int.tryParse(width.text)??0,h=int.tryParse(height.text)??0,valid=name.text.trim().isNotEmpty&&w>0&&h>0&&w<=8192&&h<=8192&&w*h<=32*1024*1024;
   void preset(int w,int h)=>setState((){width.text='$w';height.text='$h';});

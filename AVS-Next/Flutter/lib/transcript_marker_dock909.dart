@@ -1,3 +1,4 @@
+import 'ai_edit_command_l10n.dart';
 import 'avs_language822.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -154,7 +155,10 @@ class HighlightChat923 {
  final String action,text;
  static HighlightChat923? parse(String value){
    final text=value.trim(),first=text.split('\n').first;
-   if(!first.startsWith('見どころ')&&!first.startsWith('文字起こしから見どころ'))return null;
+   final mapped=avsLocalEditIntent(text);
+if(mapped=='見どころ案を適用')return HighlightChat923('apply',text);
+if(mapped=='見どころ案を破棄')return HighlightChat923('cancel',text);
+if(!first.startsWith('見どころ')&&!first.startsWith('文字起こしから見どころ'))return null;
    if(RegExp(r'^見どころ案(?:を)?適用[。！]?$').hasMatch(first)&&text==first)return HighlightChat923('apply',text);
    if(RegExp(r'^見どころ案(?:を)?(?:破棄|取消)[。！]?$').hasMatch(first)&&text==first)return HighlightChat923('cancel',text);
    if(RegExp(r'候補|探|ダイジェスト|抜粋|切り出|マーカー|位置').hasMatch(first))return HighlightChat923('draft',text);

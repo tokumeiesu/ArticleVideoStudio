@@ -12,11 +12,13 @@ import 'package:avs_next/project_transport.dart';
 import 'package:avs_next/subtitles436.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/localized_app.dart';
 
 Finder key(String name)=>find.byKey(ValueKey(name));
 
 void main(){
-  testWidgets('two caption docks share a draft and only commit after a click',(t) async {
+  for(final code in ['en','ja']) {
+  testWidgets('two caption docks share a draft and only commit after a click ($code)',(t) async {
     final draft=CaptionDraft900();
     final saved=< (String,int,SubtitleStyle827) >[];
     final restyled=< (String,SubtitleStyle827) >[];
@@ -35,7 +37,7 @@ void main(){
       changed:(){},reportError:(_){},createAudio:()=>throw UnimplementedError());
     await t.binding.setSurfaceSize(const Size(780,760));
     addTearDown(()=>t.binding.setSurfaceSize(null));
-    await t.pumpWidget(MaterialApp(home:DockServices(caption900:draft,
+    await t.pumpWidget(localizedTestApp(Locale(code),DockServices(caption900:draft,
       jobs:jobs,transport:transport,transfers:ProjectTransfer(session),focus:session.focus,
       changeFolderFocus:(_,__)=>false,registerExternalDock:(){},snapshot:state,
       selectedAssetId:null,busy:false,selectAsset:(_){},select:(_,__){},
@@ -57,7 +59,7 @@ void main(){
     for(final style in SubtitleStyle827.values){
       expect(key('caption-900-preset-${style.name}'),findsOneWidget);
     }
-    await t.tap(key('caption-900-open-presets'));await t.pumpAndSettle();
+    await t.tap(find.byKey(captionOpenPresetsKey900));await t.pumpAndSettle();
     expect(opened,['caption_presets900']);
 
     await t.tap(key('caption-900-preset-caution'));await t.pumpAndSettle();
@@ -77,14 +79,23 @@ void main(){
     await t.tap(key('caption-900-load-selection'));await t.pumpAndSettle();
     expect(draft.text,'Already on timeline');
     expect(draft.style,SubtitleStyle827.amber);
+    final captionScroll=find.descendant(
+      of:key('caption-900-create'),matching:find.byType(Scrollable)).first;
+    t.state<ScrollableState>(captionScroll).position.jumpTo(0);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(key('caption-900-text'),140,scrollable:captionScroll);
     expect(t.widget<TextField>(key('caption-900-text')).controller!.text,draft.text);
+    await t.scrollUntilVisible(key('caption-900-seconds'),140,scrollable:captionScroll);
     await t.enterText(key('caption-900-seconds'),'0');await t.pumpAndSettle();
+    await t.scrollUntilVisible(place,140,scrollable:captionScroll);
+    await t.pumpAndSettle();
     expect(t.widget<FilledButton>(place).onPressed,isNull);
     expect(saved,hasLength(1));
     expect(t.takeException(),isNull);
     await t.pumpWidget(const SizedBox.shrink());
     draft.dispose();jobs.close();transport.close();session.close();
   });
+  }
   testWidgets('AI caption stays unapplied and reads into a new speech turn only on click',(t) async{
     final draft=CaptionDraft900()..setSeconds(3.5)..setStyle(SubtitleStyle827.mint);
     final speech=SpeechProduction()..addTurn(0,text:'Keep this existing turn');

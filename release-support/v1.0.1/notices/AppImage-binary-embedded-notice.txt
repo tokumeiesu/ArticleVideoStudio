@@ -1,0 +1,16 @@
+License:
+  This executable contains code from
+  * runtime, licensed under the terms of
+    https://github.com/AppImage/type2-runtime/blob/main/LICENSE
+  * musl libc, licensed under the terms of
+    https://git.musl-libc.org/cgit/musl/tree/COPYRIGHT
+  * libfuse, licensed under the terms of
+    https://github.com/libfuse/libfuse/blob/master/LGPL2.txt
+  * squashfuse, licensed under the terms of
+    https://github.com/vasi/squashfuse/blob/master/LICENSE
+  * libzstd, licensed under the terms of
+    https://github.com/facebook/zstd/blob/dev/LICENSE
+  * zlib, licensed under the terms of
+    https://zlib.net/zlib_license.html
+Please see https://github.com/AppImage/type2-runtime
+for information on how to obtain and build the source code

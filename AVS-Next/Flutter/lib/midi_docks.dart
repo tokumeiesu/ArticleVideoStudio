@@ -287,7 +287,7 @@ class _PianoRollDockState extends State<PianoRollDock>{
      if(hit!=null&&!selected.contains(hit))setState(()=>selected..clear()..add(hit));
      final ids=Set<int>.of(selected);if(ids.isEmpty)return;
      final revision=s.snapshot['revision'],path=t.asset['path'];
-     final action=await contextChoice(context,global,[contextItem('delete','選択音符を削除 (${ids.length})',Icons.delete_outline),contextItem('duplicate','末尾に複製',Icons.copy_all),contextItem('clear','選択解除',Icons.deselect)]);
+     final action=await contextChoice(context,global,[contextItem('delete',avsFormat822(context,'midi.deleteSelectedNotes',{'count':ids.length}),Icons.delete_outline),contextItem('duplicate','末尾に複製',Icons.copy_all),contextItem('clear','選択解除',Icons.deselect)]);
      if(!mounted||action==null||writing)return;final latest=DockServices.of(context),target=MidiTarget.selected(latest);
      if(target==null||target.node['id']!=t.node['id']||target.asset['path']!=path||latest.snapshot['revision']!=revision||!target.editable(latest))return;
      if(action=='clear'){setState(()=>selected.clear());return;}

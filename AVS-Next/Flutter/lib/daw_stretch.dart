@@ -12,7 +12,7 @@ Future<void> editDawStretch(BuildContext context) async {
  final s=DockServices.of(context);if(!s.writable||s.playing||s.jobs.get('波形時間変形')?.active==true)return;
  final ids=(s.snapshot['selection'] as List?)??[];
  void message(String v){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(v)));}
- if(ids.length!=1){message('音声配置を1件選択してください');return;}
+ if(ids.length!=1){message(avsText822(context,'音声配置を1件選択してください'));return;}
  final id=ids.single as String,node=s.items('nodes').firstWhere((n)=>n['id']==id,orElse:()=> <String,dynamic>{});
  final asset=s.items('assets').firstWhere((a)=>a['id']==node['asset']&&a['kind']=='audio',orElse:()=> <String,dynamic>{});
  final source=asset['path'];if(source is! String||node['parent']!=null||node['source_in']!=0||node['time_locked']==true||!s.transfers.editable(id)||s.items('lanes').any((l)=>l['id']==node['lane']&&l['loop_enabled']==true)){message('未トリム・未ロック・非ループの音声を選択してください');return;}
@@ -28,7 +28,7 @@ Future<void> editDawStretch(BuildContext context) async {
    if(!context.mounted)return;final latest=DockServices.of(context);
    if(!identical(latest.jobs,s.jobs)||latest.focusGeneration!=s.focusGeneration||!latest.writable||latest.playing||latest.snapshot['revision']!=revision||!latest.transfers.editable(id))throw StateError('編集中に対象が変更されました');
    latest.execute({'op':'replace_daw_stretch','id':id,'path':path,'source_sha256':info['source_sha256'],'output_frames':rendered['frames'],'expected_revision':revision});committed=true;
-  });if(committed)message('波形を時間変形しました。Undoで元に戻せます');
+  });if(committed)message(avsText822(context,'波形を時間変形しました。Undoで元に戻せます'));
  }catch(e){message('波形時間変形: $e');}finally{final d=dir;if(!committed&&d!=null&&await d.exists())await d.delete(recursive:true);}
 }
 class _WarpDialog extends StatefulWidget{

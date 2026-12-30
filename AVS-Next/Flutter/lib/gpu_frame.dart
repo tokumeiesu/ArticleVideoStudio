@@ -196,7 +196,7 @@ class _GpuLivePreviewState extends State<GpuLivePreview> {
     // Never invalidate a presented frame just because a replacement is pending.
     // An empty scene/project change is still allowed to clear it deliberately.
     final valid=!widget.suspended&&widget.spec!=null&&(_image!=null||_nativeId!=null);
-    final label=valid?'${_nativeId!=null?"GPU直接表示":"GPU読み戻し"}${_displayed==widget.spec!.request?'':'・遅延フレーム'} • $_info':_error.isNotEmpty?(widget.requiresBlend?'GPU合成失敗（代替表示なし）: $_error':'GPU失敗・画像のみ表示: $_error'):widget.suspended?'変形中：Flutter表示':widget.editing?'変形中：GPU更新待ち':widget.requiresBlend?'GPU合成更新待ち':'GPU更新待ち：Flutter表示';
+    final label=valid?'${avsText822(context,_nativeId!=null?'GPU直接表示':'GPU読み戻し')}${_displayed==widget.spec!.request?'':avsText822(context,'・遅延フレーム')} • $_info':_error.isNotEmpty?avsFormat822(context,widget.requiresBlend?'gpu.blendFailed':'gpu.failedImageOnly',{'error':_error}):avsText822(context,widget.suspended?'変形中：Flutter表示':widget.editing?'変形中：GPU更新待ち':widget.requiresBlend?'GPU合成更新待ち':'GPU更新待ち：Flutter表示');
     return IgnorePointer(child:Stack(fit:StackFit.expand,children:[
       if(valid&&_nativeId!=null)Texture(textureId:_nativeId!,filterQuality:FilterQuality.low),
       if(valid&&_nativeId==null)RawImage(image:_image,fit:BoxFit.fill,filterQuality:FilterQuality.low),

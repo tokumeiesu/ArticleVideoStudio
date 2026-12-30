@@ -125,6 +125,59 @@ class Speed(unittest.TestCase):
         self.assertNotEqual(warm[2]["CARGO_TARGET_DIR"],"ignored")
         self.assertEqual(self.notes["rustCache"],"warm source")
 
+    def test_windows_and_android_reuse_native_cargo_outputs_not_test_result(self):
+        from unittest.mock import patch
+        def versions(argv, **kwargs):
+            return "host: x86_64-pc-windows-msvc" if argv[-1]=="-vV" else "cargo test version"
+        with patch.object(b.platform,"system",return_value="Windows"), patch.object(b.subprocess,"check_output",side_effect=versions):
+            env={"CARGO_HOME":str(self.cache/"fixture-cargo-home"),"PATH":""}
+            win=b.rust_identity("cargo","rustc","windows",env)
+            self.assertEqual(win,b.rust_identity("cargo","rustc","android",env))
+            self.assertEqual(b.rust_identity("cargo","rustc","windows",dict(env,AVS_NEXT_OS_PARALLEL_LANE="native")),
+                             b.rust_identity("cargo","rustc","android",dict(env,AVS_NEXT_OS_PARALLEL_LANE="android")))
+            self.assertNotEqual(win,b.rust_identity("cargo","rustc","android",dict(env,PATH="another toolchain")))
+            self.assertNotEqual(win,b.rust_identity("cargo","rustc","linux",env))
+            self.assertNotEqual(win,b.rust_identity("cargo","rustc","android",dict(env,RUSTFLAGS="-C opt-level=1")))
+            self.assertNotEqual(win,b.rust_identity("cargo","rustc","android",dict(env,ANDROID_NDK_HOME="different")))
+            for target in ("windows","android"):
+                job=self.base/target;self.populate(job)
+                self.assertTrue(b.host_rust(self.source,job,"cargo","rustc",target,self.cache,2,self.gate,self.notes,
+                                            environ=env,call=self.guest))
+                self.assertEqual((job/"Core/target/release/avs_ffi.dll").read_bytes(),b"fixture cdylib")
+            self.assertEqual([c[0][1] for c in self.commands],["test","build","fetch","test","build"])
+            self.assertEqual(self.commands[0][1],self.commands[3][1])
+            self.assertEqual(self.commands[0][2]["CARGO_TARGET_DIR"],self.commands[3][2]["CARGO_TARGET_DIR"])
+            self.assertEqual(self.notes["rustCache"],"warm source")
+        with patch.object(b.platform,"system",return_value="Linux"), patch.object(b.subprocess,"check_output",side_effect=versions):
+            self.assertNotEqual(b.rust_identity("cargo","rustc","windows",env),
+                                b.rust_identity("cargo","rustc","android",env))
+
+    def test_shared_host_lock_wait_does_not_spawn_duplicate_compile(self):
+        from unittest.mock import patch
+        with patch.object(b.platform,"system",return_value="Windows"), patch.object(b,"lock",side_effect=b.CacheBusy("busy")) as held:
+            self.assertFalse(b.host_rust(self.source,self.work,"cargo","rustc","android",self.cache,2,self.gate,self.notes,
+                                         environ={},call=self.guest,identity=self.identity))
+        self.assertEqual(held.call_args.kwargs["seconds"],7200)
+        self.assertEqual(self.commands,[])
+        self.assertEqual(self.events[0][:2],("Rust shared host cache lock",False))
+
+    def test_cached_host_does_not_copy_private_test_fixtures(self):
+        shutil.rmtree(self.work/"Tests")
+        self.assertTrue(b.host_rust(self.source,self.work,"cargo","rustc","windows",self.cache,1,
+                                   self.gate,self.notes,environ={},call=self.guest,identity=self.identity))
+        self.assertFalse((self.work/"Tests").exists())
+        self.assertTrue((self.commands[0][1].parent/"Tests/native_smoke.py").is_file())
+
+    def test_uncached_and_rejected_cache_keep_private_test_fixtures(self):
+        for i,cache in enumerate((None,self.cache)):
+            job=self.base/f"isolated_fixture_{i}";self.populate(job)
+            shutil.rmtree(job/"Tests")
+            def unavailable(*args):
+                raise b.CacheError("fixture cache rejected before gates")
+            self.assertTrue(b.host_rust(self.source,job,"cargo","rustc","windows",cache,1,
+                                       self.gate,self.notes,environ={},call=self.guest,identity=unavailable))
+            self.assertEqual(b.digest(job/"Tests/native_smoke.py"),b.digest(self.source/"Tests/native_smoke.py"))
+
     def test_rust_test_failure_still_reported_and_not_retried(self):
         def call(a,cwd,e):
             if a[1]=="test":

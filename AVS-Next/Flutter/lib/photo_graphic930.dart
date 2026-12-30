@@ -110,7 +110,7 @@ class _PhotoGraphicDialogState930 extends State<_PhotoGraphicDialog930>{
    });
  }
  @override Widget build(BuildContext context)=>AlertDialog(
-  title:Text(photoGraphicLabels930[g.kind]!),
+  title:Text(avsText822(context,photoGraphicLabels930[g.kind]!)),
   content:SizedBox(width:590,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
    Text(g.kind=='text'?avsMessage822(context,'gui.a394dd25be377b7a'):g.kind=='path'?avsMessage822(context,'gui.0bc2d1f33e9b5a13'):avsMessage822(context,'gui.8c7ff4c408220fe6')),
    const SizedBox(height:6),

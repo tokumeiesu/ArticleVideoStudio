@@ -168,8 +168,8 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
         IconButton(onPressed:chosen==null?null:remove,tooltip:avsMessage822(context,'gui.479d579b32aee45d'),icon:const Icon(Icons.delete_outline)),
         IconButton(onPressed:chosen==null?null:()=>numeric(chosen),tooltip:avsMessage822(context,'gui.897e7f995949f466'),icon:const Icon(Icons.edit)),
         PopupMenuButton<String>(key:interpolation,enabled:chosen!=null,tooltip:avsMessage822(context,'gui.d89475701a7e6271'),onSelected:(m){if(chosen!=null)replace(chosen,chosen.changeMode(m));},
-          itemBuilder:(_)=>[for(final entry in _modes851.entries)CheckedPopupMenuItem(value:entry.key,checked:chosen?.mode==entry.key,child:Text(entry.value))],
-          child:Padding(padding:const EdgeInsets.all(8),child:Text(_modes851[chosen?.mode]??avsMessage822(context,'gui.311159483215a922')))),
+          itemBuilder:(_)=>[for(final entry in _modes851.entries)CheckedPopupMenuItem(value:entry.key,checked:chosen?.mode==entry.key,child:Text(avsText822(context,entry.value)))],
+          child:Padding(padding:const EdgeInsets.all(8),child:Text(_modes851[chosen?.mode]!=null?avsText822(context,_modes851[chosen?.mode]!):avsMessage822(context,'gui.311159483215a922')))),
         if(draft.containsKey(name))TextButton(onPressed:()=>setState((){draft.remove(name);selection=-1;dirty=true;}),child: Text(avsMessage822(context,'gui.f876af4d9f55c428'))),
         Text((time/widget.rate).toStringAsFixed(3)+' s / '+current.toStringAsFixed(3)),
       ])),
@@ -190,7 +190,7 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
         ]);
         return Row(children:[SizedBox(width:182,child:ListView(children:[
           for(var g=0;g<3;g++)...[
-            Padding(padding:const EdgeInsets.fromLTRB(10,8,0,3),child:Text(curveLabels851[g],style:const TextStyle(fontWeight:FontWeight.bold))),
+            Padding(padding:const EdgeInsets.fromLTRB(10,8,0,3),child:Text(avsText822(context,curveLabels851[g]),style:const TextStyle(fontWeight:FontWeight.bold))),
             for(var a=0;a<3;a++)_channel(g*3+a),
           ],
         ])),Expanded(child:plot)]);
@@ -204,7 +204,7 @@ class _SceneCurveGraphEditor851State extends State<SceneCurveGraphEditor851>{
   }
   Widget _channel(int i)=>TextButton.icon(key:ValueKey('scene-curve-'+allSceneCurves851[i]),style:TextButton.styleFrom(backgroundColor:channel==i?const Color(0xffcadfd9):null),
     onPressed:()=>setState((){channel=i;selection=-1;clearDrag();error='';}),
-    icon:Icon(Icons.circle,size:8,color:_colors851[i%3]),label:Text(curveLabels851[i~/3]+' '+'XYZ'[i%3]+(draft.containsKey(allSceneCurves851[i])?'  ●':'')));
+    icon:Icon(Icons.circle,size:8,color:_colors851[i%3]),label:Text(avsText822(context,curveLabels851[i~/3])+' '+'XYZ'[i%3]+(draft.containsKey(allSceneCurves851[i])?'  ●':'')));
 }
 class _CurveFrame851{
   const _CurveFrame851(this.rect,this.start,this.end,this.min,this.max);

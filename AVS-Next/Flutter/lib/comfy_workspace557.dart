@@ -62,7 +62,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
     } finally { switching = false; }
   }
   Widget rail(int index, IconData icon, String label) => IconButton(
-    tooltip: label, isSelected: panel == index, onPressed: () => toggle(index), icon: Icon(icon, size: 20));
+    tooltip: avsText822(context, label), isSelected: panel == index, onPressed: () => toggle(index), icon: Icon(icon, size: 20));
   @override Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return LayoutBuilder(builder: (context, bounds) {
@@ -104,7 +104,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
               if (!official) rail(0, Icons.dashboard_customize_outlined, 'テンプレート'),
               rail(1, Icons.extension_outlined, '設定・拡張機能'),
               if (!official) rail(2, Icons.code, '詳細 / API JSON'),
-              if (!official) rail(3, Icons.photo_library_outlined, '生成結果 (${widget.resultCount})'),
+              if (!official) rail(3, Icons.photo_library_outlined, avsFormat822(context,'comfy.resultsCount',{'count':widget.resultCount})),
               if (!official) rail(4, Icons.tune, '実行オプション'),
             ])),
           ]))),
@@ -116,7 +116,7 @@ class _ComfyWorkspace557State extends State<ComfyWorkspace557> {
               ])),
             if (panel != null) Positioned(left: 0, top: 0, bottom: 0, width: panelWidth,
               child: Material(elevation: 4, color: colors.surfaceContainer, child: Column(children: [
-                ListTile(dense: true, title: Text(titles[panel!]), trailing: IconButton(tooltip: avsMessage822(context,'gui.bec4e3860289d8b2'), onPressed: () => setState(() => panel = null), icon: const Icon(Icons.close))),
+                ListTile(dense: true, title: Text(avsText822(context, titles[panel!])), trailing: IconButton(tooltip: avsMessage822(context,'gui.bec4e3860289d8b2'), onPressed: () => setState(() => panel = null), icon: const Icon(Icons.close))),
                 const Divider(height: 1),
                 Expanded(child: ListView(key: ValueKey(panel), padding: const EdgeInsets.all(8), children: contents)),
               ]))),

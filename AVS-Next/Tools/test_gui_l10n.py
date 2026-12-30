@@ -16,6 +16,14 @@ class CatalogTest(unittest.TestCase):
   self.assertIn('fr',generate(self.root,strict=True)['locales'])
   self.assertIn('Bonjour',(self.root/'lib/avs_gui_l10n.g.dart').read_text(encoding='utf8'))
   generate(self.root,check=True,strict=True)
+ def test_script_subtag_locale(self):
+  write(self.l/'locales.json',{'ja':'日本語','en':'English','zh':'简体中文','zh-Hant':'繁體中文'})
+  write(self.l/'zh.json',{'number':'{count} 项','hello':'你好'})
+  write(self.l/'zh-Hant.json',{'number':'{count} 項','hello':'您好'})
+  res=generate(self.root,strict=True)
+  self.assertIn('zh-Hant',res['locales'])
+  self.assertIn('您好',(self.root/'lib/avs_gui_l10n.g.dart').read_text(encoding='utf8'))
+  generate(self.root,check=True,strict=True)
  def test_missing_strict(self):
   write(self.l/'en.json',{'hello':'Hello'})
   with self.assertRaisesRegex(ValueError,'missing'):generate(self.root,strict=True)

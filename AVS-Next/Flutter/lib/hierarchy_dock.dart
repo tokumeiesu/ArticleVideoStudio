@@ -28,7 +28,7 @@ class _HierarchyDockState extends State<HierarchyDock>{
     }finally{c.dispose();}
   }
   Future<void> group(DockServices s,List<String> ids)async{
-    final c=TextEditingController(text:'新規フォルダー');
+    final c=TextEditingController(text:avsText822(context,'新規フォルダー'));
     try{final name=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.e9257bad33788088')),content:TextField(controller:c,autofocus:true,onSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));
       if(mounted&&name!=null&&name.trim().isNotEmpty)s.command({'op':'group','ids':ids,'name':name.trim(),'expected_revision':s.snapshot['revision']});
     }finally{c.dispose();}

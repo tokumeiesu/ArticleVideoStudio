@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'puppet_document.dart';
@@ -23,6 +24,6 @@ class PuppetAnimationPicker648 extends StatelessWidget {
     final names=PuppetAnimation642.names(doc).where((n)=>n.isNotEmpty).toList();
     if(choice!=null&&choice!.isNotEmpty&&!names.contains(choice))names.add(choice!);
     final options=<String?>[null,'',...names];
-    return DropdownButton<int>(isExpanded:true,value:options.indexOf(choice),items:[for(var i=0;i<options.length;i++)DropdownMenuItem(value:i,child:Text(PuppetAnimationChoice648.label(options[i]),overflow:TextOverflow.ellipsis))],onChanged:onChanged==null?null:(i){if(i==null)return;try{PuppetAnimationChoice648.animation(doc,options[i]);onChanged!(options[i]);}catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}});
+    return DropdownButton<int>(isExpanded:true,value:options.indexOf(choice),items:[for(var i=0;i<options.length;i++)DropdownMenuItem(value:i,child:Text(avsText822(context,PuppetAnimationChoice648.label(options[i])),overflow:TextOverflow.ellipsis))],onChanged:onChanged==null?null:(i){if(i==null)return;try{PuppetAnimationChoice648.animation(doc,options[i]);onChanged!(options[i]);}catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}});
   }
 }

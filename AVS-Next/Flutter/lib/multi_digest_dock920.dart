@@ -1,3 +1,4 @@
+import 'ai_edit_command_l10n.dart';
 import 'avs_language822.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -31,7 +32,10 @@ class DigestChat923 {
  final String kind,text;
  static DigestChat923? parse(String value){
    final text=value.trim();
-   if(RegExp(r'^ダイジェスト案(?:を)?適用[。！]?$').hasMatch(text))return DigestChat923('apply',text);
+   final mapped=avsLocalEditIntent(text);
+if(mapped=='ダイジェスト案を適用')return DigestChat923('apply',text);
+if(mapped=='ダイジェスト案を破棄')return DigestChat923('cancel',text);
+if(RegExp(r'^ダイジェスト案(?:を)?適用[。！]?$').hasMatch(text))return DigestChat923('apply',text);
    if(RegExp(r'^ダイジェスト案(?:を)?(?:破棄|取消|取り消し)[。！]?$').hasMatch(text))return DigestChat923('cancel',text);
    if(RegExp(r'^ダイジェスト候補(?:を表示)?[。！]?$').hasMatch(text))return DigestChat923('list',text);
    if(text.startsWith('ダイジェスト候補：')||text.startsWith('ダイジェスト候補:'))return DigestChat923('select',text);

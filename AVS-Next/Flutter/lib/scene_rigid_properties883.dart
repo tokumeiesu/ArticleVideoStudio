@@ -119,7 +119,7 @@ class SceneRigidProperties883 extends StatelessWidget {
       builder:(ctx)=>StatefulBuilder(builder:(ctx,set){
         Widget valueField(String key,String label,String value,ValueChanged<String> onChange)=>
           TextFormField(key:ValueKey('rigid-883-$key'),initialValue:value,onChanged:onChange,
-            decoration:InputDecoration(labelText:label),
+            decoration:InputDecoration(labelText:avsText822(ctx,label)),
             keyboardType:const TextInputType.numberWithOptions(decimal:true,signed:true));
         return AlertDialog(title:Text(avsFormat822(context,'format.d05d0975965fa0aa',{'v1': (node['name'] ?? id).toString()})),
           content:SizedBox(width:410,child:SingleChildScrollView(child:Column(
@@ -146,7 +146,7 @@ class SceneRigidProperties883 extends StatelessWidget {
               else if(shape=='hull') Text(avsMessage822(context,'gui.c525cfd0be762b62'),key:ValueKey('rigid-887-hull-help'),style:TextStyle(fontSize:11))
               else ...[
                 Row(children:[for(var i=0;i<3;i++)Expanded(child:valueField(
-                  'half-$i','${'XYZ'[i]} 半寸法',half[i],(v)=>half[i]=v))]),
+                  'half-$i',avsFormat822(ctx,'rigid.halfExtent',{'axis':'XYZ'[i]}),half[i],(v)=>half[i]=v))]),
                 Text(avsFormat822(context,'format.3b6ad12b52d737d0',{'v1': (_orientation884).toString()}),key:const ValueKey('rigid-box-dialog-orientation884')),
                  Text(avsMessage822(context,'gui.d3c499032dbf7d3c'),
                   key:ValueKey('rigid-box-dimensions-help884'),style:TextStyle(fontSize:11)),
@@ -170,13 +170,13 @@ class SceneRigidProperties883 extends StatelessWidget {
               valueField('friction','摩擦 (Friction)',values['friction']!,(v)=>values['friction']=v),
               valueField('restitution','反発 (Bounciness)',values['restitution']!,(v)=>values['restitution']=v),
               if(role=='active')Row(children:[for(var i=0;i<3;i++)Expanded(child:valueField(
-                'speed-$i','初速 ${'XYZ'[i]}',speed[i],(v)=>speed[i]=v))]),
+                'speed-$i',avsFormat822(ctx,'rigid.initialVelocity',{'axis':'XYZ'[i]}),speed[i],(v)=>speed[i]=v))]),
               if(role=='passive')Padding(padding:EdgeInsets.only(top:8),child:Text(
                 driven?avsMessage822(context,'gui.769270f4267f3f11'): avsMessage822(context,'gui.9a2b713b5203ba69'),style:const TextStyle(fontSize:11))),
             ],
           ))),
           actions:[
-            if(error.isNotEmpty)Text(error,key:const ValueKey('rigid-883-error'),
+            if(error.isNotEmpty)Text(avsDiagnostic822(ctx,error),key:const ValueKey('rigid-883-error'),
               style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
             TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),
             FilledButton(key:const ValueKey('rigid-883-save'),onPressed:(){

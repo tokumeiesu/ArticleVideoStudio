@@ -16,6 +16,12 @@ const _englishLocalEditCommands = <String,String>{
   'append to narration script': '読み上げ原稿へ追記',
   'draft narration for this caption': 'このテロップの読み上げ案を作る',
   'cancel speech synthesis': '音声合成を中断',
+  'apply highlight suggestions': '見どころ案を適用',
+  'apply highlight draft': '見どころ案を適用',
+  'discard highlight suggestions': '見どころ案を破棄',
+  'discard highlight draft': '見どころ案を破棄',
+  'apply digest draft': 'ダイジェスト案を適用',
+  'discard digest draft': 'ダイジェスト案を破棄',
 };
 String avsLocalEditIntent(String instruction) {
  final trimmed=instruction.trim();

@@ -1,0 +1,35 @@
+{
+  "reviewed": false,
+  "lockfiles": {
+    "windows-pubspec.lock": "8d9bc0d419fb98026a5b808ef935f67c44d5bc52ae2591f3edae5396979864a4",
+    "linux-pubspec.lock": "8d9bc0d419fb98026a5b808ef935f67c44d5bc52ae2591f3edae5396979864a4",
+    "android-pubspec.lock": "8d9bc0d419fb98026a5b808ef935f67c44d5bc52ae2591f3edae5396979864a4",
+    "ios-pubspec.lock": "69a181635d442f85b72450a6205b6f577efa055af79bc38f7021a57b8574f2f3",
+    "macos-pubspec.lock": "a5381bb03af9771fd5bd005e817fe76e49d446168e78681db1f47f1d9e95c9a2",
+    "android-Cargo.lock": "8e86ab132dfacd86d63ac76d1f7afbbd672e31acce0ae639eb14c19774efc63b",
+    "ios-Cargo.lock": "8e86ab132dfacd86d63ac76d1f7afbbd672e31acce0ae639eb14c19774efc63b",
+    "macos-Cargo.lock": "8e86ab132dfacd86d63ac76d1f7afbbd672e31acce0ae639eb14c19774efc63b"
+  },
+  "androidNotices": {
+    "assets/avs-python-e10a.zip": {
+      "lib/python3.14/LICENSE.txt": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "licenses/prefix_lib_python3.14_LICENSE.txt": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "licenses/packaging-25.0/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "licenses/packaging-25.0/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "licenses/packaging-25.0/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+    },
+    "assets/VOICEVOX-LICENSES.zip": {
+      "core/0-LICENSE": "f3d1c14bdea7fc3121303662a2e3ce32a7bc1ef3bbd63375a416044df9b2dc59",
+      "onnxruntime/4-third-party-notices.html": "c2bbe645b30fb84014b3178b8d56264a44c0c8a22231b83fc7d3365b25e88b7a",
+      "dictionary/3-COPYING": "f4eca42ebd930e2c6e57fca58319d989bebcd1510cb7714b149c50f5425135ea"
+    },
+    "assets/avs-diffusion289-LICENSES.zip": {
+      "examples/server/frontend/LICENSE": "5af356fe1d2392c817f8f9597188d4f78086a0e3c94c4d1461429377613b571d",
+      "ggml/LICENSE": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      "LICENSE": "4e76049398df734a97db46f3bd4b5cbc460cb5f6bfaf737cdc3d6fbb8ab3de27",
+      "thirdparty/libwebm/LICENSE.TXT": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb",
+      "thirdparty/libwebp/COPYING": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb",
+      "thirdparty/LICENSE.darts_clone.txt": "ed8437dc7358a40ef10afd3635ac1cd43c88fbaaaf6cd27c414f8ada5d68f447"
+    }
+  }
+}

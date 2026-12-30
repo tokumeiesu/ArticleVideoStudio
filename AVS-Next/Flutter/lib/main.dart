@@ -23,6 +23,7 @@ import 'scene_curve_editor851.dart';
 import 'blender_mesh842.dart';
 import 'jizura_live835.dart';
 import 'jizura_preview829.dart';
+import 'platform/project_storage.dart';
 import 'responsive_file_picker590.dart';
 import 'comfy_upstream_service479.dart';
 import 'placement_paint.dart';
@@ -136,20 +137,34 @@ import 'timeline_dock_controls.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const AvsApp()); unawaited(comfyUpstream479.start()); }
 typedef AvsSettings822=Future<void> Function(BuildContext,ProductionJobs);
+typedef AvsProjectDirectoryResolver822=Future<ResolvedProjectDirectory> Function({bool create});
 class AvsApp extends StatefulWidget {
-  const AvsApp({super.key,this.appearanceFile,this.homeBuilder});
+  const AvsApp({super.key,this.appearanceFile,this.homeBuilder,this.defaultProjectDirectory,this.pickProjectDirectory});
   final Future<File> Function()? appearanceFile;
   final Widget Function(AvsSettings822)? homeBuilder;
+  final Future<Directory> Function()? defaultProjectDirectory;
+  final Future<String?> Function(String? initialDirectory)? pickProjectDirectory;
   @override State<AvsApp> createState()=>_AvsAppState();
 }
 class _AvsAppState extends State<AvsApp>{
   int seed=2;
   ThemeMode mode=ThemeMode.system;
   AvsLanguage822 language=AvsLanguage822.system;
+  String? projectDirectory;
   bool changed=false;
   late final Future<void> appearanceLoaded;
   Future<void> writes=Future.value();
   Future<File> preference()async=>widget.appearanceFile==null?File('${(await applicationDataRoot()).path}/appearance.json'):widget.appearanceFile!();
+  Future<ResolvedProjectDirectory> _resolveWorkspaceProjectDir({bool create=false})async{
+    final custom=projectDirectory;
+    if(custom==null&&widget.defaultProjectDirectory!=null){
+      final dir=await widget.defaultProjectDirectory!();
+      if(create)await dir.create(recursive:true);
+      return (directory:dir,usedFallback:false);
+    }
+    if(create)return ensureProjectDirectory(custom);
+    return (directory:await resolveProjectDirectory(custom),usedFallback:false);
+  }
   @override void initState(){super.initState();appearanceLoaded=restore();}
   Future<void> restore()async{
     try{
@@ -157,26 +172,119 @@ class _AvsAppState extends State<AvsApp>{
       final data=jsonDecode(await f.readAsString());
       if(mounted&&!changed&&data is Map){
         final n=data['seed'],m=data['mode'];
+        final savedDir=normalizeProjectDirectory(data['projectDirectory']);
         setState((){
           if(n is int&&n>=0&&n<avsThemeSeeds.length)seed=n;
           if(m is int&&m>=0&&m<ThemeMode.values.length)mode=ThemeMode.values[m];
           language=AvsLanguage822.parse(data['language']);
+          projectDirectory=savedDir!=null&&isAbsoluteProjectDirectory(savedDir)?savedDir:null;
         });
       }
     }catch(e){debugPrint('Appearance restore: $e');}
   }
-  void apply({int? newSeed,ThemeMode? newMode,AvsLanguage822? newLanguage}){
-    changed=true;setState((){seed=newSeed??seed;mode=newMode??mode;language=newLanguage??language;});
-    final snapshot={'seed':seed,'mode':mode.index,'language':language.id};
+  void apply({int? newSeed,ThemeMode? newMode,AvsLanguage822? newLanguage,String? newProjectDirectory,bool clearProjectDirectory=false}){
+    changed=true;
+    setState((){
+      seed=newSeed??seed;
+      mode=newMode??mode;
+      language=newLanguage??language;
+      if(clearProjectDirectory){projectDirectory=null;}
+      else if(newProjectDirectory!=null){
+        final normalized=normalizeProjectDirectory(newProjectDirectory);
+        if(normalized!=null&&isAbsoluteProjectDirectory(normalized))projectDirectory=normalized;
+      }
+    });
+    final snapshot=<String,dynamic>{
+      'seed':seed,
+      'mode':mode.index,
+      'language':language.id,
+      if(projectDirectory!=null)'projectDirectory':projectDirectory,
+    };
     writes=writes.then((_)async{
       final f=await preference();await f.parent.create(recursive:true);
       await f.writeAsString(jsonEncode(snapshot),flush:true);
     }).catchError((Object e){debugPrint('Appearance save: $e');});
   }
+  Future<String?> _askProjectDirectoryPath(BuildContext ctx,String initial,{String? note})=>showDialog<String>(
+    context:ctx,
+    builder:(_)=>_ProjectDirectoryPathDialog(initial:initial,note:note),
+  );
   Future<void> settings(BuildContext context,ProductionJobs jobs)async{
     await appearanceLoaded;if(!context.mounted)return;
+    String shownDirPath=projectDirectory??'Documents/AVS';
+    bool dirFallback=false;
+    String? dirError;
+    bool dirBusy=false;
+    bool dirResolvedOnce=projectDirectory!=null;
+    bool dirEdited=false;
+    Future<void> commitDir(BuildContext ctx,StateSetter update,String raw)async{
+      final normalized=normalizeProjectDirectory(raw);
+      if(normalized==null||!isAbsoluteProjectDirectory(normalized)){
+        if(ctx.mounted)update(()=>dirError=avsMessage822(ctx,'settings.projectDir.invalidPath'));
+        return;
+      }
+      if(ctx.mounted)update((){dirBusy=true;dirError=null;});
+      try{
+        await Directory(normalized).create(recursive:true);
+        if(!mounted)return;
+        dirEdited=true;
+        apply(newProjectDirectory:normalized);
+        if(ctx.mounted)update((){shownDirPath=normalized;dirFallback=false;dirError=null;dirBusy=false;});
+      }catch(e){
+        if(ctx.mounted)update((){dirError=avsFormat822(ctx,'settings.projectDir.saveFailed',{'detail':'$e'});dirBusy=false;});
+      }
+    }
+    Future<void> enterManualPath(BuildContext ctx,StateSetter update,{String? note})async{
+      final entered=await _askProjectDirectoryPath(ctx,shownDirPath,note:note);
+      if(entered==null||!ctx.mounted)return;
+      await commitDir(ctx,update,entered);
+    }
+    Future<void> chooseDir(BuildContext ctx,StateSetter update)async{
+      if(dirBusy)return;
+      String? picked;
+      var needsManual=false;
+      String? notice;
+      try{
+        final picker=widget.pickProjectDirectory;
+        final initial=isAbsoluteProjectDirectory(shownDirPath)?shownDirPath:null;
+        picked=picker!=null?await picker(initial):await getDirectoryPath(initialDirectory:initial);
+      }on UnsupportedError{needsManual=true;}
+      catch(e){
+        if(ctx.mounted)update(()=>dirError=avsFormat822(ctx,'settings.projectDir.saveFailed',{'detail':'$e'}));
+        return;
+      }
+      if(!ctx.mounted)return;
+      if(needsManual){await enterManualPath(ctx,update);return;}
+      if(picked==null)return;
+      if(isContentProjectUri(picked)){
+        notice=avsMessage822(ctx,'settings.projectDir.contentUriUnsupported');
+        update(()=>dirError=notice);
+        await enterManualPath(ctx,update,note:notice);
+        return;
+      }
+      await commitDir(ctx,update,picked);
+    }
+    Future<void> resetDir(BuildContext ctx,StateSetter update)async{
+      if(dirBusy||projectDirectory==null)return;
+      dirEdited=true;
+      update((){dirBusy=true;dirError=null;});
+      apply(clearProjectDirectory:true);
+      try{
+        final resolved=await _resolveWorkspaceProjectDir(create:false);
+        if(ctx.mounted)update((){shownDirPath=resolved.directory.path;dirFallback=resolved.usedFallback;dirBusy=false;});
+      }catch(_){
+        if(ctx.mounted)update((){shownDirPath='Documents/AVS';dirFallback=false;dirBusy=false;});
+      }
+    }
     await showDialog<void>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update){
+      if(!dirResolvedOnce){
+        dirResolvedOnce=true;
+        unawaited(_resolveWorkspaceProjectDir(create:false).then((resolved){
+          if(!dirEdited&&ctx.mounted)update((){shownDirPath=resolved.directory.path;dirFallback=resolved.usedFallback;});
+        }).catchError((Object _){/* Keep placeholder label until the user picks or saves a path. */}));
+      }
       final t=AvsUi822.of(ctx).text;
+      final scheme=Theme.of(ctx).colorScheme;
       return AlertDialog(title:Text(t('設定')),content:SizedBox(width:540,child:SingleChildScrollView(child:Column(
         crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
         Text(t('表示言語'),style:Theme.of(ctx).textTheme.titleMedium),
@@ -185,6 +293,20 @@ class _AvsAppState extends State<AvsApp>{
            for(final choice in AvsLanguage822.values.skip(1))
              DropdownMenuItem(value:choice,child:Text(choice.displayName)),
         ],onChanged:(v){if(v!=null)update(()=>apply(newLanguage:v));}),
+        const Divider(height:28),
+        Text(avsMessage822(ctx,'settings.projectDir.title'),style:Theme.of(ctx).textTheme.titleMedium),
+        const SizedBox(height:4),
+        Text(avsMessage822(ctx,projectDirectory==null?'settings.projectDir.defaultNote':'settings.projectDir.customNote'),style:Theme.of(ctx).textTheme.bodySmall?.copyWith(color:scheme.onSurfaceVariant)),
+        const SizedBox(height:8),
+        Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:12,vertical:10),decoration:BoxDecoration(color:scheme.surfaceContainerHigh,borderRadius:BorderRadius.circular(10)),child:SelectableText(shownDirPath,key:const ValueKey('avs-project-dir-value'),style:Theme.of(ctx).textTheme.bodyMedium)),
+        if(dirFallback)...[const SizedBox(height:6),Text(avsMessage822(ctx,'settings.projectDir.androidFallback'),style:Theme.of(ctx).textTheme.bodySmall?.copyWith(color:scheme.onSurfaceVariant))],
+        if(dirError!=null)...[const SizedBox(height:6),Text(dirError!,style:Theme.of(ctx).textTheme.bodySmall?.copyWith(color:scheme.error))],
+        const SizedBox(height:8),
+        Wrap(spacing:8,runSpacing:8,children:[
+          OutlinedButton.icon(key:const ValueKey('avs-project-dir-pick'),onPressed:dirBusy?null:()=>chooseDir(ctx,update),icon:const Icon(Icons.folder_open_outlined,size:18),label:Text(avsMessage822(ctx,'gui.2a88d3f9e76723ec'))),
+          TextButton.icon(key:const ValueKey('avs-project-dir-manual'),onPressed:dirBusy?null:()=>enterManualPath(ctx,update),icon:const Icon(Icons.edit_outlined,size:18),label:Text(avsMessage822(ctx,'settings.projectDir.enterPath'))),
+          TextButton.icon(key:const ValueKey('avs-project-dir-reset'),onPressed:dirBusy||projectDirectory==null?null:()=>resetDir(ctx,update),icon:const Icon(Icons.restart_alt,size:18),label:Text(avsMessage822(ctx,'gui.1ed472e5d8886ff4'))),
+        ]),
         const Divider(height:28),
         ListTile(leading:const Icon(Icons.system_update_alt),title:Text(t('環境の導入・検証')),subtitle:Text(t('全機能共通の自動セットアップ')),trailing:const Icon(Icons.chevron_right),onTap:()=>showEnvironmentSetup(ctx,jobs:jobs)),
         const Divider(height:28),ListTile(leading:const Icon(Icons.smart_toy_outlined),title:const Text('AI'),onTap:()=>showAiEditSettings941(ctx)),
@@ -201,7 +323,28 @@ class _AvsAppState extends State<AvsApp>{
    locale:language.locale,supportedLocales:avsLocales822,localeListResolutionCallback:resolveAvsLocale822,
    localizationsDelegates:const [AvsUi822.delegate,GlobalMaterialLocalizations.delegate,GlobalWidgetsLocalizations.delegate,GlobalCupertinoLocalizations.delegate],
    theme:avsExpressiveTheme(Brightness.light,seed:avsThemeSeeds[seed]),darkTheme:avsExpressiveTheme(Brightness.dark,seed:avsThemeSeeds[seed]),themeMode:mode,
-   home:widget.homeBuilder?.call(settings)??Workspace(onSettings:settings));
+   home:widget.homeBuilder?.call(settings)??Workspace(onSettings:settings,projectDirectory:_resolveWorkspaceProjectDir));
+}
+class _ProjectDirectoryPathDialog extends StatefulWidget {
+  const _ProjectDirectoryPathDialog({required this.initial,this.note});
+  final String initial;
+  final String? note;
+  @override State<_ProjectDirectoryPathDialog> createState()=>_ProjectDirectoryPathDialogState();
+}
+class _ProjectDirectoryPathDialogState extends State<_ProjectDirectoryPathDialog>{
+  late final TextEditingController _controller=TextEditingController(text:widget.initial);
+  @override void dispose(){_controller.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>AlertDialog(
+    title:Text(avsMessage822(context,'settings.projectDir.dialogTitle')),
+    content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+      if(widget.note!=null)...[Text(widget.note!,style:Theme.of(context).textTheme.bodySmall),const SizedBox(height:8)],
+      TextField(controller:_controller,autofocus:true,onSubmitted:(v)=>Navigator.pop(context,v)),
+    ]),
+    actions:[
+      TextButton(onPressed:()=>Navigator.pop(context),child:Text(avsMessage822(context,'gui.3672b0b92134a106'))),
+      FilledButton(onPressed:()=>Navigator.pop(context,_controller.text),child:Text(avsMessage822(context,'gui.26f3161d96c7ddfc'))),
+    ],
+  );
 }
 class _AppearancePreview extends StatelessWidget{
  const _AppearancePreview({required this.mode,required this.seed});final ThemeMode mode;final Color seed;
@@ -211,7 +354,7 @@ class _TimelineDropRegion {
   final Rect rect; final String folder; final Json lane;
   const _TimelineDropRegion(this.rect,this.folder,this.lane);
 }
-class Workspace extends StatefulWidget { const Workspace({super.key,this.onSettings}); final Future<void> Function(BuildContext,ProductionJobs)? onSettings; @override State<Workspace> createState()=>_WorkspaceState(); }
+class Workspace extends StatefulWidget { const Workspace({super.key,this.onSettings,this.projectDirectory}); final Future<void> Function(BuildContext,ProductionJobs)? onSettings; final AvsProjectDirectoryResolver822? projectDirectory; @override State<Workspace> createState()=>_WorkspaceState(); }
 class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   ProjectSession? session; Json get state=>session?.state??{}; final productionJobs=ProductionJobs(); final speech=SpeechProduction(); final ai=AiProduction(); final caption900=CaptionDraft900(); String error=''; String preset='編集'; final Map<(String,String),String> timelineFolderScopes={}; String? get hierarchyFolder=>session?.focus.folder('hierarchy'); set hierarchyFolder(String? id){session?.focus.setFolder('hierarchy',id);} String? get imageFolder=>session?.focus.folder('image'); set imageFolder(String? id){session?.focus.setFolder('image',id);} String? get sceneFolder=>session?.focus.folder('scene'); set sceneFolder(String? id){session?.focus.setFolder('scene',id);} final Set<String> collapsedFolders={}; final Map<(String,String),Set<String>> timelineExpandedFolders={}; final Map<(String,String),String> timelineChannelPanels={}; String? get assetId=>session?.selectedAssetId; set assetId(String? id)=>session?.selectAsset(id); bool busy=false; PoolImport454? poolImport454; String? pendingMediaImport; String pendingImportPhase454=''; double? pendingImportProgress456; TimelineGesture? gesture; String? gesturePlacement;
   final youtubeSetup=YouTubeSetupSession();
@@ -225,7 +368,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   GlobalKey<FloatingDockLayerState> dockLayerKey=GlobalKey<FloatingDockLayerState>();
   String? revealedDock;
   Map<String,String> get externalDockTitles=>{for(final e in externalManifests.entries)e.key:e.value['title'] as String};
-  String dockTitle(String id)=>externalDockTitles[id]??avsText822(context,dockDisplayName(id));
+  String dockTitle(String id)=>dockDisplayTitle822(context,id,externalDockTitles);
   List<FloatingDock> get floating=>floatingLayouts.putIfAbsent(preset,()=>[]);
   List<String> get docked=>layouts[preset]!.where((n)=>!floating.any((f)=>f.name==n)).toList();
   List<String> dockedFor(String workspace)=>layouts[workspace]!.where((n)=>!(floatingLayouts[workspace]??const <FloatingDock>[]).any((f)=>f.name==n)).toList();
@@ -338,7 +481,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     for(final name in next.keys){next[name]!.removeWhere(retiredDocks.contains);floats[name]?.removeWhere((f)=>retiredDocks.contains(f.name));for(final dock in retiredDocks){sizes[name]?.remove(dock);widths[name]?.remove(dock);previewPrefs[name]?.remove(dock);if(splits.containsKey(name))splits[name]=DockNode.remove(splits[name],dock);}}
     if(mounted)setState((){showTimelineMarkers843=readMarkerVisibility843(data);showSceneKeys846=data['hideSceneKeys846']!=true;timelineFolderScopes.clear();timelineFolderScopes.addAll(retainedFolderScopes??const <(String,String),String>{});gesture=null;gesturePlacement=null;floatingLayouts.clear();floatingLayouts.addAll(floats);inactiveSplits.clear();inactiveSplits.addAll(rawInactive.cast<String>());splitLayouts.clear();splitLayouts.addAll(splits);dockWidths.clear();dockWidths.addAll(widths);layouts.clear();layouts.addAll(next);dockSizes.clear();dockSizes.addAll(sizes);timelineDockViews.clear();timelineDockViews.addAll({for(final e in prefs.entries)(e.key,'タイムライン'):e.value});previewViews.clear();previewViews.addAll(previewPrefs);poolViews.clear();poolViews.addAll(poolPrefs);columnSettings.clear();columnSettings.addAll(cols);heightSettings.clear();heightSettings.addAll(heights);dockContentKeys.clear();dockLayerKey=GlobalKey<FloatingDockLayerState>();gesture=null;preset=data['preset'] as String;});
   }
-  Future<void> addWorkspace()async{if(layouts.length>=maxWorkspaceCount){setState(()=>error='ワークスペースは最大40件です');return;}final name=await ask('ワークスペース名','新規ワークスペース');if(name==null||!mounted)return;try{final n=checkedWorkspaceName(name.trim());if(layouts.containsKey(n))throw const FormatException('同名のワークスペースがあります');layoutChange((){layouts[n]=[];preset=n;gesture=null;});}catch(e){setState(()=>error=e.toString());}}
+  Future<void> addWorkspace()async{if(layouts.length>=maxWorkspaceCount){setState(()=>error='ワークスペースは最大40件です');return;}final name=await ask('ワークスペース名',avsText822(context,'新規ワークスペース'));if(name==null||!mounted)return;try{final n=checkedWorkspaceName(name.trim());if(layouts.containsKey(n))throw const FormatException('同名のワークスペースがあります');layoutChange((){layouts[n]=[];preset=n;gesture=null;});}catch(e){setState(()=>error=e.toString());}}
   Future<void> resetWorkspaceProfile()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.3b91bf752fb35ae3')),content: Text(avsMessage822(context,'gui.16f3b1686f880429')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.1a7caec234151169')))]));if(ok!=true||!mounted)return;layoutChange((){layouts.clear();layouts.addAll(freshWorkspaces());floatingLayouts.clear();showTimelineMarkers843=false;splitLayouts.clear();splitLayouts.addAll(freshDefaultTrees());inactiveSplits.clear();dockSizes.clear();dockWidths.clear();timelineDockViews.clear();previewViews.clear();poolViews.clear();columnSettings.clear();heightSettings.clear();dockContentKeys.clear();timelineFolderScopes.clear();preset='編集';gesture=null;gesturePlacement=null;});}
   Future<void> resetCurrentWorkspace()async{
     final name=preset,defaults=workspaceDefaults[name];if(defaults==null)return;
@@ -361,7 +504,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title: Text(avsMessage822(context,'gui.a0dbbbb48cb8a344')),content:Text(avsFormat822(ctx,'workspace.remove.confirmBody',{'name':source})),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child: Text(avsMessage822(context,'gui.8deafb711f09a3a2')))]));
       if(ok!=true||!mounted)return;
     }else{
-      name=await ask(action=='duplicate'?'複製先の名前':'新しいワークスペース名',action=='duplicate'?'$source コピー':source);
+      name=await ask(action=='duplicate'?'複製先の名前':'新しいワークスペース名',action=='duplicate'?avsFormat822(context,'name.copy',{'name':source}):source);
       if(name==null||!mounted)return;name=name.trim();if(action=='rename'&&name==source)return;
     }
     final candidate=editWorkspaceProfile(layoutData(),source,action,name:name,builtins:workspaceDefaults.keys.toSet());
@@ -407,7 +550,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(wet){await productionJobs.run('export.audio.fx',(r)=>renderDawFxWave(snapshot,start,duration,path,main:main,inserts:inserts,instruments:instruments,busInserts:buses,progress:r.report));if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.85c95304291fe001',{'v1': (path).toString()}))));}
     else{final result=await productionJobs.run<Json>('export.audio',(_)=>runAudioJob({'op':'render_wave','path':path,'start':start,'duration':duration},project:snapshot));if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(result['message'] as String)));}
   });
-  void group() async {final ids=List.of(selection);final name=await ask('フォルダー名','新規フォルダー');if(name!=null&&mounted)command({'op':'group','ids':ids,'name':name});}
+  void group() async {final ids=List.of(selection);final name=await ask('フォルダー名',avsText822(context,'新規フォルダー'));if(name!=null&&mounted)command({'op':'group','ids':ids,'name':name});}
 
   Json get project => session?.project??{};
   List<Json> list(String key)=>session?.list(key)??[];
@@ -418,7 +561,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   Json? node(String? id)=>session?.node(id);
   late final ProjectEdits edits=ProjectEdits(session!,transport);
   late final ProjectTransfer projectTransfer=ProjectTransfer(session!);
-  Json execute(Json cmd){if(!mounted||session==null)throw StateError('Project session unavailable');final before=session!.revision;final replacing=['new','load','import_legacy'].contains(cmd['op']);if(replacing){_expireDigestIntro913();flushProjectSave597();}return edits.execute(cmd,onCommitted:(){setState((){error='';if(gesture!=null&&gesture!.revision!=state['revision']){gesture=null;gesturePlacement=null;}if(['new','load','import_legacy'].contains(cmd['op'])){if(poolImport454!=null){poolImport454!.cancelled=true;pendingImportPhase454='旧プロジェクトの結果を破棄（処理終了待ち）';pendingImportProgress456=null;}capture.stopAll(notify:false);modelingStartupPending=cmd['op']=='new';projectPath=null;recoveryName597=null;selectedTimelineMarker843=null;youtubeSetup.reset();transport.resetRepeat();timelineFolderScopes.clear();timelineExpandedFolders.clear();timelineDropRegions.clear();timelineChannelPanels.clear();collapsedFolders.clear();assetId=null;imageLayerId=null;rasterControls.resetProject();puppetControls.clear();speech.resetDraft();ai.resetProject();caption900.reset();jizuraDraft829.mv.suppressSync835=true;restoreMv835(jizuraDraft829,nodes.where((n)=>n['parent']==null&&n['legacy']?['jizura835'] is Map).lastOrNull);jizuraDraft829.mv.suppressSync835=false;}if(cmd['op']=='undo'||cmd['op']=='redo'){final draft=jizuraDraft829,id=draft.mv.folder835;
+  Json execute(Json cmd){if(!mounted||session==null)throw StateError('Project session unavailable');final before=session!.revision;final replacing=['new','load','import_legacy'].contains(cmd['op']);if(replacing){_expireDigestIntro913();flushProjectSave597();}return edits.execute(cmd,onCommitted:(){setState((){error='';if(gesture!=null&&gesture!.revision!=state['revision']){gesture=null;gesturePlacement=null;}if(['new','load','import_legacy'].contains(cmd['op'])){if(poolImport454!=null){poolImport454!.cancelled=true;pendingImportPhase454='旧プロジェクトの結果を破棄（処理終了待ち）';pendingImportProgress456=null;}capture.stopAll(notify:false);projectPath=null;recoveryName597=null;selectedTimelineMarker843=null;youtubeSetup.reset();transport.resetRepeat();timelineFolderScopes.clear();timelineExpandedFolders.clear();timelineDropRegions.clear();timelineChannelPanels.clear();collapsedFolders.clear();assetId=null;imageLayerId=null;rasterControls.resetProject();puppetControls.clear();speech.resetDraft();ai.resetProject();caption900.reset();jizuraDraft829.mv.suppressSync835=true;restoreMv835(jizuraDraft829,nodes.where((n)=>n['parent']==null&&n['legacy']?['jizura835'] is Map).lastOrNull);jizuraDraft829.mv.suppressSync835=false;}if(cmd['op']=='undo'||cmd['op']=='redo'){final draft=jizuraDraft829,id=draft.mv.folder835;
  if(id!=null||cmd['op']=='redo'){
  final mv=id==null?nodes.where((n)=>n['parent']==null&&n['legacy']?['jizura835'] is Map).lastOrNull:node(id);
  draft.mv.suppressSync835=true;restoreMv835(draft,mv);draft.mv.suppressSync835=false;
@@ -430,13 +573,13 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   void command(Json cmd){try{execute(cmd);}catch(e){if(mounted)setState(()=>error=e.toString());}}
   void select(String id,bool multi)=>command(edits.selectionCommand(id,multi));
   Future<void> guarded(Future<void> Function() f) async {if(busy)return;setState(()=>busy=true);try{await f();}catch(e){if(mounted)setState(()=>error=e.toString());}finally{if(mounted)setState(()=>busy=false);}}
-  Future<String?> ask(String title,String initial) async {final c=TextEditingController(text:initial);try{return await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:TextField(controller:c,autofocus:true,onSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(context,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child: Text(avsMessage822(context,'gui.27c55bf4ef6632d4')))]));}finally{c.dispose();}}
+  Future<String?> ask(String title,String initial) async {final c=TextEditingController(text:initial);try{return await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(avsText822(ctx,title)),content:TextField(controller:c,autofocus:true,onSubmitted:(v)=>Navigator.pop(ctx,v)),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child: Text(avsMessage822(ctx,'gui.68f563da140e772e'))),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child: Text(avsMessage822(ctx,'gui.27c55bf4ef6632d4')))]));}finally{c.dispose();}}
   void addFolder(bool child,{String? scope}) async {
     final parent=child?node(scope??(selection.isEmpty?null:selection.last)):null;
     if(!writable||lanes.isEmpty)return;
     if(parent!=null&&!hierarchyEditable(parent['id'] as String))return;
     if(child&&(parent==null||parent['asset']!=null)){setState(()=>error='フォルダーを指定してください');return;}
-    final revision=state['revision'];final name=await ask('フォルダー名','新規フォルダー');
+    final revision=state['revision'];final name=await ask('フォルダー名',avsText822(context,'新規フォルダー'));
     if(name==null||!mounted||!writable||lanes.isEmpty)return;if(revision!=state['revision']){setState(()=>error='フォルダー状態が変わりました');return;}
     command({'op':'add_folder','name':name,'parent':parent?['id'],'lane':parent?['lane']??lanes.first['id'],'start':parent?['start']??tick,'duration':parent?['duration']??rate*5});
   }
@@ -455,7 +598,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(!mounted||id==null||state['revision']!=rev||!isFolderNode(node(id)))return;
     if(kind=='hierarchy'){focusHierarchy(id);}else{bindEditorFolder(id,kind);}
   }
-  void addLane() async {final name=await ask('レーン名','レイヤー ${lanes.length+1}');if(name!=null&&mounted)command({'op':'add_lane','name':name});}
+  void addLane() async {final name=await ask('レーン名',avsFormat822(context,'name.layerNumber',{'n':lanes.length+1}));if(name!=null&&mounted)command({'op':'add_lane','name':name});}
   Future<String> draftDigestNarration914(List<String> cueIds) async{
     final owner=session;
     final selected=selection;
@@ -994,7 +1137,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final accepted=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update){
       final duration=outputDuration();
       return AlertDialog(title: Text(avsMessage822(context,'gui.20900d8a5eae28f9')),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Wrap(spacing:6,children:[for(final item in [('h264','MP4 / H.264 + AAC'),('hevc','MP4 / HEVC + AAC'),('avi','AVI（MJPEG＋PCM）'),('png','PNG連番')])ChoiceChip(label:Text(item.$2),selected:format==item.$1,onSelected:!mediaMp4Supported&&(item.$1=='h264'||item.$1=='hevc')?null:(_)=>update((){format=item.$1;if(!eightK()&&width>3840)width=3840;}))]),
+        Wrap(spacing:6,children:[for(final item in [('h264','MP4 / H.264 + AAC'),('hevc','MP4 / HEVC + AAC'),('avi','AVI（MJPEG＋PCM）'),('png','PNG連番')])ChoiceChip(label:Text(avsText822(ctx,item.$2)),selected:format==item.$1,onSelected:!mediaMp4Supported&&(item.$1=='h264'||item.$1=='hevc')?null:(_)=>update((){format=item.$1;if(!eightK()&&width>3840)width=3840;}))]),
         Text(movie()?avsMessage822(context,'gui.03e977c4199b4bc5'):avsMessage822(context,'gui.a102b8f81c69bc5c')),
         if(movie()&&activeFx&&!selectIsolated) Text(avsMessage822(context,'gui.d368fab90476ed7c')),
         Wrap(spacing:6,children:[for(final f in [24,25,30,48,50,60,120])ChoiceChip(label:Text('$f fps'),selected:fps==f,onSelected:(_)=>update(()=>fps=f))]),
@@ -1006,7 +1149,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
         if(!selectDigest&&movie())DropdownButtonFormField<String>(initialValue:captionMode943,
           decoration: InputDecoration(labelText:avsMessage822(context,'gui.8c180537b5aaf6f1')),
           items:[for(final (id,label) in [('burn','映像に焼き込む（既定）'),('both-srt','焼き込み ＋ 別SRT'),('srt','別SRTのみ'),('both-vtt','焼き込み ＋ 別WebVTT'),('vtt','別WebVTTのみ')])
-            DropdownMenuItem(value:id,child:Text(label))],onChanged:(v)=>update(()=>captionMode943=v??'burn')),
+            DropdownMenuItem(value:id,child:Text(avsText822(ctx,label)))],onChanged:(v)=>update(()=>captionMode943=v??'burn')),
         if(selectIsolated)DigestSidecarControl919(plan:sidecars919,rate:tickRate,
           subtitles:includeSrt919,chapters:includeChapters919,error:sidecarError919,
           onSubtitles:(v)=>update(()=>includeSrt919=v),onChapters:(v)=>update(()=>includeChapters919=v)),
@@ -1029,18 +1172,18 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       if(Platform.isAndroid||Platform.isIOS){
         digestParent=Directory('${(await applicationDataRoot()).path}/exports');
       }else{
-        final chosen=await getDirectoryPath(confirmButtonText:'このフォルダーを使用');
+        final chosen=await getDirectoryPath(confirmButtonText:avsText822(context,'このフォルダーを使用'));
         if(chosen==null||!mounted)return;
         digestParent=Directory(chosen);
       }
       recheckDigest();
-      final detail='${(start/tickRate).toStringAsFixed(3)}–${(rangeEnd()/tickRate).toStringAsFixed(3)} 秒（${(duration/tickRate).toStringAsFixed(3)} 秒）';
+      final detail=avsFormat822(context,'export.digestRangeDetail',{'start':(start/tickRate).toStringAsFixed(3),'end':(rangeEnd()/tickRate).toStringAsFixed(3),'duration':(duration/tickRate).toStringAsFixed(3)});
       recheckIsolation();
-      final modeNote=selectIsolated
+      final modeNote=avsText822(context,selectIsolated
         ?'見どころ・冒頭ナレーション・同期テロップ・章見出しだけを書き出します。重なった他の映像・音声は入りません。'
-        :'範囲内の他の素材も、通常の合成どおり含まれます。';
+        :'範囲内の他の素材も、通常の合成どおり含まれます。');
       final sidecarNote=publishSidecars919()
-        ?'\n同梱: ${[if(includeSrt919)'SRT字幕',if(includeChapters919)'チャプター時刻テキスト'].join(' / ')}（出力冒頭を0秒とします）'
+        ?avsFormat822(context,'export.digestSidecarNote',{'items':[if(includeSrt919)avsText822(context,'SRT字幕'),if(includeChapters919)avsText822(context,'チャプター時刻テキスト')].join(' / ')})
         :'';
       final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
         title: Text(avsMessage822(context,'gui.eae9a269bcf9b473')),
@@ -1586,24 +1729,21 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
       setState((){error='';imageLayerId=selected.isEmpty?null:selected.first;assetId=assets.firstWhere((a)=>a['path']==file.path)['id'] as String;});
     }finally{if(!registered&&await dir.exists())await dir.delete(recursive:true);}
   });
-  bool modelingStartupPending=true,modelingStartupScheduled=false;
+  bool modelingStartupScheduled=false;
   void scheduleModelingStartup(){
     if(modelingStartupScheduled||preset!='3Dモデリング'||busy||running||!writable||sceneFolder!=null)return;
     final candidates=nodes.where((n)=>isFolderNode(n)&&n['folder_kind']=='scene').toList();
-    if(candidates.length!=1&&(!modelingStartupPending||nodes.isNotEmpty))return;
+    if(candidates.length!=1)return;
     modelingStartupScheduled=true;
     WidgetsBinding.instance.addPostFrameCallback((_){
       modelingStartupScheduled=false;
       if(!mounted||preset!='3Dモデリング'||busy||running||!writable||sceneFolder!=null)return;
       final roots=nodes.where((n)=>isFolderNode(n)&&n['folder_kind']=='scene').toList();
-      if(roots.length==1){modelingStartupPending=false;bindEditorFolder(roots.single['id'] as String,'scene');return;}
-      if(!modelingStartupPending||nodes.isNotEmpty)return;
-      modelingStartupPending=false;
-      try{final result=execute({'op':'add_folder','name':'Scene','parent':null,'lane':lanes.first['id'],'start':tick,'duration':math.min(rate*5,3600000000-tick),'folder_kind':'scene'});final id=(result['selection'] as List).single as String;bindEditorFolder(id,'scene');}catch(e){if(mounted)setState(()=>error='シーン初期化: $e');}
+      if(roots.length==1)bindEditorFolder(roots.single['id'] as String,'scene');
     });
   }
   void createModelingPrimitive(String primitive)=>guarded(()async{
-    if(session?.writable!=true)return;modelingStartupPending=false;stop();final revision=state['revision'] as int,at=tick,folder=sceneFolder,root=node(folder);
+    if(session?.writable!=true)return;stop();final revision=state['revision'] as int,at=tick,folder=sceneFolder,root=node(folder);
     if(folder!=null&&(root==null||!hierarchyEditable(folder)))throw StateError('対象フォルダーが変更またはロックされています');
     final start=root==null?at:math.max(0,root['start'] as int),end=root==null?math.min(3600000000,start+rate*5):(root['start'] as int)+(root['duration'] as int);
     if(end<=start)throw StateError('配置可能な時間範囲がありません');
@@ -1809,7 +1949,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(project['read_only']==true)return;final old=create?null:placement==null?selectedMesh:meshForPlacement(placement);if(!create&&old==null)return;
     final revision=state['revision'];final initial=old==null?MeshDocument.initial():await readMesh(old);
     if(!mounted)return;final doc=await showDialog<MeshDocument>(context:context,builder:(_)=>MeshEditor(initial:initial,pathSources:[for(final a in assets.where((a)=>a['kind']=='model3d'&&a['legacy'] is Map&&a['legacy']['mesh_profile']==true))(name:a['name'] as String,load:()=>readMesh(a))]));if(doc==null||!mounted)return;
-    final name=old==null?await ask('3D素材名','新規3D素材'):old['name'] as String;if(name==null||!mounted||name.trim().isEmpty)return;
+    final name=old==null?await ask('3D素材名',avsText822(context,'新規3D素材')):old['name'] as String;if(name==null||!mounted||name.trim().isEmpty)return;
     if(state['revision']!=revision)throw StateError('編集状態が変わりました');
     final parent=Directory('${(await applicationDataRoot()).path}/assets');await parent.create(recursive:true);final dir=await parent.createTemp('mesh-');final file=File('${dir.path}/mesh.avsm');var registered=false;
     try{await file.writeAsString(await meshUpdateText867(doc,old?['path'] as String?),flush:true);if(!mounted)return;if(state['revision']!=revision)throw StateError('編集状態が変わりました');stop();
@@ -1824,7 +1964,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     if(project['read_only']==true)return;final old=create?null:selectedVector;if(!create&&old==null)return;
     final revision=state['revision'];final initial=old==null?VectorDocument([]):await readVector(old);
     if(!mounted)return;final doc=await showDialog<VectorDocument>(context:context,builder:(_)=>VectorEditor(initial:initial));if(doc==null||!mounted)return;
-    final name=old==null?await ask('ベクター素材名','新規ベクター'):old['name'] as String;if(name==null||!mounted||name.trim().isEmpty)return;
+    final name=old==null?await ask('ベクター素材名',avsText822(context,'新規ベクター')):old['name'] as String;if(name==null||!mounted||name.trim().isEmpty)return;
     if(state['revision']!=revision)throw StateError('編集状態が変わりました');
     final parent=Directory('${(await applicationDataRoot()).path}/assets');await parent.create(recursive:true);final dir=await parent.createTemp('vector-');final file=File('${dir.path}/shape.avsv');var registered=false;
     try{await file.writeAsString(jsonEncode(doc.toJson()),flush:true);if(!mounted)return;if(state['revision']!=revision)throw StateError('編集状態が変わりました');stop();
@@ -1864,10 +2004,25 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   void createInstrumentMidi(InstrumentDrag instrument,{String? lane,String? scope,int? start,bool newLaneBottom589=false})=>guarded(()async{final rev=state['revision'],at=tick,parent=start==null?timelineFolder('タイムライン'):scope;final position=start??math.max(0,at);final tempo=TempoMap.fromProject(project);final bpm=tempo.at(tempo.tickAt(position/rate)).bpm;final root=Directory('${(await applicationDataRoot()).path}/assets');await root.create(recursive:true);final dir=await root.createTemp('midi-');var registered=false;try{if(!mounted||state['revision']!=rev||tick!=at)throw StateError('配置先が変わりました');execute({'op':'create_midi_placement','name':instrument.name,'path':'${dir.path}/score.mid','parent':parent,'start':position,'lane':lane,'new_lane_bottom':newLaneBottom589,'bpm':bpm,if(instrument.drum)'program':[9,0] else if(instrument.program!=null)'program':[0,instrument.program],if(instrument.voice!=null)'voice':instrument.voice,'expected_revision':rev,'expected_tick':at});registered=true;showDock('ピアノロール・歌唱');}finally{if(!registered&&await dir.exists())await dir.delete(recursive:true);}});
   String? projectPath;
   String get projectName=>project['name'] as String? ?? '新規プロジェクト';
+  Future<ResolvedProjectDirectory> _projectDir({bool create=false})async{
+    final resolver=widget.projectDirectory;
+    if(resolver!=null)return resolver(create:create);
+    if(create)return ensureProjectDirectory(null);
+    return (directory:await resolveProjectDirectory(null),usedFallback:false);
+  }
+  Future<String?> _fallbackProjectPath(Directory dir,String name,String Function(String) safe)async{
+    if(!mounted)return null;
+    final value=await ask('端末内のプロジェクト名（保存先選択未対応）',name);
+    if(value==null||value.trim().isEmpty)return null;
+    return joinProjectPath(dir.path,'${safe(value.trim())}-${DateTime.now().microsecondsSinceEpoch}.avsnext.json');
+  }
   Future<String?> chooseProjectPath(String name)async{
     String safe(String v)=>v.replaceAll(RegExp(r'[<>:"/\\|?*]'),'_');
-    try{final location=await getSaveLocation(suggestedName:'${safe(name)}.avsnext.json',acceptedTypeGroups:[const XTypeGroup(label:'AVS Next プロジェクト',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);return location?.path;}
-    on UnsupportedError{if(!mounted)return null;final value=await ask('端末内のプロジェクト名（保存先選択未対応）',name);if(value==null||value.trim().isEmpty)return null;final dir=Directory('${(await applicationDataRoot()).path}/projects');await dir.create(recursive:true);return '${dir.path}/${safe(value.trim())}-${DateTime.now().microsecondsSinceEpoch}.avsnext.json';}
+    final target=await _projectDir(create:true);
+    try{
+      final location=await getSaveLocation(initialDirectory:target.directory.path,suggestedName:'${safe(name)}.avsnext.json',acceptedTypeGroups:[const XTypeGroup(label:'AVS Next プロジェクト',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);
+      return location?.path;
+    }on UnsupportedError{return _fallbackProjectPath(target.directory,name,safe);}
   }
   // Capture the immutable project snapshot and its destination before another edit or document switch.
   Timer? projectSaveTimer597;
@@ -1884,17 +2039,18 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     projectSaveTimer597?.cancel();projectSaveTimer597=null;final pending=pendingProjectSave597;pendingProjectSave597=null;if(pending==null)return;
     // Same serialized writer as explicit save/new; stale async writes cannot overwrite newer edits.
     final task=projectWriteTail597.then((_)async{
-      var path=pending.path;if(path==null){final root=Directory('${(await applicationDataRoot()).path}/projects');await root.create(recursive:true);path='${root.path}/${pending.recovery}';}
+      var path=pending.path;
+      if(path==null){final target=await _projectDir(create:true);path=joinProjectPath(target.directory.path,pending.recovery);}
       await _writeProject597(path,pending.data);
     });
     projectWriteTail597=task.catchError((Object e){if(mounted&&session?.projectEpoch454==pending.epoch)setState(()=>error='プロジェクトの自動保存に失敗: $e');});
   }
   Future<void> writeProject(String path,Json data){flushProjectSave597();final task=projectWriteTail597.then((_)=>_writeProject597(path,data));projectWriteTail597=task.catchError((Object _){/* caller reports failure */});return task;}
-  Future<void> _writeProject597(String path,Json data)async{final file=File(path),tmp=File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');final backup=File('${tmp.path}.backup');var committed=false;try{await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(data),flush:true);if(await file.exists())await file.copy(backup.path);try{await tmp.rename(file.path);committed=true;}catch(_){if(await backup.exists()&&!await file.exists())await backup.copy(file.path);rethrow;}}finally{if(await tmp.exists())await tmp.delete();if(committed&&await backup.exists())await backup.delete();}}
-  void newProject()=>guarded(()async{final path=await chooseProjectPath('新規プロジェクト');if(path==null||!mounted)return;final name=path.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'(\.avsnext)?\.json$',caseSensitive:false),'');final draft=Core();Json fresh;try{fresh=Map<String,dynamic>.from(draft.call({'op':'new'})['project'] as Map);fresh['name']=name;draft.call({'op':'load','project':fresh});}finally{draft.close();}await writeProject(path,fresh);if(!mounted)return;execute({'op':'load','project':fresh});setState((){projectPath=path;modelingStartupPending=true;});});
+  Future<void> _writeProject597(String path,Json data)async{final file=File(path),tmp=File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');final backup=File('${tmp.path}.backup');var committed=false;try{await file.parent.create(recursive:true);await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(data),flush:true);if(await file.exists())await file.copy(backup.path);try{await tmp.rename(file.path);committed=true;}catch(_){if(await backup.exists()&&!await file.exists())await backup.copy(file.path);rethrow;}}finally{if(await tmp.exists())await tmp.delete();if(committed&&await backup.exists())await backup.delete();}}
+  void newProject()=>guarded(()async{final path=await chooseProjectPath(avsText822(context,'新規プロジェクト'));if(path==null||!mounted)return;final name=path.split(RegExp(r'[/\\]')).last.replaceFirst(RegExp(r'(\.avsnext)?\.json$',caseSensitive:false),'');final draft=Core();Json fresh;try{fresh=Map<String,dynamic>.from(draft.call({'op':'new'})['project'] as Map);fresh['name']=name;draft.call({'op':'load','project':fresh});}finally{draft.close();}await writeProject(path,fresh);if(!mounted)return;execute({'op':'load','project':fresh});setState((){projectPath=path;});});
   void renameProject()=>guarded(()async{final name=await ask('プロジェクト名',projectName);if(name==null||name.trim().isEmpty||!mounted)return;execute({'op':'rename_project','name':name.trim(),'expected_revision':state['revision']});});
   void save()=>guarded(()async{final path=projectPath??await chooseProjectPath(projectName);if(path==null||!mounted)return;await writeProject(path,project);if(mounted){setState(()=>projectPath=path);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(avsFormat822(context,'format.16ad0fb6e0a174e9',{'v1': (path).toString()}))));}});
-  void load()=>guarded(()async{final files=await pickFiles590(project:true);if(files.isEmpty||!mounted)return;final f=files.single;flushProjectSave597();await projectWriteTail597;if(!mounted)return;if(await f.length()>32*1024*1024)throw StateError('32 MiB limit');final data=jsonDecode(await f.readAsString());if(!mounted)return;stop();execute({'op':'load','project':data});setState(()=>projectPath=f.path);});
+  void load()=>guarded(()async{String? initialDir;try{final target=await _projectDir(create:false);if(await target.directory.exists())initialDir=target.directory.path;}catch(_){/* Fall back to OS default picker directory. */}final files=await pickFiles590(project:true,initialDirectory:initialDir);if(files.isEmpty||!mounted)return;final f=files.single;flushProjectSave597();await projectWriteTail597;if(!mounted)return;if(await f.length()>32*1024*1024)throw StateError('32 MiB limit');final data=jsonDecode(await f.readAsString());if(!mounted)return;stop();execute({'op':'load','project':data});setState(()=>projectPath=f.path);});
   void importLegacy()=>guarded(()async{final f=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'Foundation bundle',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);if(f==null||!mounted)return;if(await f.length()>32*1024*1024)throw StateError('32 MiB limit');command({'op':'import_legacy','bundle':jsonDecode(await f.readAsString())});});
   void loadDock()=>guarded(()async{final f=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'Dock manifest',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);if(f==null||!mounted)return;if(await f.length()>65536)throw StateError('64 KiB limit');final m=validateRelayManifest(jsonDecode(await f.readAsString()));if(!mounted)return;installRelay(m);showDock(m['id'] as String);});
   Widget icon(IconData i,String label,VoidCallback? cb)=>IconButton(tooltip:avsText822(context,label),icon:Icon(i,size:20),onPressed:cb);
@@ -2260,7 +2416,7 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
     final enabled=writable&&!running&&hierarchyEditable(n['id'] as String),p=clipMedia(n),video=asset['kind']=='video';
     return [if(video)PopupMenuItem(value:'separate_audio',enabled:enabled&&p['audio_disabled']!=true,child: Text(avsMessage822(context,'gui.d09dbee589c4376b'))),
       PopupMenuItem(value:'speed',enabled:enabled,child: Text(avsMessage822(context,'gui.a954cb20ed6ef5bf'))),
-      if(video)...[const PopupMenuDivider(),for(final item in [('split','画像＋波形'),('frames','時間に応じた画像のみ'),('wave','音声波形のみ')])CheckedPopupMenuItem(value:'display_${item.$1}',checked:(p['display']??'split')==item.$1,enabled:enabled,child:Text(item.$2))],
+      if(video)...[const PopupMenuDivider(),for(final item in [('split','画像＋波形'),('frames','時間に応じた画像のみ'),('wave','音声波形のみ')])CheckedPopupMenuItem(value:'display_${item.$1}',checked:(p['display']??'split')==item.$1,enabled:enabled,child:Text(avsText822(context,item.$2)))],
       PopupMenuItem(value:'reset_fades',enabled:enabled,child: Text(avsMessage822(context,'gui.94af56e72c41b3be')))];
   }
   void chooseClipAction867(String id,{bool nla868=false})=>guarded(()async{
@@ -3065,7 +3221,7 @@ class _MeshMotionExportDialogState863 extends State<_MeshMotionExportDialog863>{
       child:Column(mainAxisSize:MainAxisSize.min,children:[
         Text(widget.nla?avsMessage822(context,'gui.c05e3d0073c7b820'):avsMessage822(context,'gui.af0ebbbe0b18427d')),
         TextField(controller:name,maxLength:120,decoration: InputDecoration(labelText:avsMessage822(context,'gui.d7ab261c4a62f85c'))),
-        for(final (c,label) in [(a,'素材の開始秒'),(b,'素材の終了秒')])
+        for(final (c,label) in [(a,avsText822(context,'素材の開始秒')),(b,avsText822(context,'素材の終了秒'))])
           TextField(controller:c,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:label)),
         DropdownButtonFormField<int>(initialValue:fps,decoration: InputDecoration(labelText:avsMessage822(context,'gui.44bda3c7ba31d380')),
           items:[for(final v in MeshMotionGltf863.rates)DropdownMenuItem(value:v,child:Text('$v fps'))],

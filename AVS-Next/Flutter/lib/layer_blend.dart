@@ -22,7 +22,7 @@ Future<String?> showLayerBlend(BuildContext context, String initial) => showDial
     for (final item in layerBlendLabels.entries) SimpleDialogOption(
       onPressed: () => Navigator.pop(ctx, item.key),
       child: Row(children: [Icon(initial == item.key ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 18),
-        const SizedBox(width: 10), Expanded(child: Text(item.value))])),
+        const SizedBox(width: 10), Expanded(child: Text(avsText822(ctx,item.value)))])),
     SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child:  Text(avsMessage822(context,'gui.68f563da140e772e'))),
   ]),
 );

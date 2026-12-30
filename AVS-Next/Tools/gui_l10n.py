@@ -17,7 +17,7 @@ def generate(root,check=False,strict=False):
  if not isinstance(meta,dict) or 'ja' not in meta or 'en' not in meta or 'system' in meta:raise ValueError('Japanese and English metadata are mandatory')
  catalogs={}
  for code,info in meta.items():
-  if not re.fullmatch(r'[a-z]{2,3}',code) or not isinstance(info,str) or not info.strip():raise ValueError('invalid language: '+str(code))
+  if not re.fullmatch(r'[a-z]{2,3}(?:-[A-Z][a-z]{3})?',code) or not isinstance(info,str) or not info.strip():raise ValueError('invalid language: '+str(code))
   d=json_read(directory/(code+'.json'))
   if not isinstance(d,dict) or any(not isinstance(v,str) or not v.strip() for v in d.values()):raise ValueError('invalid translation: '+code)
   catalogs[code]=d

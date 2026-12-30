@@ -21,9 +21,19 @@ import 'raster_bindings.dart';
 import 'puppet_bindings.dart';
 import 'modeling_docks.dart' show ModelingBindings;
 
+/// Stable action destinations for cross-dock navigation. Legacy registry keys
+/// are mapped here only so existing saved workspaces retain their IDs.
+enum DockDestination {
+  captionPresets('caption_presets900'),
+  playView('プレイビュー');
+  const DockDestination(this.registryKey);
+  final String registryKey;
+}
+
 /// The common project-facing port for independent migrated dock widgets.
 /// No workspace name, dock layout, OS handle or private editing clock here.
 class DockServices extends InheritedWidget {
+  void openDestination(DockDestination destination)=>openDock?.call(destination.registryKey);
   DockServices({super.key,this.planMultiDigestCues920,this.previewMultiDigest920,this.applyMultiDigest920,this.previewMultiDigestCaptions921,this.applyMultiDigestCaptions921,this.previewMultiDigestChapters922,this.applyMultiDigestChapters922,this.checkDigestHeadings916,this.applyHighlightHeadings916,this.applyDigestNarrationHeadings916,this.checkDigestChapters915,this.applyDigestNarrationChapters915,this.applyHighlightCaptionBatchChapters915,this.draftDigestNarration914,this.prepareDigestNarration913,this.applyDigestNarration913,this.discardDigestNarration913,this.transcriptHighlightCaptionBatchPreview912,this.applyHighlightCaptionBatch912,this.transcriptHighlightBatchPreview911,this.transcriptHighlightExtractPreview910,this.transcriptHighlightPlan909,this.planInnerSilence906,this.planEdgeSilence905,this.applyEditBatch902,this.narrationFolder901,this.applyNarration901,this.caption900,this.deckPlan560,this.subtitlePlan827,this.jizuraDraft829,this.jizuraPlaced830=false,this.createInstrument,this.poolActions,this.openDock,this.speech,this.ai,this.registerReference,this.registerGenerated,this.registerGeneratedVideo443,this.registerGeneratedAudio470,this.registerGeneratedMusic463,this.acceptMedia,this.acceptVision,this.generateSpeech,this.raster,this.puppet,this.modeling,required this.registerExternalDock,required this.jobs,required this.transport,required this.transfers,required this.focus,required this.changeFolderFocus,required this.snapshot,required this.selectedAssetId,required this.busy,required this.selectAsset,required this.execute,required this.command,required this.select,required super.child}):focusGeneration=focus.generation,playing=transport.running,repeat=transport.repeat,meterSnapshot=transport.meters,mainInsertIdentity=transport.mainPreviewInsert,laneInsertIdentity=transport.lanePreviewInserts,busInsertIdentity=transport.busPreviewInserts,timelineInstrumentIdentity=transport.timelineInstruments;
   final Future<String> Function(List<String>)? draftDigestNarration914;
   final void Function(List<Json>,Json)? checkDigestChapters915;

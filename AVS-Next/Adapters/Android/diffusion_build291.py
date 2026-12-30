@@ -2,6 +2,7 @@
 Port of Foundation Get-AVS-GenerationPlatform / Build-AVS-AndroidGeneration-E11.
 Auto skips only missing prerequisites; a configured/started Vulkan build must pass.
 """
+from build_speed import cmake_jobs
 import contextlib, json, os, re, runpy, shutil, subprocess, string, sys
 from pathlib import Path
 CPU=runpy.run_path(str(Path(__file__).with_name('diffusion_build289.py')))
@@ -214,7 +215,7 @@ def prepare(ctx):
         if os.name=='nt':
             cache=(w/'out/CMakeCache.txt').read_text(encoding='utf8');expected=(w/'out').as_posix()
             if not any(line.casefold()==('CMAKE_CACHEFILE_DIR:INTERNAL='+expected).casefold() for line in cache.splitlines()):raise RuntimeError('Vulkan CMake lost short build path')
-        ctx.run(cmake,'--build',w/'out','--target','avs_diffusion_vulkan291','--parallel',str(min(4,os.cpu_count() or 1)),cwd=w)
+        ctx.run(cmake,'--build',w/'out','--target','avs_diffusion_vulkan291','--parallel',str(cmake_jobs(4)),cwd=w)
         data=(w/'out'/LIB).read_bytes();CPU['validate_elf'](data)
         symbols=subprocess.check_output([str(tools['nm']),'-D','--defined-only',str(w/'out'/LIB)],text=True,errors='replace')
         for symbol in ('avs_diffusion_e11_abi','avs_diffusion_graph_abi','avs_diffusion_e11_backend','avs_diffusion_job290_abi','avs_diffusion_job290','avs_diffusion_video444_290'):

@@ -1,4 +1,5 @@
 """Foundation Apple Metal/CPU diffusion framework, built before device signing."""
+from build_speed import cmake_jobs
 import hashlib, json, os, plistlib, shutil, subprocess, zipfile
 from pathlib import Path
 import ios_ditto as ditto
@@ -36,7 +37,7 @@ def prepare(ctx):
     bridge=ctx.source/'Flutter/assets/environment/diffusion';sdk=subprocess.check_output(['xcrun','--sdk','iphoneos','--show-sdk-path'],text=True).strip()
     if not sdk or not Path(sdk).is_dir():raise ValueError('iPhoneOS SDK unavailable')
     out=work/'out';ctx.run(cmake,'-S',work,'-B',out,'-G','Unix Makefiles','-DCMAKE_SYSTEM_NAME=iOS','-DCMAKE_OSX_SYSROOT='+sdk,'-DCMAKE_OSX_ARCHITECTURES=arm64','-DCMAKE_OSX_DEPLOYMENT_TARGET=16.0','-DCMAKE_BUILD_TYPE=Release','-DAVS_APPLE_METAL386=ON','-DAVS_SD_SOURCE='+src.as_posix(),'-DAVS_BRIDGE='+bridge.as_posix(),cwd=work)
-    ctx.run(cmake,'--build',out,'--target',NAME,'--parallel',str(min(4,os.cpu_count() or 1)),cwd=work)
+    ctx.run(cmake,'--build',out,'--target',NAME,'--parallel',str(cmake_jobs(4)),cwd=work)
     stage=work/'bundle';info={'CFBundleIdentifier':'org.articlevideo.diffusion','CFBundleName':NAME,'CFBundleExecutable':NAME,'CFBundlePackageType':'FMWK','CFBundleVersion':'290','CFBundleShortVersionString':'1.0','CFBundleSupportedPlatforms':['iPhoneOS'],'MinimumOSVersion':'16.0'}
     binary=legacy.framework(stage,NAME,out/NAME,info);licenses=binary.parent/'LICENSES.zip'
     with zipfile.ZipFile(licenses,'w',zipfile.ZIP_DEFLATED) as z:

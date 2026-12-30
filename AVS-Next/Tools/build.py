@@ -123,6 +123,11 @@ def build(target,mode):
         # Show the correct Manager route without resolving any wrong-host SDK.
         if route!='native':timers.run('Build readiness',lambda:readiness.admit(target,work,report))
         folder,spec,adapter=load_adapter(target)
+        play=(target=='android' and adapter.play_delivery().enabled())
+        if play:
+            adapter.play_delivery().package_id()
+            adapter.play_delivery().bundletool_jar()
+            if mode!='build':raise ValueError('Play delivery is a build-only Android AAB route')
         def report_stop(code,exc):
             # Preserve the concrete tool error, but never leave an earlier
             # misleading READY receipt when a selected dependency fails.
@@ -141,7 +146,9 @@ def build(target,mode):
             report_stop('core-toolchain',exc)
             raise
         shutil.copytree(ROOT/'Core',core)
-        shutil.copytree(ROOT/'Tests',work/'Tests')
+        # Flutter gates read ../Tests regardless of the Rust cache hit/miss.
+        # Stage once before either worker: standalone Cargo can reuse this tree.
+        timers.run('Shared test fixture staging',lambda:speed.stage_test_fixtures(ROOT,work))
         os.environ['CARGO_TARGET_DIR']=str(core/'target')
         ctx=SimpleNamespace(source=ROOT,work=work,core=core,app=app,target=target,flutter=flutter,cargo=cargo,rustup=rustup,run=run,executable=executable)
         jobs=speed.budget()
@@ -210,10 +217,16 @@ def build(target,mode):
             from distribution_package import create
             release=json.loads((ROOT/'NEXT-RELEASE.json').read_text(encoding='utf8'))
             distribution=work/'Distribution'
-            packed=timers.run('Distribution packaging',lambda:create(target,artifact,distribution,release['version'],unsigned_ios_development=(target=='ios' and os.environ.get('AVS_NEXT_UNSIGNED_IPA')=='1')))
+            if play:
+                from play_candidate_receipt import publish_local_bundle
+                packed=timers.run('Play bundle local packaging',lambda:publish_local_bundle(artifact,distribution,release['version']))
+            else:
+                packed=timers.run('Distribution packaging',lambda:create(target,artifact,distribution,release['version'],unsigned_ios_development=(target=='ios' and os.environ.get('AVS_NEXT_UNSIGNED_IPA')=='1')))
             if 'path' in packed:
                 packed['path']=str((distribution/packed['path']).relative_to(work))
-            record['distribution']=packed
+            # The installed Manager's normal distribution receipt is APK-only.
+            record['playBundle' if play else 'distribution']=packed
+            if play:print('[PLAY LOCAL CANDIDATE]',distribution/Path(packed['path']).name,flush=True)
             print('[DISTRIBUTION]',packed['format'],packed['status'],
                   packed.get('path',packed.get('reason','')),flush=True)
         (work/'candidate.json').write_text(json.dumps(record,indent=2),encoding='utf8')

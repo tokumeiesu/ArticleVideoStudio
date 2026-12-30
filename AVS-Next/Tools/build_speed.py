@@ -24,6 +24,10 @@ class CacheError(RuntimeError):
     pass
 
 
+class CacheBusy(CacheError):
+    """An active cache writer still owns the OS lock."""
+
+
 def info(message):
     print(message, flush=True)
 
@@ -105,7 +109,7 @@ def lock(path, seconds=900):
                 break
             except OSError as e:
                 if time.monotonic() >= deadline:
-                    raise CacheError("Build cache is busy; retry after the other build") from e
+                    raise CacheBusy("Build cache is busy; retry after the other build") from e
                 time.sleep(.1)
         try:
             yield
@@ -210,6 +214,23 @@ def projected(source):
     return result
 
 
+def stage_test_fixtures(source, work):
+    """Materialize and verify manifest-listed test inputs in the private work area."""
+    files={n:h for n,h in projected(source).items() if n.startswith("Tests/")}
+    target=work/"Tests"
+    target.mkdir()
+    for name,expected in files.items():
+        origin=source/name
+        if linked(origin) or not origin.is_file() or not origin.resolve().is_relative_to((source/"Tests").resolve()):
+            raise CacheError("Missing or unsafe test input: "+name)
+        destination=work/name
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(origin,destination)
+        if digest(destination)!=expected:
+            raise CacheError("Test input differs from manifest: "+name)
+    return target
+
+
 def check_projection(root, files, *, local_generated=False):
     on_disk = set()
     for top in ("Core","Tests"):
@@ -273,7 +294,8 @@ def rust_identity(cargo, rustc, target, env):
             or k.upper().startswith(sensitive_prefixes)}
     for k in ("CARGO_TARGET_DIR","CARGO_BUILD_JOBS","CARGO_NET_OFFLINE",
               "AVS_NEXT_BUILD_CACHE","AVS_NEXT_BUILD_SERIAL","AVS_NEXT_BUILD_JOBS",
-              "AVS_NEXT_DEPS_OFFLINE","AVS_NEXT_REFRESH_DEPENDENCIES"):
+              "AVS_NEXT_DEPS_OFFLINE","AVS_NEXT_REFRESH_DEPENDENCIES",
+              "AVS_NEXT_OS_PARALLEL_LANE"):
         keys.pop(k,None)
     configs = {}
     for root in (Path(env.get("CARGO_HOME",Path.home()/".cargo")),):
@@ -289,7 +311,12 @@ def rust_identity(cargo, rustc, target, env):
         if f:
             stat = Path(f).stat()
             commands[name] = [str(Path(f).resolve()),stat.st_size,stat.st_mtime_ns]
-    key = stable([FORMAT, platform.system(), platform.machine(),target,str(cargo), str(rustc),
+    # This routine only builds the desktop host ABI. On Windows the Android
+    # pipeline runs the same host workspace tests and host release library as
+    # the Windows pipeline; its NDK cross-build has a separate cache path.
+    # Preserve the original Windows key for identical compiler/config/env.
+    host_scope = "windows" if platform.system() == "Windows" and target == "android" else target
+    key = stable([FORMAT, platform.system(), platform.machine(),host_scope,str(cargo), str(rustc),
                   rust,cargo_v,configs,keys,commands])[:24]
     return key, host[1]
 
@@ -402,9 +429,18 @@ def host_rust(source, work, cargo, rustc, target, cache, jobs, gate, notes, *,
             if checksum != digest(dest) or checksum != digest(p):
                 raise CacheError("Host library copied inconsistently")
         return True
+    def compile_isolated():
+        fixtures = work/"Tests"
+        if not fixtures.exists():
+            # Native smoke uses the verified source directly. The private
+            # Cargo workspace needs its own sibling fixtures only on this
+            # route; cached Cargo uses its own fingerprinted snapshot.
+            check_projection(source, expected)
+            shutil.copytree(source/"Tests", fixtures)
+        return compile_at(work/"Core", work/"Core/target")
     if cache is None:
         notes["rustCache"] = "disabled"
-        return compile_at(work/"Core", work/"Core/target")
+        return compile_isolated()
     entered = False
     try:
         key, host = identity(cargo,rustc,target,env)
@@ -413,7 +449,10 @@ def host_rust(source, work, cargo, rustc, target, cache, jobs, gate, notes, *,
         if any(linked(p) for p in (area,area.parent,area/"target",area/"src")):
             raise CacheError("Linked Rust cache")
         wait = time.monotonic()
-        with lock(area/"hold"):
+        shared_host = platform.system() == "Windows" and target in ("windows", "android")
+        # Heavy cold Windows host compilation can exceed 55 minutes. Bound
+        # waiting to two hours; never double-build a valid shared workspace.
+        with lock(area/"hold", seconds=7200 if shared_host else 900):
             notes["rustCacheWaitSeconds"] = round(time.monotonic()-wait,3)
             snapshots=area/"src"
             snapshots.mkdir(exist_ok=True)
@@ -431,11 +470,15 @@ def host_rust(source, work, cargo, rustc, target, cache, jobs, gate, notes, *,
             check_projection(cached,expected,local_generated=True)
             return result
     except (OSError,CacheError,ValueError,subprocess.SubprocessError) as error:
+        if isinstance(error,CacheBusy) and platform.system() == "Windows" and target in ("windows","android"):
+            notes["rustCache"] = "shared cache busy"
+            notes["rustCacheWaitSeconds"] = round(time.monotonic()-wait,3)
+            return gate("Rust shared host cache lock",lambda: (_ for _ in ()).throw(error))
         if entered:
             return gate("Rust cache integrity",lambda: (_ for _ in ()).throw(error))
         notes["rustCache"] = "isolated fallback"
         info("[WARN] Rust cache unusable; isolated build: "+str(error))
-        return compile_at(work/"Core",work/"Core/target")
+        return compile_isolated()
 
 
 def flutter_fingerprint(flutter):
@@ -497,3 +540,14 @@ def flutter_pub(flutter, app, target, cache, run, notes, *, environ=None, finger
             atomic_bytes(proof,(digest(saved)+"\n").encode("ascii"))
             notes["pubLock"]="cold resolution" if not refresh else "refreshed resolution"
 
+
+def cmake_jobs(limit, *, environ=None, cpus=None):
+    """Honor the Manager's lane concurrency bound, even with --parallel."""
+    env=os.environ if environ is None else environ
+    host=os.cpu_count() if cpus is None else cpus
+    jobs=max(1,min(limit,host or 1))
+    for name in ('CMAKE_BUILD_PARALLEL_LEVEL','AVS_NEXT_BUILD_JOBS'):
+        value=env.get(name,'').strip()
+        if re.fullmatch(r'[0-9]{1,2}',value) and int(value)>0:
+            jobs=min(jobs,int(value))
+    return jobs

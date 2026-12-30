@@ -1,0 +1,44 @@
+{
+  "android": {
+    "archiveSha256": "a319d0c2c32cc7ca7f6b69c3c902a0bebb0082b21fa023fd975af26172b3f6d2",
+    "download": "https://github.com/alnitak/flutter_soloud_prebuilds/releases/download/v1.1.1/xiph-android.tar.gz",
+    "packagedFiles": {
+      "lib/arm64-v8a/libFLAC.so": "ae25976c62fbb7b3c3a91a648a793144fcdc609d9dd16e46d76d974190590c2c",
+      "lib/arm64-v8a/libogg.so": "29ac162e756d74bfb15a722c66a1d7066deda666c9153c02623a5a37cd1c9aae",
+      "lib/arm64-v8a/libopus.so": "80edc642dd5efa1440a712445e746821fe42a0658401ef8a431174ffb362f32c",
+      "lib/arm64-v8a/libvorbis.so": "15541769e68f8f08becd8db47a3587f9daf01e9b9743258a0e209a5e9e2a5870",
+      "lib/arm64-v8a/libvorbisenc.so": "c973793e91e10f218928046f3dec78da5acdcac0df63d90301f3d1913fbb2915",
+      "lib/arm64-v8a/libvorbisfile.so": "8f98d2d64e47c7c6fb4d701199e639e8561014edf3838895633f9228c508cde2",
+      "lib/x86_64/libFLAC.so": "a772e7cf2eeadeb616d4ab0127386aa157a757fd53bb201256c0c7b91fabc4b5",
+      "lib/x86_64/libogg.so": "2d8fb1e8e99474072b8c8070a7cf5c63ab86592130050002944840e04e0dd053",
+      "lib/x86_64/libopus.so": "cf608c3cf92f52e1c13ffea7ad460c2bd40a5f6a9ccce56306924fa363ea558a",
+      "lib/x86_64/libvorbis.so": "387d9a8ea603f9cfd5667d3fb475f70f0fcda6f327858cd36b04b1069bf2cc2d",
+      "lib/x86_64/libvorbisenc.so": "4e6958192dd47c045a0fa6cd4f06b4aa687c7bd7f228f60de487de085e44725f",
+      "lib/x86_64/libvorbisfile.so": "7e98634f886d3f1825806599b072204dfe36acb16d2cda64bb47192b539e480e"
+    }
+  },
+  "linux": {
+    "archiveSha256": "ad733c5d30840ea431b41678da2d571d6a43b204371dee4edb15efb82cb6ba11",
+    "download": "https://github.com/alnitak/flutter_soloud_prebuilds/releases/download/v1.1.1/xiph-linux-x64.tar.gz",
+    "packagedFiles": {
+      "libFLAC.so.14": "256b6c5d8f5b490185939315224be3d05420b2f14b9930777bab1b0f4d1885fb",
+      "libogg.so.0": "2aca652d7b30d47aca5f883c36889dfdc88a84b8f097a4b6cdfe7b595a6cd8f0",
+      "libopus.so.0": "e05565e65b6efa5fa04f77454ac14439e464f3ec609e9ffd5079537f2b4726b2",
+      "libvorbis.so.0.4.9": "5e9236946757916249d569ba2515fc99bb0d1f907b2935879d4262883ab8ed25",
+      "libvorbisenc.so.2.0.12": "94414c5b697a4899833a1a50a6e913c67d864e799b0cfb5436c133718e389eb0",
+      "libvorbisfile.so.3.3.8": "ec96a20309f46a6471711db7486c1a9bcd5e3d563f1bd767d7b72f20f0d836d5"
+    }
+  },
+  "windows": {
+    "archiveSha256": "6ea654145f2d50fd2e4d84c1b199166c2314b96c434f446807a31126b5123e08",
+    "download": "https://github.com/alnitak/flutter_soloud_prebuilds/releases/download/v1.1.1/xiph-windows-x64.zip",
+    "packagedFiles": {
+      "FLAC.dll": "8400e63c1566b784846d5c33bba26cc868542c2a26b07d8f2e3fc5ddc56fb581",
+      "ogg.dll": "fe336fd60f1ad0bae7856e1d1f1e3942d8bbb93c4bc95f738b91a4c49ba773af",
+      "opus.dll": "a4fae5400fb461a32977240f102fbe855d3f911886da36501cd8ce516b7fcff8",
+      "vorbis.dll": "faa74a35bf8c0daf05f9cbddc93b5a269b273142579722ee2a74c1107e7f7dd4",
+      "vorbisenc.dll": "0340b89b07481448622997bc85ed464c4632a284864a16d5025597a7ad449ee8",
+      "vorbisfile.dll": "25f86f50b39f1162d9b2020289e2091984428f77fdcd87bb431819954c0a8f38"
+    }
+  }
+}
