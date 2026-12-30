@@ -2,6 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'avs_gui_l10n.g.dart';
 
+Locale parseAvsLocale822(String code){
+ final parts=code.split('-');
+ if(parts.length==2)return Locale.fromSubtags(languageCode:parts[0],scriptCode:parts[1]);
+ return Locale(code);
+}
+String avsLocaleKey822(Locale locale){
+ final script=locale.scriptCode;
+ if(script!=null&&script.isNotEmpty)return '${locale.languageCode}-$script';
+ return locale.languageCode;
+}
+
 /// Choices come from the shared catalog, not from individual docks.
 class AvsLanguage822 {
  const AvsLanguage822._(this.id,this.locale,this.displayName);
@@ -9,9 +20,13 @@ class AvsLanguage822 {
  final String id;
  final Locale? locale;
  final String displayName;
+ static const _preferredOrder=['ja','en','zh','zh-Hant','ko','es','fr','de','pt','it','ru'];
  static final values=<AvsLanguage822>[system,
-   for(final code in ['ja','en',...avsLocaleNames.keys.where((id)=>id!='ja'&&id!='en')])
-     AvsLanguage822._(code,Locale(code),avsLocaleNames[code]!)];
+   for(final code in [
+     ..._preferredOrder.where(avsLocaleNames.containsKey),
+     ...avsLocaleNames.keys.where((id)=>!_preferredOrder.contains(id)),
+   ])
+     AvsLanguage822._(code,parseAvsLocale822(code),avsLocaleNames[code]!)];
  static AvsLanguage822 get japanese=>parse('ja');
  static AvsLanguage822 get english=>parse('en');
  static AvsLanguage822 parse(Object? raw)=>values.firstWhere((v)=>v.id==raw,orElse:()=>system);
@@ -19,8 +34,26 @@ class AvsLanguage822 {
 
 final avsLocales822=AvsLanguage822.values.map((choice)=>choice.locale).whereType<Locale>().toList(growable:false);
 Locale resolveAvsLocale822(List<Locale>? locales,Iterable<Locale> supported){
+ const hantRegions={'TW','HK','MO'};
  for(final requested in locales??const <Locale>[]){
-  for(final local in supported){if(requested.languageCode==local.languageCode)return local;}
+  final script=requested.scriptCode;
+  if(script!=null&&script.isNotEmpty){
+   for(final local in supported){
+    if(requested.languageCode==local.languageCode&&script==local.scriptCode)return local;
+   }
+  }
+  if(requested.languageCode=='zh'&&(script==null||script.isEmpty)){
+   final wantHant=hantRegions.contains(requested.countryCode?.toUpperCase());
+   for(final local in supported){
+    if(local.languageCode=='zh'&&(wantHant?local.scriptCode=='Hant':local.scriptCode==null))return local;
+   }
+  }
+  for(final local in supported){
+   if(requested.languageCode==local.languageCode&&local.scriptCode==null)return local;
+  }
+  for(final local in supported){
+   if(requested.languageCode==local.languageCode)return local;
+  }
  }
  return const Locale('ja');
 }
@@ -33,7 +66,8 @@ class AvsUi822 {
 
  static final _placeholder=RegExp(r'\{([A-Za-z][A-Za-z0-9_]*)\}');
  String message(String id,[Map<String,Object?> arguments=const {}]){
-  final text=avsGuiMessages[locale.languageCode]?[id]??avsGuiMessages['ja']?[id];
+  final key=avsLocaleKey822(locale);
+  final text=avsGuiMessages[key]?[id]??avsGuiMessages[locale.languageCode]?[id]??avsGuiMessages['ja']?[id];
   if(text==null)throw ArgumentError.value(id,'id','Unknown GUI message');
   final expected={for(final match in _placeholder.allMatches(text))match.group(1)!};
   if(expected.length!=arguments.length||!expected.every(arguments.containsKey)){
@@ -46,17 +80,18 @@ class AvsUi822 {
  String text(String japanese,[String? english]){
   final variant=english==null?null:avsLegacyGuiAliases['$japanese\u0000$english'];
   final id=variant??avsLegacyGuiAliases[japanese];
+  final key=avsLocaleKey822(locale);
   if(id!=null){
-   if(english!=null&&locale.languageCode=='en'&&variant==null)return english;
+   if(english!=null&&key=='en'&&variant==null)return english;
    return message(id);
   }
-  return locale.languageCode=='en'?(english??japanese):japanese;
+  return key=='en'?(english??japanese):japanese;
  }
 }
 
 class _AvsUiDelegate822 extends LocalizationsDelegate<AvsUi822> {
  const _AvsUiDelegate822();
- @override bool isSupported(Locale locale)=>avsLocaleNames.containsKey(locale.languageCode);
+ @override bool isSupported(Locale locale)=>avsLocaleNames.containsKey(avsLocaleKey822(locale))||avsLocaleNames.containsKey(locale.languageCode);
  @override Future<AvsUi822> load(Locale locale)=>SynchronousFuture(AvsUi822(locale));
  @override bool shouldReload(_AvsUiDelegate822 old)=>false;
 }

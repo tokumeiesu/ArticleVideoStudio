@@ -83,7 +83,7 @@ int dockTabCapacity(double width,int count){
 class _DockTitles extends InheritedWidget {
   const _DockTitles({required this.titles,required super.child});
   final Map<String,String> titles;
-  static String label(BuildContext context,String id)=>dockDisplayName(id,context.dependOnInheritedWidgetOfExactType<_DockTitles>()?.titles??const {});
+  static String label(BuildContext context,String id)=>dockDisplayTitle822(context,id,context.dependOnInheritedWidgetOfExactType<_DockTitles>()?.titles??const {});
   @override bool updateShouldNotify(_DockTitles old)=>true;
 }
 

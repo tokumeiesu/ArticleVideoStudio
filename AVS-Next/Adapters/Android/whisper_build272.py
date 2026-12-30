@@ -1,6 +1,7 @@
 """Avalonia E10d fixed source + NDK CMake route. Fresh verified Git checkout.
 Only signed APK includes executable code; models are separate data files.
 """
+from build_speed import cmake_jobs
 import os, shutil, subprocess, hashlib, json, re, runpy
 from pathlib import Path
 COMMIT='2eeeba56e9edd762b4b38467bab96c2517163158'
@@ -29,7 +30,7 @@ def prepare(ctx):
     shutil.copy2(ctx.source/'Core/native_whisper/AvsWhisperJob272.cpp',work/'AvsWhisperJob272.cpp')
     shutil.copy2(base/'WhisperE10d.cmake.txt',work/'CMakeLists.txt')
     out=work/'out';ctx.run(cmake,'-S',work,'-B',out,'-G','Ninja','-DCMAKE_MAKE_PROGRAM='+ninja.as_posix(),'-DCMAKE_TOOLCHAIN_FILE='+toolchain.as_posix(),'-DANDROID_ABI=arm64-v8a','-DANDROID_PLATFORM=android-26','-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release','-DAVS_WHISPER_SOURCE='+src.as_posix(),cwd=work)
-    ctx.run(cmake,'--build',out,'--target','avs_whisper_e10d','--parallel',str(min(6,os.cpu_count() or 1)),cwd=work)
+    ctx.run(cmake,'--build',out,'--target','avs_whisper_e10d','--parallel',str(cmake_jobs(6)),cwd=work)
     binary=out/LIB
     if not binary.is_file():raise RuntimeError('Whisper native library missing')
     with binary.open('rb') as f:h=f.read(20)
@@ -73,7 +74,7 @@ def prepare_gpu(ctx):
         os.environ['PATH']=os.pathsep.join([str(ninja.parent),str(tools['shader'].parent),os.environ.get('PATH','')])
         args=[cmake,'-S',work,'-B',out,'-G','Ninja','-DCMAKE_MAKE_PROGRAM='+ninja.as_posix(),'-DCMAKE_TOOLCHAIN_FILE='+tc.as_posix(),'-DANDROID_ABI=arm64-v8a','-DANDROID_PLATFORM=android-29','-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release','-DAVS_WHISPER_SOURCE='+(work/'source').as_posix(),'-DVulkan_GLSLC_EXECUTABLE='+tools['shader'].as_posix(),'-DVulkan_LIBRARY='+tools['loader'].as_posix(),'-DVulkan_INCLUDE_DIR='+tools['headers'].as_posix()]
         if tools['spirv']:args.append('-DSPIRV-Headers_DIR='+tools['spirv'].as_posix())
-        ctx.run(*args,cwd=work);ctx.run(cmake,'--build',out,'--target','avs_whisper_vulkan530','--parallel',str(min(4,os.cpu_count() or 1)),cwd=work)
+        ctx.run(*args,cwd=work);ctx.run(cmake,'--build',out,'--target','avs_whisper_vulkan530','--parallel',str(cmake_jobs(4)),cwd=work)
         candidate=out/GPU_LIB;data=candidate.read_bytes();v['CPU']['validate_elf'](data)
         symbols=subprocess.check_output([str(tools['nm']),'-D','--defined-only',str(candidate)],text=True)
         for symbol in ('avs_whisper_job272_abi','avs_whisper_gpu530_abi','avs_whisper_gpu530','avs_whisper_gpu797'):

@@ -34,6 +34,8 @@ SubtitleStyle827 _storedStyle900(Object? key) => SubtitleStyle827.restore(key);
 
 bool _canCommit900(DockServices s) => s.writable&&!s.playing&&s.ai?.busy!=true;
 
+const captionOpenPresetsKey900=ValueKey<String>('caption-900-open-presets');
+
 class CaptionCreateDock900 extends StatefulWidget {
   const CaptionCreateDock900({super.key,this.create=createCaption900,this.restyle=restyleCaption900});
   final CaptionCreateAction900 create;
@@ -136,7 +138,7 @@ class _CaptionCreateState900 extends State<CaptionCreateDock900> {
         Wrap(spacing:2,children:[
           for(final (tag,label,icon) in [('b','太字',Icons.format_bold),('i','斜体',Icons.format_italic),
             ('u','下線',Icons.format_underlined),('s','取り消し線',Icons.format_strikethrough)])
-            IconButton(tooltip:label,icon:Icon(icon),visualDensity:VisualDensity.compact,onPressed:committing?null:(){
+            IconButton(tooltip:avsText822(context,label),icon:Icon(icon),visualDensity:VisualDensity.compact,onPressed:committing?null:(){
               final next=captionFormatSelection945(text.value,tag);
               if(next==text.value)return;
               text.value=next;d.setText(next.text);_textFocus945.requestFocus();
@@ -166,8 +168,8 @@ class _CaptionCreateState900 extends State<CaptionCreateDock900> {
         ]),
         if(services.openDock!=null)
           Align(alignment:Alignment.centerLeft,child:TextButton.icon(
-            key:const ValueKey('caption-900-open-presets'),
-            onPressed:()=>services.openDock!('caption_presets900'),
+            key:captionOpenPresetsKey900,
+            onPressed:()=>services.openDestination(DockDestination.captionPresets),
             icon:const Icon(Icons.style_outlined),label:Text(avsMessage822(context,'gui.59d0fa11816e0119')))),
         const SizedBox(height:8),
         Wrap(spacing:8,runSpacing:6,children:[
@@ -190,7 +192,7 @@ class _CaptionCreateState900 extends State<CaptionCreateDock900> {
         for(final cue in rootCaptions942(services).where((c)=>c.id==picked?['id']))...[
           Wrap(children:[
             if(services.openDock!=null)TextButton.icon(onPressed:committing||services.playing?null:(){
-              services.transport.seek(cue.start);services.select(cue.id,false);services.openDock!('プレイビュー');
+              services.transport.seek(cue.start);services.select(cue.id,false);services.openDestination(DockDestination.playView);
               if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content:Text(avsMessage822(context,'gui.261aed7bd7553125'))));
             },icon:const Icon(Icons.open_with),label:Text(avsMessage822(context,'gui.ee473fa34e5efc6c'))),

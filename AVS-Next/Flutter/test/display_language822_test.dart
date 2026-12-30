@@ -11,13 +11,25 @@ import 'package:avs_next/production_jobs.dart';
 
 void main(){
  test('device locales choose supported preferences and safely fall back to Japanese',(){
-  expect(resolveAvsLocale822([const Locale('fr'),const Locale('en','GB')],avsLocales822),const Locale('en'));
-  expect(resolveAvsLocale822([const Locale('fr')],avsLocales822),const Locale('ja'));
+  expect(resolveAvsLocale822([const Locale('el'),const Locale('en','GB')],avsLocales822),const Locale('en'));
+  expect(resolveAvsLocale822([const Locale('el')],avsLocales822),const Locale('ja'));
   expect(AvsLanguage822.parse('bogus'),AvsLanguage822.system);
   expect(AvsLanguage822.parse('ja'),AvsLanguage822.japanese);
+  expect(resolveAvsLocale822([const Locale('zh','TW')],avsLocales822),const Locale.fromSubtags(languageCode:'zh',scriptCode:'Hant'));
+  expect(resolveAvsLocale822([const Locale('zh','HK')],avsLocales822),const Locale.fromSubtags(languageCode:'zh',scriptCode:'Hant'));
+  expect(resolveAvsLocale822([const Locale.fromSubtags(languageCode:'zh',scriptCode:'Hant')],avsLocales822),const Locale.fromSubtags(languageCode:'zh',scriptCode:'Hant'));
+  expect(resolveAvsLocale822([const Locale('zh','CN')],avsLocales822),const Locale('zh'));
+  expect(resolveAvsLocale822([const Locale('zh')],avsLocales822),const Locale('zh'));
+  expect(resolveAvsLocale822([const Locale('fr','FR')],avsLocales822),const Locale('fr'));
+  expect(resolveAvsLocale822([const Locale('pt','BR')],avsLocales822),const Locale('pt'));
+  expect(resolveAvsLocale822([const Locale('ko','KR')],avsLocales822),const Locale('ko'));
+  expect(resolveAvsLocale822([const Locale('es','MX')],avsLocales822),const Locale('es'));
+  expect(resolveAvsLocale822([const Locale('de','DE')],avsLocales822),const Locale('de'));
+  expect(resolveAvsLocale822([const Locale('it','IT')],avsLocales822),const Locale('it'));
+  expect(resolveAvsLocale822([const Locale('ru','RU')],avsLocales822),const Locale('ru'));
  });
  testWidgets('settings change live, translate the workspace and persist across app restart',(tester)async{
-  tester.binding.platformDispatcher.localesTestValue=[const Locale('fr','FR')];
+  tester.binding.platformDispatcher.localesTestValue=[const Locale('el','GR')];
   addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
   final root=Directory.systemTemp.createTempSync('avs-appearance822-');
   addTearDown((){try{root.deleteSync(recursive:true);}on FileSystemException{ /* Windows may still be closing the final test preference handle. */ }});

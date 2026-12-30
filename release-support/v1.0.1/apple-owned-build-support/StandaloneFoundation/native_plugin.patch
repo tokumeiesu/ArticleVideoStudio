@@ -1,0 +1,12 @@
+--- a/AppleNext/native_plugin.py
++++ b/AppleNext/native_plugin.py
+@@ -126,7 +126,8 @@
+     data=json.loads(path.read_text(encoding='utf8'))
+     if data.get('status')!='PASS' or data.get('scope')!='sdk-and-arm64-link-probe':
+         raise ValueError('Expected a successful SDK probe from this build')
+-    bridge,_=sdk_probe.foundation()
++    from standalone_foundation import IPhoneSDK
++    bridge=IPhoneSDK
+     bundle=Path(data['darwin_sdk']['path']).resolve(strict=True)
+     if engine.sha(bundle/bridge.SDK_REL)!=data['darwin_sdk']['settings_sha256']:
+         raise ValueError('Darwin SDK settings changed after link probe')

@@ -1,0 +1,29 @@
+{
+  "WebView2Loader": {
+    "binary": "WebView2Loader.dll",
+    "notices": [
+      "WebView2Loader-LICENSE.txt",
+      "WebView2Loader-NOTICE.txt"
+    ],
+    "packageMembers": [
+      "build/native/x64/WebView2Loader.dll",
+      "runtimes/win-x64/native/WebView2Loader.dll"
+    ],
+    "sha256": "8427b1fc58ec707813e5c0a51eb5d69397bb333250a7b891be4d3b123f1e0f1c",
+    "version": "1.0.3650.58"
+  },
+  "Xiph": {
+    "distribution": "Windows/Linux through flutter_soloud 5.5.2",
+    "notes": "Revisions are pinned by the upstream Windows and Linux build scripts. Windows uses the plugin prebuild payload. Exact prebuild source archive receipt is separate.",
+    "notices": [
+      "Xiph-flac-9547dbc2ddfca06a70ea937dbb605bbe78ea5f90-COPYING.Xiph.txt",
+      "Xiph-ogg-db5c7a49ce7ebda47b15b78471e78fb7f2483e22-COPYING.txt",
+      "Xiph-opus-c79a9bd1dd2898cd57bb793e037d58c937555c2c-COPYING.txt",
+      "Xiph-vorbis-84c023699cdf023a32fa4ded32019f194afcdad0-COPYING.txt"
+    ]
+  },
+  "standaloneFoundation": {
+    "authority": "Owner-original Apple support only, Apache-2.0",
+    "test": "1011 real build SDK receipt validated; wrong receipt digest rejected; private AppleKit modules not imported. This is an independent subsequent path, not claimed as the original build implementation."
+  }
+}

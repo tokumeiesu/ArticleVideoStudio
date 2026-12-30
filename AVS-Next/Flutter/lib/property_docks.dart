@@ -39,7 +39,7 @@ class PropertiesDock extends StatelessWidget {
         Text(avsFormat822(context,'format.bc82e2b0f3f6ed18',{'v1': (((localPose(s, n)['opacity'] as num) * 100).toStringAsFixed(1)).toString()})),
       ]))),
       if(selected.length==1&&placementAsset(s,selected.single)?['kind']=='puppet')ListTile(
-        title: Text(avsMessage822(context,'gui.487fd35f7d711555')),subtitle:Text(PuppetAnimationChoice648.label(PuppetAnimationChoice648.choice(selected.single))),
+        title: Text(avsMessage822(context,'gui.487fd35f7d711555')),subtitle:Text(avsText822(context,PuppetAnimationChoice648.label(PuppetAnimationChoice648.choice(selected.single)))),
         trailing:const Icon(Icons.edit),enabled:s.writable&&!s.playing&&s.transfers.editable(selected.single['id'] as String),
         onTap:!s.writable||s.playing||!s.transfers.editable(selected.single['id'] as String)?null:()async{
           final n=selected.single,id=n['id'] as String,rev=s.snapshot['revision'],path=placementAsset(s,n)!['path'] as String;
@@ -84,7 +84,7 @@ class PoseDock extends StatelessWidget {
           void write(double v){if(animated){if(canKey)s.command({'op':'set_transform_channel','id':id,'tick':at,'channel':key,'value':v,'expected_revision':rev,'expected_tick':at,'expected_selected':id});}else{s.command({'op':'set_transform','id':id,'transform':{...base,key:v},'expected_revision':rev,'expected_tick':at,'expected_selected':id});}}
           return Row(children:[Expanded(child:_PoseNumber(key:ValueKey((id,rev,at,key)),label:f.$2,value:value,min:f.$3,max:f.$4,enabled:enabled&&(!animated||canKey),onSubmit:write)),if(!folder)IconButton(tooltip:hasKey?avsMessage822(context,'gui.b3fbdc9752973735'):avsMessage822(context,'gui.c75aa8124ab5c572'),onPressed:!canKey?null:()=>s.command({'op':hasKey?'delete_transform_channel':'set_transform_channel','id':id,'tick':at,'channel':key,if(!hasKey)'value':value,'expected_revision':rev,'expected_tick':at,'expected_selected':id}),icon:Icon(hasKey?Icons.diamond:Icons.diamond_outlined,size:18))]);
         }),
-      if(supported&&!folder)ListTile(dense:true,title: Text(avsMessage822(context,'gui.36d70119b58da6e5')),subtitle:Text(layerBlendLabels[layerBlendKey(base['blend'])]!),onTap:!enabled?null:()async{final blend=await showLayerBlend(context,layerBlendKey(base['blend']));if(context.mounted&&blend!=null)s.command({'op':'set_transform','id':id,'transform':{...base,'blend':blend},'expected_revision':rev,'expected_tick':at,'expected_selected':id});}),
+      if(supported&&!folder)ListTile(dense:true,title: Text(avsMessage822(context,'gui.36d70119b58da6e5')),subtitle:Text(avsText822(context,layerBlendLabels[layerBlendKey(base['blend'])]!)),onTap:!enabled?null:()async{final blend=await showLayerBlend(context,layerBlendKey(base['blend']));if(context.mounted&&blend!=null)s.command({'op':'set_transform','id':id,'transform':{...base,'blend':blend},'expected_revision':rev,'expected_tick':at,'expected_selected':id});}),
     ]);
   }
 }
@@ -98,5 +98,5 @@ class _PoseNumberState extends State<_PoseNumber>{
   bool invalid=false;
   @override void dispose(){controller.dispose();super.dispose();}
   void submit(String text){final n=double.tryParse(text);if(n==null||!n.isFinite||n<widget.min||n>widget.max){setState(()=>invalid=true);return;}setState(()=>invalid=false);widget.onSubmit(n);}
-  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:3),child:TextField(controller:controller,enabled:widget.enabled,keyboardType:const TextInputType.numberWithOptions(signed:true,decimal:true),textInputAction:TextInputAction.done,onSubmitted:submit,decoration:InputDecoration(labelText:widget.label,filled:true,border:InputBorder.none,errorText:invalid?'${widget.min} ～ ${widget.max}':null)));
+  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:3),child:TextField(controller:controller,enabled:widget.enabled,keyboardType:const TextInputType.numberWithOptions(signed:true,decimal:true),textInputAction:TextInputAction.done,onSubmitted:submit,decoration:InputDecoration(labelText:avsText822(context,widget.label),filled:true,border:InputBorder.none,errorText:invalid?'${widget.min} ～ ${widget.max}':null)));
 }

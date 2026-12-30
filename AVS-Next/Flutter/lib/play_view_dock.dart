@@ -61,7 +61,7 @@ class _PlayViewDockState extends State<PlayViewDock>{
   void fit()=>setState((){zoom=1;pan=Offset.zero;});
   Offset boundPan(Offset value,Size viewport)=>Offset(value.dx.clamp(-viewport.width*zoom,viewport.width*zoom).toDouble(),value.dy.clamp(-viewport.height*zoom,viewport.height*zoom).toDouble());
   void changeZoom(double value,Offset pivot,Size viewport){final next=value.clamp(.25,8.0).toDouble();setState((){final p=zoomPreviewPan(pan,pivot,viewport,zoom,next);zoom=next;pan=boundPan(p,viewport);});}
-  Widget tool(IconData icon,String tip,VoidCallback? action,{bool selected=false})=>IconButton(tooltip:tip,onPressed:action,isSelected:selected,icon:Icon(icon),padding:EdgeInsets.zero,visualDensity:VisualDensity.compact);
+  Widget tool(IconData icon,String tip,VoidCallback? action,{bool selected=false})=>IconButton(tooltip:avsText822(context,tip),onPressed:action,isSelected:selected,icon:Icon(icon),padding:EdgeInsets.zero,visualDensity:VisualDensity.compact);
   Widget toolbar(BuildContext context){
     final s=DockServices.of(context),controls=s.raster?.controls;
     Widget buildControls(){

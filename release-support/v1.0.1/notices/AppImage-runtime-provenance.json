@@ -1,0 +1,20 @@
+{
+  "upstreamBuild": "https://github.com/AppImage/type2-runtime/actions/runs/39320578745",
+  "upstreamArchive": "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64",
+  "upstreamAssetID": 657374641,
+  "upstreamSha256": "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46",
+  "commit": "fedfad51acc2860b2916a1eef32ba4a500ff31ef",
+  "comparison": "First 944632 bytes differ only in 16-byte packaging field .digest_md5 at offset 932096; next bytes hsqs; executable bytes equal.",
+  "alpineImageDigest": "sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507",
+  "musl": {
+    "buildPackage": "musl-dev 1.2.5-r11",
+    "source": "https://musl.libc.org/releases/musl-1.2.5.tar.gz",
+    "alpineRecipe": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.21-stable/main/musl",
+    "notice": "musl-1.2.5-COPYRIGHT.txt"
+  },
+  "mimalloc": {
+    "buildPackage": "mimalloc2-dev 2.1.7-r0",
+    "source": "https://github.com/microsoft/mimalloc/tree/v2.1.7",
+    "notice": "mimalloc-2.1.7-LICENSE.txt"
+  }
+}

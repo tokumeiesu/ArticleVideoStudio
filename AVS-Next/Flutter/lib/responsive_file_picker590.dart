@@ -7,10 +7,10 @@ import 'platform/native_library.dart' show windowsShellFilePickerSupported;
 /// Windows shell extensions can block the native Flutter platform thread while
 /// opening a modal file dialog. Keep that dialog in a separate STA process.
 /// No user-provided text is interpolated into the PowerShell source.
-Future<List<XFile>> pickFiles590({bool project=false,void Function(void Function())? registerCancel}) async {
+Future<List<XFile>> pickFiles590({bool project=false,String? initialDirectory,void Function(void Function())? registerCancel}) async {
   if(!windowsShellFilePickerSupported){
-    if(!project)return openFiles();
-    final file=await openFile(acceptedTypeGroups:const [XTypeGroup(label:'AVS Next プロジェクト',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);
+    if(!project)return openFiles(initialDirectory:initialDirectory);
+    final file=await openFile(initialDirectory:initialDirectory,acceptedTypeGroups:const [XTypeGroup(label:'AVS Next プロジェクト',extensions:['json'],uniformTypeIdentifiers:['public.json'])]);
     return file==null?[]:[file];
   }
   final system=Platform.environment['SystemRoot']??r'C:\Windows';
@@ -27,6 +27,9 @@ try {
   $owner.Show()
   $dialog.CheckFileExists = $true
   $dialog.RestoreDirectory = $true
+  if ($env:AVS_PICKER_INITIAL_DIR -and (Test-Path -LiteralPath $env:AVS_PICKER_INITIAL_DIR)) {
+    $dialog.InitialDirectory = $env:AVS_PICKER_INITIAL_DIR
+  }
 ''' + (project ? r'''
   $dialog.Multiselect = $false
   $dialog.Filter = 'AVS Next project (*.json)|*.json'
@@ -42,7 +45,7 @@ try {
 } finally { $dialog.Dispose(); $owner.Dispose() }
 ''';
   final encoded=base64Encode([for(final unit in script.codeUnits)...[unit&255,unit>>8]]);
-  final process=await Process.start(executable,['-NoLogo','-NoProfile','-NonInteractive','-STA','-EncodedCommand',encoded]);
+  final process=await Process.start(executable,['-NoLogo','-NoProfile','-NonInteractive','-STA','-EncodedCommand',encoded],environment:initialDirectory==null?null:{'AVS_PICKER_INITIAL_DIR':initialDirectory});
   registerCancel?.call((){process.kill();});
   final output=process.stdout.transform(utf8.decoder).join(),errors=process.stderr.transform(const Utf8Decoder(allowMalformed:true)).join();
   final exit=await process.exitCode;final streams=await Future.wait([output,errors]);

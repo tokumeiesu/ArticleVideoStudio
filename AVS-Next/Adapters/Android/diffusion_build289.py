@@ -1,4 +1,5 @@
 """Foundation GenerationE11 CPU bridge, bundled in the APK, never downloaded at runtime."""
+from build_speed import cmake_jobs
 import hashlib, json, os, shutil, struct, subprocess, zipfile
 from pathlib import Path
 COMMIT='e92e86fb11b3028ac9edaf63d93709801d106b12'
@@ -20,6 +21,23 @@ def validate_elf(data):
     if not loads:raise RuntimeError('Diffusion ELF contains no load segment')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
+
+def strip_debug(ndk,source,delivery):
+    """Strip DWARF only, before computing the packaging receipt."""
+    suffix='.exe' if os.name=='nt' else ''
+    tools=sorted((ndk/'toolchains/llvm/prebuilt').glob('*/bin/llvm-strip'+suffix))
+    tools=[p for p in tools if p.is_file() and p.with_name('llvm-nm'+suffix).is_file()]
+    if len(tools)!=1:raise RuntimeError('Diffusion: expected one NDK llvm-strip/llvm-nm pair')
+    strip=tools[0]; nm=strip.with_name('llvm-nm'+suffix)
+    validate_elf(source.read_bytes())
+    subprocess.run([strip,'--strip-debug','-o',delivery,source],check=True)
+    data=delivery.read_bytes();validate_elf(data)
+    args=[nm,'-D','--defined-only','--format=posix']
+    before=subprocess.check_output([*args,source])
+    after=subprocess.check_output([*args,delivery])
+    if not before or before!=after:raise RuntimeError('Diffusion dynamic exports changed during debug stripping')
+    if len(data)>source.stat().st_size:raise RuntimeError('Diffusion debug stripping enlarged the library')
+    return data
 
 def prepare(ctx):
     ndk=Path(os.environ.get('ANDROID_NDK_HOME') or os.environ.get('ANDROID_NDK_ROOT') or '')
@@ -43,8 +61,8 @@ def prepare(ctx):
     if any(not line.startswith(' ') for line in status.splitlines()):raise RuntimeError('Diffusion submodule identity mismatch')
     bridge=ctx.source/'Flutter/assets/environment/diffusion';shutil.copy2(ctx.source/'Adapters/Android/Diffusion289.cmake.txt',work/'CMakeLists.txt');shutil.copy2(ctx.source/'Adapters/Android/AvsDiffusionJob289.cpp',work/'AvsDiffusionJob289.cpp')
     out=work/'out';ctx.run(cmake,'-S',work,'-B',out,'-G','Ninja','-DCMAKE_MAKE_PROGRAM='+ninja.as_posix(),'-DCMAKE_TOOLCHAIN_FILE='+tc.as_posix(),'-DANDROID_ABI=arm64-v8a','-DANDROID_PLATFORM=android-26','-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release','-DAVS_SD_SOURCE='+src.as_posix(),'-DAVS_BRIDGE='+bridge.as_posix(),cwd=work)
-    ctx.run(cmake,'--build',out,'--target','avs_diffusion_e11','--parallel',str(min(4,os.cpu_count() or 1)),cwd=work)
-    data=(out/LIB).read_bytes();validate_elf(data)
+    ctx.run(cmake,'--build',out,'--target','avs_diffusion_e11','--parallel',str(cmake_jobs(4)),cwd=work)
+    data=strip_debug(ndk,out/LIB,work/(LIB+'.delivery'))
     dst=ctx.app/'android/app/src/main/jniLibs/arm64-v8a';dst.mkdir(parents=True,exist_ok=True)
     assets=ctx.app/'android/app/src/main/assets';assets.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(assets/LICENSES,'w',zipfile.ZIP_DEFLATED) as z:
@@ -68,7 +86,7 @@ def verify(z):
     names=set(z.namelist());path='lib/arm64-v8a/'+LIB
     if not {path,'assets/'+RECEIPT,'assets/'+LICENSES}<=names:raise RuntimeError('APK missing diffusion bridge or provenance')
     data=z.read(path);validate_elf(data);receipt=json.loads(z.read('assets/'+RECEIPT));licenses=z.read('assets/'+LICENSES)
-    # Flutter/Gradle may strip the ELF. Require unchanged bytes by setting keepDebugSymbols for this library.
+    # The producer already removed debug data; keep its exact verified bytes through Gradle packaging.
     expected={'commit':COMMIT,'backend':'cpu','abi':11003,'graphAbi':1,'jobAbi':289,'sha256':sha(data),'licensesSha256':sha(licenses)}
     if receipt!=expected:raise RuntimeError('APK diffusion receipt mismatch')
     import io

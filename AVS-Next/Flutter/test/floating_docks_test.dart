@@ -1,8 +1,11 @@
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:avs_next/avs_language822.dart';
+import 'package:avs_next/dock_identity.dart';
 import 'package:avs_next/dock_tree.dart';
 import 'package:avs_next/floating_docks.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main(){
  testWidgets('header close removes active tab only and can close final dock', (tester)async{
@@ -120,5 +123,35 @@ void main(){
    final title=find.text('A');
    await tester.tap(title);await tester.pump(const Duration(milliseconds:60));await tester.tap(title);await tester.pumpAndSettle();
    expect(returned,'A');expect(find.text('body A'),findsNothing);expect(find.text('body B'),findsOneWidget);expect(tester.takeException(),isNull);
+ });
+ testWidgets('dock headers localize built-in and numbered slot titles while preserving external titles',(tester)async{
+   Widget host(Locale locale)=>MaterialApp(
+     locale:locale,
+     supportedLocales:avsLocales822,
+     localizationsDelegates:const [AvsUi822.delegate,...GlobalMaterialLocalizations.delegates],
+     home:Scaffold(body:FloatingDockLayer(
+       titles:const {'ext.custom':'カスタム外部ドック'},
+       cards:const [FloatingDock(secondaryPreviewDock,Rect.fromLTWH(20,20,300,220)),FloatingDock('ext.custom',Rect.fromLTWH(40,260,300,220))],
+       docked:const ['タイムライン','素材プール',secondaryTimelineDock],
+       base:const Row(children:[
+         Expanded(child:ExpressiveDockCard(name:'タイムライン',tabs:['タイムライン','素材プール',secondaryTimelineDock],child:Text('tl'))),
+       ]),
+       buildDock:(name)=>Text('body $name'),
+       onRaise:(_){},onRect:(_,__){},onDock:(_,__,___){},
+     )),
+   );
+   await tester.pumpWidget(host(const Locale('en')));await tester.pumpAndSettle();
+   expect(find.text('Timeline'),findsOneWidget);
+   expect(find.text('Preview 2'),findsOneWidget);
+   expect(find.text('カスタム外部ドック'),findsOneWidget);
+   expect(find.text('タイムライン'),findsNothing);
+   expect(find.bySemanticsLabel('Media Pool'),findsOneWidget);
+   expect(find.bySemanticsLabel('Timeline 2'),findsOneWidget);
+   await tester.pumpWidget(host(const Locale('ja')));await tester.pumpAndSettle();
+   expect(find.text('タイムライン'),findsOneWidget);
+   expect(find.text('プレイビュー 2'),findsOneWidget);
+   expect(find.text('カスタム外部ドック'),findsOneWidget);
+   expect(find.bySemanticsLabel('素材プール'),findsOneWidget);
+   expect(find.bySemanticsLabel('タイムライン 2'),findsOneWidget);
  });
 }
