@@ -1,0 +1,41 @@
+name: AVS Next Linux candidate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/avs-next-linux-build.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avs-next-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libasound2-dev libpulse-dev ffmpeg
+      - name: Prepare toolchains
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          actual="$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)"
+          [[ "$actual" == 493b58a7f9* ]]
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          rustc --version
+          cargo --version
+      - name: Build and test through AVS entry point
+        working-directory: AVS-Next
+        run: |
+          flutter config --no-analytics
+          flutter --version
+          python3 -B Tools/build.py linux
