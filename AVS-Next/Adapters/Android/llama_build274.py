@@ -1,11 +1,50 @@
 """Avalonia E10 fixed source + NDK CMake route. Fresh verified Git checkout.
 Only signed APK includes executable code; models are separate data files.
 """
-import os, shutil, subprocess, runpy, json, hashlib, re
+from build_speed import cmake_jobs
+import os, shutil, subprocess, runpy, json, hashlib, re, tempfile
 from pathlib import Path
 COMMIT='a7a98e0fffed794396b3fbad4dcdbbc184963645'
 REPO='https://github.com/ggml-org/llama.cpp.git'
 LIB='libavs_llama274.so'
+def checkout_source(ctx,git,src,repo=REPO,commit=COMMIT):
+    """Cache pinned Git objects, not build outputs or unpacked sources."""
+    from build_speed import build_cache_root, linked, lock
+    root=build_cache_root(ctx.source)
+    hooks='core.hooksPath='+os.devnull
+    ref='refs/avs/pinned'
+    remote=repo
+    if root is not None:
+        bucket=root/'android-llama-source-v1'
+        if linked(bucket):raise RuntimeError('Linked Llama source cache')
+        bucket.mkdir(exist_ok=True)
+        key=hashlib.sha256((repo+'\n'+commit).encode()).hexdigest()
+        bare=bucket/(key+'.git'); guard=bucket/(key+'.lock')
+        if linked(bare) or linked(guard):raise RuntimeError('Linked Llama cache entry')
+        with lock(guard):
+            if not bare.exists():
+                with tempfile.TemporaryDirectory(prefix='.llama-',dir=bucket) as temp:
+                    incoming=Path(temp)/'source.git'
+                    ctx.run(git,'-c',hooks,'init','--bare',incoming,cwd=bucket)
+                    ctx.run(git,'-c',hooks,'--git-dir='+str(incoming),'fetch','--depth=1','--no-tags',repo,commit+':'+ref,cwd=bucket)
+                    ctx.run(git,'-c',hooks,'--git-dir='+str(incoming),'fsck','--strict',cwd=bucket)
+                    incoming.rename(bare)
+                print('[CACHE] Llama pinned source stored',flush=True)
+            opts=[git,'-c',hooks,'--git-dir='+str(bare)]
+            try:
+                if any(linked(p) for p in bare.rglob('*')) or (bare/'objects/info/alternates').exists():
+                    raise ValueError('Unsealed Llama source cache')
+                actual=subprocess.check_output([*opts,'rev-parse',ref],cwd=bucket,text=True,stderr=subprocess.DEVNULL).strip()
+                if actual!=commit:raise ValueError('Wrong Llama source cache commit')
+                subprocess.run([*opts,'fsck','--strict'],cwd=bucket,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                remote=bare.as_uri()
+                print('[CACHE] Llama pinned source verified; local fetch',flush=True)
+            except (OSError,subprocess.CalledProcessError,ValueError):
+                print('[WARN] Invalid Llama source cache; fetching fixed upstream directly',flush=True)
+    ctx.run(git,'init',cwd=src)
+    ctx.run(git,'-c',hooks,'fetch','--depth=1','--no-tags',remote,commit,cwd=src)
+    ctx.run(git,'-c',hooks,'checkout','--detach','FETCH_HEAD',cwd=src)
+
 def prepare(ctx):
     ndk=Path(os.environ.get('ANDROID_NDK_HOME') or os.environ.get('ANDROID_NDK_ROOT') or '')
     toolchain=ndk/'build/cmake/android.toolchain.cmake'
@@ -20,8 +59,7 @@ def prepare(ctx):
         cmake,ninja=Path(c),Path(n)
     else:ninja=cmake.with_name('ninja'+suffix)
     git=ctx.executable('git');work=ctx.work/'llama274';work.mkdir();src=work/'source';src.mkdir()
-    ctx.run(git,'init',cwd=src);ctx.run(git,'-c','core.hooksPath='+os.devnull,'fetch','--depth=1','--no-tags',REPO,COMMIT,cwd=src)
-    ctx.run(git,'-c','core.hooksPath='+os.devnull,'checkout','--detach','FETCH_HEAD',cwd=src)
+    checkout_source(ctx,git,src)
     actual=subprocess.check_output([git,'rev-parse','HEAD'],cwd=src,text=True).strip()
     if actual!=COMMIT or not (src/'include/llama.h').is_file() or not (src/'LICENSE').is_file():raise RuntimeError('Llama fixed source identity mismatch')
     base=ctx.source/'Adapters/Android'
@@ -31,7 +69,7 @@ def prepare(ctx):
     shutil.copy2(ctx.source/'Core/native_llama/AvsLlamaJob274.cpp',work/'AvsLlamaJob274.cpp')
     shutil.copy2(base/'Llama274.cmake.txt',work/'CMakeLists.txt')
     out=work/'out';ctx.run(cmake,'-S',work,'-B',out,'-G','Ninja','-DCMAKE_MAKE_PROGRAM='+ninja.as_posix(),'-DCMAKE_TOOLCHAIN_FILE='+toolchain.as_posix(),'-DANDROID_ABI=arm64-v8a','-DANDROID_PLATFORM=android-26','-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release','-DAVS_LLAMA_SOURCE='+src.as_posix(),cwd=work)
-    ctx.run(cmake,'--build',out,'--target','avs_llama274','--parallel',str(min(6,os.cpu_count() or 1)),cwd=work)
+    ctx.run(cmake,'--build',out,'--target','avs_llama274','--parallel',str(cmake_jobs(6)),cwd=work)
     binary=out/LIB
     if not binary.is_file():raise RuntimeError('Llama native library missing')
     with binary.open('rb') as f:h=f.read(20)
@@ -68,7 +106,7 @@ def prepare_gpu(ctx):
         os.environ['PATH']=os.pathsep.join([str(ninja.parent),str(tools['shader'].parent),os.environ.get('PATH','')])
         args=[cmake,'-S',work,'-B',out,'-G','Ninja','-DCMAKE_MAKE_PROGRAM='+ninja.as_posix(),'-DCMAKE_TOOLCHAIN_FILE='+tc.as_posix(),'-DANDROID_ABI=arm64-v8a','-DANDROID_PLATFORM=android-29','-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release','-DAVS_LLAMA_SOURCE='+(work/'source').as_posix(),'-DAVS_LLAMA_VULKAN529=ON','-DVulkan_GLSLC_EXECUTABLE='+tools['shader'].as_posix(),'-DVulkan_LIBRARY='+tools['loader'].as_posix(),'-DVulkan_INCLUDE_DIR='+tools['headers'].as_posix()]
         if tools['spirv']:args.append('-DSPIRV-Headers_DIR='+tools['spirv'].as_posix())
-        ctx.run(*args,cwd=work);ctx.run(cmake,'--build',out,'--target','avs_llama_vulkan529','--parallel',str(min(4,os.cpu_count() or 1)),cwd=work)
+        ctx.run(*args,cwd=work);ctx.run(cmake,'--build',out,'--target','avs_llama_vulkan529','--parallel',str(cmake_jobs(4)),cwd=work)
         candidate=out/GPU_LIB;data=candidate.read_bytes();v['CPU']['validate_elf'](data)
         symbols=subprocess.check_output([str(tools['nm']),'-D','--defined-only',str(candidate)],text=True)
         for symbol in ('avs_llama_job274_abi','avs_llama_gpu529_abi','avs_llama_gpu529','avs_llama_context551','avs_llama_context551_abi'):

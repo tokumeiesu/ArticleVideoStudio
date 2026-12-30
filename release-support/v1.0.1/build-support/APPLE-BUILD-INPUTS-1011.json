@@ -1,0 +1,103 @@
+{
+  "release": "1.0.1",
+  "build": 1011,
+  "sourceManifestSHA256": "7b9565920ff9311998d9e4aa1b0a90153ff62a908b8d844f172cd6d50e3692d8",
+  "reviewed": false,
+  "engine": {
+    "ios": {
+      "revision": "95122026668d749d712dbdb069255e7385e5029f",
+      "archive": "ios-release/artifacts.zip",
+      "archiveSHA256": "5abf16a0a11c722414637b7e0bf448c4bb81cbe648f041786b99a4eec9ce1bed",
+      "sha256": "f60b2c126772d448a71dfc304a7c7f109e70c498c3ee3665f9cc656a92cf89c1"
+    },
+    "macos": {
+      "revision": "95122026668d749d712dbdb069255e7385e5029f",
+      "archive": "darwin-x64-release/framework.zip",
+      "archiveSHA256": "242106823031f0f739ff83fc910d57d77887cf379f4d7645acf48202f3e63c27",
+      "sha256": "f1eb34b1b171f08f62dbb830b5e2d7172d6dd91d355c1363aeaa26669ac23e9b"
+    }
+  },
+  "dart": {
+    "ios-arm64": {
+      "engine": "95122026668d749d712dbdb069255e7385e5029f",
+      "dart": "a1c36d80a694895d4174b7229251261d7d524d2d",
+      "compilerSHA256": "b1356e2ccadf5ae8c120a118d61767445b61d5795cac6b208706b5182abdece3",
+      "sha256": "099a327babf81f57e4077cfd2a77a9db5bc0fde59a46e3b4bc5ff9a08448c93c"
+    },
+    "macos-arm64": {
+      "engine": "95122026668d749d712dbdb069255e7385e5029f",
+      "dart": "a1c36d80a694895d4174b7229251261d7d524d2d",
+      "compilerSHA256": "b17896133aafd616ce041417dde6b931f087c7eed7a54f55e4c1bbb087b3d8ea",
+      "sha256": "6880569fa37a55894f186fcd0d03d5bd9a162df362b6ad0ae9c4870b993c45a4"
+    },
+    "macos-x86_64": {
+      "engine": "95122026668d749d712dbdb069255e7385e5029f",
+      "dart": "a1c36d80a694895d4174b7229251261d7d524d2d",
+      "compilerSHA256": "a54ee2dcc1285131e4adb695bf8823c353850253ab606e06682085b80f1b1ab1",
+      "sha256": "e435a25cf0d8524c9137a6de6c131af23a7a0e1964e0fd9ddc9d0c2593419efe"
+    }
+  },
+  "rust": {
+    "aarch64-apple-darwin": {
+      "sha256": "123db1c199799b88eb151244df3796c6b7294178096b8e94efbba6c3d0d3259c",
+      "recipe": "AppleNext/rust_cross.py",
+      "sourceRoot": "Core"
+    },
+    "aarch64-apple-ios": {
+      "sha256": "1dc23a141bff300f29f3cd56704f3f07bdee451ebaf985411b4cab48081932ae",
+      "recipe": "AppleNext/rust_cross.py",
+      "sourceRoot": "Core"
+    },
+    "x86_64-apple-darwin": {
+      "sha256": "02ec2b7d062bd7ebd6a350608d1db169b4b14818fe92acd288d8a568252bd3f5",
+      "recipe": "AppleNext/rust_cross.py",
+      "sourceRoot": "Core"
+    }
+  },
+  "pods": {
+    "MediaPipeTasksCommon": {
+      "version": "0.10.21",
+      "url": "https://dl.google.com/cpdc/20250131-063213/MediaPipeTasksCommon-0.10.21.tar.gz",
+      "sha256": "1cb1eed8e9eb7868a93fa3c3ce3a341e352620158f29f9799800376f651bd004",
+      "license": {
+        "type": "Apache",
+        "file": "LICENSE"
+      },
+      "recipe": "AppleNext/mediapipe.py"
+    },
+    "MediaPipeTasksVision": {
+      "version": "0.10.21",
+      "url": "https://dl.google.com/cpdc/20250131-063213/MediaPipeTasksVision-0.10.21.tar.gz",
+      "sha256": "5191fca73bcb9883770c5b987d812b15fcfbffd0bcd46d64a91adf5e89dda91f",
+      "license": {
+        "type": "Apache",
+        "file": "LICENSE"
+      },
+      "recipe": "AppleNext/mediapipe.py"
+    }
+  },
+  "nativePlugin": {
+    "ios": {
+      "sourceRoot": "Adapters/Apple/avs_native",
+      "libraries": {
+        "arm64": "19176a5e05378ef79f1bd6fcebe3b069ab0cb235f952979c3403db4cfb712c98"
+      },
+      "recipe": "AppleNext/native_plugin.py"
+    },
+    "macos": {
+      "sourceRoot": "Adapters/Apple/avs_native",
+      "libraries": {
+        "arm64": "6b2618d86c8dcb380614bc87377fcc9754e6f6e1d98f5cd01a6e5d7975b70a5c",
+        "x86_64": "48635ffd635b20898150773136aa5363d7c1547ef7c0dd01b169f943bffd0739"
+      },
+      "recipe": "AppleNext/native_plugin.py"
+    }
+  },
+  "packaging": {
+    "libdmg-hfsplus": {
+      "url": "https://github.com/mozilla/libdmg-hfsplus",
+      "commit": "7fa480f6da5c8a987fe0940f1654e62db6f0b165",
+      "role": "host packaging tool; not included in the DMG, IPA or source candidate"
+    }
+  }
+}

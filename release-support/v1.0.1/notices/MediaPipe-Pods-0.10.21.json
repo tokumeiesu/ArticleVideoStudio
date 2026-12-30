@@ -1,0 +1,28 @@
+{
+  "MediaPipeTasksCommon": {
+    "license": {
+      "file": "LICENSE",
+      "type": "Apache"
+    },
+    "licenseArchiveMember": "./LICENSE",
+    "licenseSHA256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+    "noticeMemberPresent": false,
+    "recipe": "AppleNext/mediapipe.py",
+    "sha256": "1cb1eed8e9eb7868a93fa3c3ce3a341e352620158f29f9799800376f651bd004",
+    "url": "https://dl.google.com/cpdc/20250131-063213/MediaPipeTasksCommon-0.10.21.tar.gz",
+    "version": "0.10.21"
+  },
+  "MediaPipeTasksVision": {
+    "license": {
+      "file": "LICENSE",
+      "type": "Apache"
+    },
+    "licenseArchiveMember": "./LICENSE",
+    "licenseSHA256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+    "noticeMemberPresent": false,
+    "recipe": "AppleNext/mediapipe.py",
+    "sha256": "5191fca73bcb9883770c5b987d812b15fcfbffd0bcd46d64a91adf5e89dda91f",
+    "url": "https://dl.google.com/cpdc/20250131-063213/MediaPipeTasksVision-0.10.21.tar.gz",
+    "version": "0.10.21"
+  }
+}

@@ -11,6 +11,43 @@ void main(){
   expect(avsLocalEditIntent('discard clip edit'),'クリップ編集案を破棄');
   expect(avsLocalEditIntent('読み上げ案を適用'),'読み上げ案を適用');
   expect(avsLocalEditIntent('Use the clip named “Apply Video Draft”'),'Use the clip named “Apply Video Draft”');
+  expect(avsLocalEditIntent('apply highlight suggestions'),'見どころ案を適用');
+  expect(avsLocalEditIntent('discard highlight suggestions'),'見どころ案を破棄');
+  expect(avsLocalEditIntent('apply digest draft'),'ダイジェスト案を適用');
+  expect(avsLocalEditIntent('discard digest draft'),'ダイジェスト案を破棄');
+ });
+
+ test('all non-Japanese catalogs have full key parity and no kana leftovers',(){
+  final kana=RegExp(r'[\u3040-\u30ff]');
+  final jp=RegExp(r'[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]');
+  final jaKeys=avsGuiMessages['ja']!.keys.toSet();
+  expect(avsLocaleNames.keys.toSet(),containsAll(['ja','en','zh','zh-Hant','ko','es','fr','de','pt','it','ru']));
+  for(final code in avsLocaleNames.keys){
+   final catalog=avsGuiMessages[code]!;
+   expect(catalog.keys.toSet(),jaKeys,reason:code);
+   if(code=='ja')continue;
+   for(final entry in catalog.entries){
+    expect(entry.value.trim(),isNotEmpty,reason:'$code:${entry.key}');
+    expect(entry.value,isNot(matches(code=='en'?jp:kana)),reason:'$code:${entry.key}');
+   }
+  }
+ });
+
+ test('Traditional Chinese (zh-Hant) resolves distinct messages from Simplified Chinese (zh)',(){
+  final zh=AvsUi822(parseAvsLocale822('zh'));
+  final hant=AvsUi822(parseAvsLocale822('zh-Hant'));
+  expect(avsLocaleKey822(hant.locale),'zh-Hant');
+  expect(hant.text('設定'),isNot(zh.text('設定')));
+  expect(zh.text('ファイル'),'文件');
+  expect(hant.text('ファイル'),'檔案');
+ });
+
+ test('variant aliases keep View menus and All tabs distinct from Show and Fit All',(){
+  const en=AvsUi822(Locale('en'));
+  expect(en.text('表示'),'Show');
+  expect(en.text('表示','View'),'View');
+  expect(en.text('全体'),'Fit All');
+  expect(en.text('全体','All'),'All');
  });
 
  test('known workspace and AI notifications are localized without altering technical detail',(){

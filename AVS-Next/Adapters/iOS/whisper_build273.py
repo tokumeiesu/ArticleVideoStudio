@@ -1,6 +1,7 @@
 """Build-time iPhoneOS device Whisper. No device-side executable downloads.
 Uses the fixed E10d source identity shared with Android and legacy Apple bridge.
 """
+from build_speed import cmake_jobs
 import hashlib,json,os,plistlib,shutil,subprocess
 from pathlib import Path
 import ios_ditto as ditto
@@ -39,7 +40,7 @@ def prepare(ctx):
     if not sdk or not Path(sdk).is_dir():raise ValueError('iPhoneOS SDK unavailable')
     out=work/'out'
     ctx.run(cmake,'-S',work,'-B',out,'-G','Unix Makefiles','-DCMAKE_SYSTEM_NAME=iOS','-DCMAKE_OSX_SYSROOT='+sdk,'-DCMAKE_OSX_ARCHITECTURES=arm64','-DCMAKE_OSX_DEPLOYMENT_TARGET=16.0','-DCMAKE_BUILD_TYPE=Release','-DAVS_WHISPER_SOURCE='+src.as_posix(),cwd=work)
-    ctx.run(cmake,'--build',out,'--target',NAME,'--parallel',str(min(6,os.cpu_count() or 1)),cwd=work)
+    ctx.run(cmake,'--build',out,'--target',NAME,'--parallel',str(cmake_jobs(6)),cwd=work)
     stage=work/'bundle';info={'CFBundleIdentifier':'org.articlevideo.whisper','CFBundleName':NAME,'CFBundleExecutable':NAME,'CFBundlePackageType':'FMWK','CFBundleVersion':'273','CFBundleShortVersionString':'1.0','CFBundleSupportedPlatforms':['iPhoneOS'],'MinimumOSVersion':'16.0'}
     binary=legacy.framework(stage,NAME,out/NAME,info);license=binary.parent/'LICENSE.txt';shutil.copy2(src/'LICENSE',license)
     (binary.parent/'source.json').write_text(json.dumps({'commit':COMMIT,'backend':'cpu+metal','job_abi':272,'gpu_abi':530,'license_sha256':sha(license)},sort_keys=True),encoding='utf8')

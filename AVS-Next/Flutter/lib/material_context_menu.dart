@@ -10,7 +10,7 @@ Future<String?> contextChoice(BuildContext context,Offset global,List<PopupMenuE
   final p=overlay.globalToLocal(global);
   return showMenu<String>(context:context,position:RelativeRect.fromSize(Rect.fromLTWH(p.dx,p.dy,1,1),overlay.size),items:items);
 }
-PopupMenuItem<String> contextItem(String value,String label,IconData icon,{bool enabled=true})=>PopupMenuItem(value:value,enabled:enabled,child:Row(children:[Icon(icon,size:18),const SizedBox(width:10),Flexible(child:Text(label))]));
+PopupMenuItem<String> contextItem(String value,String label,IconData icon,{bool enabled=true})=>PopupMenuItem(value:value,enabled:enabled,child:Builder(builder:(context)=>Row(children:[Icon(icon,size:18),const SizedBox(width:10),Flexible(child:Text(avsText822(context,label)))])));
 List<String> contextTargets(List<String> selection,String hit)=>selection.contains(hit)?List<String>.of(selection):[hit];
 
 Future<void> placementContextMenu(BuildContext context,String id,Offset global,{List<PopupMenuEntry<String>> extra=const [],ValueChanged<String>? onExtra}) async {

@@ -123,7 +123,7 @@ class _PhotoAdvanced935State extends State<_PhotoAdvanced935>{
     return AlertDialog(title:Text(switch(op){'mesh'=>avsMessage822(context,'gui.48d3315671541bda'),'puppet'=>avsMessage822(context,'gui.bc54c0cf15930cef'),_=>avsMessage822(context,'gui.d53648017e0a8c8f')}),
       content:SizedBox(width:560,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         if(isFilter) ...[
-          DropdownButton<String>(value:filter,items:[for(final v in filters.entries)DropdownMenuItem(value:v.key,child:Text(v.value))],onChanged:busy?null:(v)=>modify(()=>filter=v!)),
+          DropdownButton<String>(value:filter,items:[for(final v in filters.entries)DropdownMenuItem(value:v.key,child:Text(avsText822(context,v.value)))],onChanged:busy?null:(v)=>modify(()=>filter=v!)),
           if(!['findEdges','desaturate','average','addNoise'].contains(filter))
             Slider(value:radius,min:1,max:40,divisions:39,label:radius.round().toString(),onChanged:busy?null:(v)=>modify(()=>radius=v)),
           if(filter=='addNoise')  Text(avsMessage822(context,'gui.cca47a7979c40187')),

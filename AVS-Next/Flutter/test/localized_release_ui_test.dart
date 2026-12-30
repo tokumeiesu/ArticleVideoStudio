@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'support/localized_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:avs_next/ai_docks.dart';
 import 'package:avs_next/avs_language822.dart';
+import 'package:avs_next/dock_services.dart';
 import 'package:avs_next/caption_dock900.dart';
 import 'package:avs_next/subtitles436.dart';
 
 void main() {
   for (final en in [false, true]) {
     final locale = Locale(en ? 'en' : 'ja');
+    testWidgets('Caption preset action label is localized: $locale', (tester) async {
+      await tester.pumpWidget(localizedTestApp(locale,Builder(builder: (context) =>
+        Scaffold(body:Text(avsMessage822(context,'gui.59d0fa11816e0119'))))));
+      expect(find.text(en?'Open caption presets':'テロッププリセットを開く'),findsOneWidget);
+      expect(find.text(en?'テロッププリセットを開く':'Open caption presets'),findsNothing);
+      expect(DockDestination.captionPresets.registryKey,'caption_presets900');
+      expect(DockDestination.playView.registryKey,'プレイビュー');
+    });
     testWidgets('AI settings use the selected language: $locale', (tester) async {
       await tester.pumpWidget(MaterialApp(
         locale: locale, supportedLocales: avsLocales822,

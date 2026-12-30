@@ -44,7 +44,7 @@ class _TimelineChannelMarkerState extends State<TimelineChannelMarker>{
   final overlay=Overlay.of(context).context.findRenderObject() as RenderBox;final pos=box.localToGlobal(Offset.zero,ancestor:overlay);
   final move=widget.onMove,ease=widget.onEase,at=widget.at,rate=widget.rate;
   final picked=await showMenu<String>(context:context,position:RelativeRect.fromSize(pos&box.size,overlay.size),items:[
-   for(final e in keyEaseLabels.entries)CheckedPopupMenuItem(value:e.key,checked:widget.mode==e.key,enabled:widget.editable&&widget.hasNext,child:Text(e.value)),
+   for(final e in keyEaseLabels.entries)CheckedPopupMenuItem(value:e.key,checked:widget.mode==e.key,enabled:widget.editable&&widget.hasNext,child:Text(avsText822(context,e.value))),
    const PopupMenuDivider(),PopupMenuItem(value:'move',enabled:widget.editable,child: Text(avsMessage822(context,'gui.cd69850e76df2bf6'))),PopupMenuItem(value:'copy',enabled:widget.editable,child: Text(avsMessage822(context,'gui.b4693198fc534667')))]);
   if(!mounted||picked==null)return;
   if(keyEaseLabels.containsKey(picked)){ease(picked);return;}

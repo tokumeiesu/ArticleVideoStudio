@@ -1,3 +1,4 @@
+import 'avs_language822.dart';
 import 'caption_dock900.dart';
 import 'package:flutter/widgets.dart';
 import 'dock_identity.dart';
@@ -98,6 +99,14 @@ List<String> savedDockIds(Iterable<String> active)=>{...active,...retiredDocks}.
 List<String> primaryDockCatalog(Iterable<String> external)=>registeredDockNames(external);
 String dockDisplayName(String id,[Map<String,String> externalTitles=const {}])=>
   externalTitles[id]??builtinDockRegistry[id]?.title??id;
+String dockDisplayTitle822(BuildContext context,String id,[Map<String,String> externalTitles=const {}]){
+  final ext=externalTitles[id];
+  if(ext!=null)return ext;
+  if(id==secondaryTimelineDock)return avsFormat822(context,'dock.slotTitle',{'title':avsText822(context,'タイムライン'),'slot':'2'});
+  final previewIndex=extraPreviewDocks.indexOf(id);
+  if(previewIndex>=0)return avsFormat822(context,'dock.slotTitle',{'title':avsText822(context,'プレイビュー'),'slot':'${previewIndex+2}'});
+  return avsText822(context,dockDisplayName(id));
+}
 
 /// Editing the common project never requires a timeline widget to be visible.
 /// Additional visible views may provide their own navigation context.

@@ -67,6 +67,82 @@ def configure_toolchain(environ=None, **kwargs):
     return module.configure_android_toolchain(environ, **kwargs)
 
 
+ANDROID_RUST_TARGETS=('aarch64-linux-android','x86_64-linux-android')
+
+
+def ensure_rust_targets(ctx, capture=None):
+    import subprocess
+    capture=capture or subprocess.check_output
+    try:
+        installed=set(capture([str(ctx.rustup),'target','list','--installed'],cwd=ctx.core,text=True).split())
+    except (OSError,subprocess.SubprocessError,UnicodeError):
+        installed=set()
+    missing=[target for target in ANDROID_RUST_TARGETS if target not in installed]
+    if missing:
+        ctx.run(ctx.rustup,'target','add',*missing,cwd=ctx.core)
+    else:
+        print('[CACHE] Android Rust targets already installed; setup not repeated',flush=True)
+
+
+def cross_rust_build(ctx, dest):
+    """Reuse Cargo intermediates, never a previously packaged .so/APK."""
+    from contextlib import ExitStack
+    import subprocess
+    import build_speed as speed
+    cmd=(ctx.cargo,'ndk','-t','arm64-v8a','-t','x86_64','--platform','24','-o',dest,'build','-p','avs_ffi','--release')
+    def build():
+        for abi in ('arm64-v8a','x86_64'):
+            if (dest/abi/'libavs_ffi.so').exists() or (dest/abi/'libavs_ffi.so').is_symlink():
+                raise RuntimeError('Old Android native output; use a fresh build snapshot')
+        ctx.run(*cmd,cwd=ctx.core)
+    with ExitStack() as resources:
+        try:
+            root=speed.build_cache_root(ctx.source)
+            if root is None:
+                raise speed.CacheError('Persistent cache disabled')
+            env=dict(os.environ)
+            tools,host=speed.rust_identity(ctx.cargo,ctx.executable('rustc'),'android-cross',env)
+            ndk=Path(env['ANDROID_NDK_HOME'])
+            ndk_receipt=ndk/'source.properties'
+            lockfile=ctx.core/'Cargo.lock'
+            config=ctx.core/'.cargo/config.toml'
+            info=subprocess.check_output([str(ctx.cargo),'ndk','--version'],cwd=ctx.core,text=True,timeout=30).strip()
+            key=speed.stable({'schema':1,'compiler':tools,'host':host,'ndkPath':str(ndk.resolve()),
+                'ndk':speed.digest(ndk_receipt),'clang':speed.digest(ctx.android_clang),
+                'cargoNdk':info,'cargoLock':speed.digest(lockfile) if lockfile.is_file() else None,
+                'projectCargoConfig':speed.digest(config) if config.is_file() else None,
+                'abi':['arm64-v8a','x86_64'],'api':24,'profile':'release','crate':'avs_ffi'})[:24]
+            bucket=root/'android-cross-rust-v1'
+            area=bucket/key
+            target=area/'target'
+            for path in (bucket,area,target):
+                if speed.linked(path):raise speed.CacheError('Linked Android cross-Rust cache')
+                path.mkdir(exist_ok=True)
+            resources.enter_context(speed.lock(area/'hold',seconds=7200))
+        except (OSError,ValueError,KeyError,speed.CacheError,subprocess.SubprocessError) as exc:
+            print('[WARN] Android cross-Rust cache unavailable; using isolated Cargo: '+str(exc),flush=True)
+            return build()
+        print('[CACHE] Android cross-Rust intermediates: same NDK, ABI, toolchains and Cargo configuration',flush=True)
+        original=os.environ.get('CARGO_TARGET_DIR')
+        os.environ['CARGO_TARGET_DIR']=str(target)
+        try:return build()
+        finally:
+            if original is None:os.environ.pop('CARGO_TARGET_DIR',None)
+            else:os.environ['CARGO_TARGET_DIR']=original
+
+
+def _timed_prepare(name, work):
+    import time
+    start=time.monotonic()
+    status='STOP'
+    try:
+        value=work()
+        status='PASS'
+        return value
+    finally:
+        print(f'[TIMING] Android adapter/{name}: {time.monotonic()-start:.3f} s ({status})', flush=True)
+
+
 def prepare(ctx):
     sdk, ndk, clang = configure_toolchain()
     print(f'[PASS] Android SDK: {sdk} / NDK: {ndk.name}', flush=True)
@@ -75,30 +151,44 @@ def prepare(ctx):
     install_studio_adjacent(ctx.app)
     enable_web_audio375(ctx.app)
     install_niji703(ctx.app)
-    build_direct_bridge(ctx)
-    python263().prepare(ctx)
-    whisper272().prepare(ctx)
-    llama274().prepare(ctx)
-    voice275().prepare(ctx)
-    diffusion289().prepare(ctx)
-    diffusion291().prepare(ctx)
-    llama274().prepare_gpu(ctx)
-    whisper272().prepare_gpu(ctx)
+    _timed_prepare('direct-bridge',lambda:build_direct_bridge(ctx))
+    _timed_prepare('python',lambda:python263().prepare(ctx))
+    _timed_prepare('whisper-cpu',lambda:whisper272().prepare(ctx))
+    _timed_prepare('llama-cpu',lambda:llama274().prepare(ctx))
+    _timed_prepare('voice',lambda:voice275().prepare(ctx))
+    _timed_prepare('diffusion-base',lambda:diffusion289().prepare(ctx))
+    _timed_prepare('diffusion-worldline',lambda:diffusion291().prepare(ctx))
+    _timed_prepare('llama-vulkan',lambda:llama274().prepare_gpu(ctx))
+    _timed_prepare('whisper-vulkan',lambda:whisper272().prepare_gpu(ctx))
     # AVS_NEXT_OPENUTAU_ANDROID: auto (default), 0 (disabled), 1 (required).
     import mobile_openutau315
-    candidate=mobile_openutau315.prepare('android',ctx)
+    candidate=_timed_prepare('openutau',lambda:mobile_openutau315.prepare('android',ctx))
     if candidate is not None:
         import android_openutau313
         android_openutau313.attach(candidate,ctx.app,android_openutau313.prior.android_tools()[3])
     ctx.run(ctx.cargo,'ndk','--version')
-    for triple in ('aarch64-linux-android','x86_64-linux-android'):
-        ctx.run(ctx.rustup,'target','add',triple)
+    _timed_prepare('rust-target-admission',lambda:ensure_rust_targets(ctx))
     dest=ctx.app/'android/app/src/main/jniLibs'
-    ctx.run(ctx.cargo,'ndk','-t','arm64-v8a','-t','x86_64','--platform','24','-o',dest,'build','-p','avs_ffi','--release',cwd=ctx.core)
+    _timed_prepare('rust-cross-release',lambda:cross_rust_build(ctx,dest))
     for abi in ('arm64-v8a','x86_64'):
         if not (dest/abi/'libavs_ffi.so').is_file():raise RuntimeError('Missing Android native library: '+abi)
 
+def play_delivery():
+    spec=importlib.util.spec_from_file_location('avs_play_delivery',Path(__file__).with_name('play_diffusion_delivery.py'))
+    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
+
 def build(ctx):
+    play=play_delivery()
+    if play.enabled():
+        output=play.output(ctx.app)
+        if output.exists() or output.is_symlink():raise RuntimeError('Old Android AAB candidate')
+        play.stage(ctx.app)
+        spec=importlib.util.spec_from_file_location('avs_play_diffusion_activity',Path(__file__).with_name('play_diffusion_activity.py'))
+        hook=importlib.util.module_from_spec(spec);spec.loader.exec_module(hook)
+        hook.install_play_diffusion_activity(ctx.app)
+        ctx.run(ctx.flutter,'build','appbundle','--release','--target-platform','android-arm64,android-x64','--dart-define=AVS_PLAY_DIFFUSION=true',cwd=ctx.app)
+        if not output.is_file() or output.is_symlink():raise RuntimeError('Fresh Android Play AAB candidate not found')
+        return
     output = ctx.app/'build/app/outputs/flutter-apk/app-release.apk'
     if output.exists() or output.is_symlink():
         raise RuntimeError('Old Android APK in build work directory; use a new verified build snapshot')
@@ -107,19 +197,23 @@ def build(ctx):
         raise RuntimeError('Flutter did not create a new release APK')
 
 def verify(ctx):
-    apk=ctx.app/'build/app/outputs/flutter-apk/app-release.apk'
+    play=play_delivery(); is_play=play.enabled()
+    apk=play.output(ctx.app) if is_play else ctx.app/'build/app/outputs/flutter-apk/app-release.apk'
     if not apk.is_file() or apk.is_symlink():
         raise RuntimeError('Fresh Android release APK not found')
-    with zipfile.ZipFile(apk) as z:
-        names = set(z.namelist())
-        if len(names) != len(z.infolist()):
-            raise RuntimeError('Duplicate entries in Android APK')
-        apkinfos = {'AndroidManifest.xml', 'classes.dex'} - names
-        if apkinfos or any(z.getinfo(n).file_size == 0 for n in ('AndroidManifest.xml', 'classes.dex')):
-            raise RuntimeError('Android APK is missing its binary manifest or DEX')
-        with z.open('AndroidManifest.xml') as manifest, z.open('classes.dex') as dex:
-            if manifest.read(4) != b'\x03\x00\x08\x00' or not re.fullmatch(rb'dex\n[0-9]{3}\x00', dex.read(8)):
-                raise RuntimeError('Android APK has invalid binary manifest or DEX')
+    if is_play:play.validate_bundletool(apk)
+    with zipfile.ZipFile(apk) as archive:
+        z=play.PackageView(archive) if is_play else archive
+        if not is_play:
+            names = set(z.namelist())
+            if len(names) != len(z.infolist()):
+                raise RuntimeError('Duplicate entries in Android APK')
+            apkinfos = {'AndroidManifest.xml', 'classes.dex'} - names
+            if apkinfos or any(z.getinfo(n).file_size == 0 for n in ('AndroidManifest.xml', 'classes.dex')):
+                raise RuntimeError('Android APK is missing its binary manifest or DEX')
+            with z.open('AndroidManifest.xml') as manifest, z.open('classes.dex') as dex:
+                if manifest.read(4) != b'\x03\x00\x08\x00' or not re.fullmatch(rb'dex\n[0-9]{3}\x00', dex.read(8)):
+                    raise RuntimeError('Android APK has invalid binary manifest or DEX')
         for abi in ('arm64-v8a','x86_64'):
             for lib in ('libavs_ffi.so','libavs_android_video.so','libavs_gpu_preview381.so'):
                 if f'lib/{abi}/{lib}' not in z.namelist():raise RuntimeError('Missing native library in APK: '+abi+'/'+lib)
