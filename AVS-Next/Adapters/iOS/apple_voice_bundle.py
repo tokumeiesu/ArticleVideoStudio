@@ -128,7 +128,27 @@ def core_source_notice(dest,read=None):
     print('[PASS] CORE tagged source LICENSE retrieved; redistribution audit remains separate',flush=True)
     return receipt
 
-def notices(archive,reader,dest,prefix):
+IOS_ORT_SOURCE_NOTICES={
+    'ONNXRuntime-LICENSE.txt':'2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c',
+    'ONNXRuntime-ThirdPartyNotices.txt':'4f9e2bb7b4b407d710a68168615bbc6f70e3d7cc8ba9410fb6c65d92fa71accf',
+    'VoicevoxBuilder-LICENSE.txt':'d9c42c378932dfa3edbe387f2b864e6c4b7ee2a74e155fb82c53849e6adc578b',
+}
+
+def ios_ort_source_notices(dest, source=None):
+    if source is None:source=Path(__file__).resolve().parent/'VoiceOrtNotices'
+    verified={}
+    for name,expected in IOS_ORT_SOURCE_NOTICES.items():
+        p=source/name
+        if p.is_symlink() or not p.is_file() or not 100<=p.stat().st_size<=4*1024**2:
+            raise ValueError('Missing or invalid fixed iOS ORT notice: '+name)
+        b=p.read_bytes()
+        if hashlib.sha256(b).hexdigest()!=expected:raise ValueError('iOS ORT notice SHA256 mismatch: '+name)
+        verified[name]=b
+    dest.mkdir(parents=True,exist_ok=True)
+    for name,b in verified.items():(dest/('ort-source-'+name)).write_bytes(b)
+    print('[PASS] iOS ONNX Runtime 1.17.3 pinned source and third-party notices staged',flush=True)
+
+def notices(archive,reader,dest,prefix,*,fixed_ios_ort=False):
     dest.mkdir(parents=True,exist_ok=True);count=0
     for n,b in reader(archive):
         if any(x in n.casefold() for x in ('license','notice','copying','copyright','third_party','readme')) and 0<len(b)<=4*1024**2:
@@ -136,6 +156,7 @@ def notices(archive,reader,dest,prefix):
             (dest/f'{prefix}-{count}-{n}').write_bytes(b);count+=1
     if count==0:
         if prefix=='core':return core_source_notice(dest)
+        if prefix=='ort' and fixed_ios_ort:return ios_ort_source_notices(dest)
         raise ValueError('Upstream notice text missing: '+prefix)
     return None
 
@@ -154,7 +175,7 @@ def prepare(work,stage,platform,arch,out,cache=None):
         else:
             (candidate/'bundle').mkdir();extract_mac(core,'libvoicevox_core.dylib',arch,candidate/'bundle',zip_files);extract_mac(ort,'libvoicevox_onnxruntime.dylib',arch,candidate/'bundle',tar_files)
         resources=candidate/'bundle/AvsVoice342Resources';d=acquire(cache,'https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jtalk_dic_utf_8-1.11.tar.gz',DICT_SHA);dictionary(d,resources/'dictionary')
-        notices(core,zip_files,resources/'notices','core');notices(ort,zip_files if platform=='ios' else tar_files,resources/'notices','ort')
+        notices(core,zip_files,resources/'notices','core');notices(ort,zip_files if platform=='ios' else tar_files,resources/'notices','ort',fixed_ios_ort=platform=='ios')
         result={'status':'PACKAGED_NOT_RUNTIME_TESTED','core':TAG,'ort':ORT_TAG,'core_sha256':ai.digest(core),'ort_sha256':ai.digest(ort),'ort_upstream_digest':bool(ort_info[1]),'dictionary_sha256':DICT_SHA,'platform':platform,'arch':arch}
         (resources/'receipt.json').write_text(json.dumps(result,indent=2));bundle=candidate/'bundle'
         for p in bundle.iterdir():
