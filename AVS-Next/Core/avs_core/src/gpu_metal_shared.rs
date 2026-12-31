@@ -95,7 +95,7 @@ mod tests {
   release();
   let path=std::env::temp_dir().join(format!("avs-iosurface379-{}.png",std::process::id()));
   image::RgbaImage::from_fn(64,32,|x,y|image::Rgba([(x*3)as u8,(y*7)as u8,(x*y)as u8,255])).save(&path).unwrap();
-  let req=FrameRequest{preview_decode:false,width:64,height:32,scene:None,layers:vec![Layer{path:path.to_string_lossy().into_owned(),transform:Transform::default(),source_time:None,stream_id:None,scene:None,paint_path:None,group_scopes:vec![]}]};
+  let req=FrameRequest{preview_decode:false,width:64,height:32,scene:None,layers:vec![Layer{route578:None,path:path.to_string_lossy().into_owned(),transform:Transform::default(),source_time:None,stream_id:None,scene:None,paint_path:None,group_scopes:vec![]}]};
   let mut expected=vec![0;req.bytes().unwrap()];render(&req,&mut expected).unwrap();
   let lease=lease_output_texture(&req).unwrap();let dev=metal_device_for_lease(&lease).unwrap();
   autoreleasepool(||unsafe{

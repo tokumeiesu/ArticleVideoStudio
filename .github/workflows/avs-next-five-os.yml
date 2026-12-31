@@ -1,0 +1,176 @@
+name: AVS Next (5 OS)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target to build (all is the default)
+        type: choice
+        default: all
+        options: [all, windows, linux, android, macos, ios]
+  pull_request:
+    paths:
+      - .github/workflows/avs-next-five-os.yml
+      - tools/ci/**
+permissions:
+  contents: read
+concurrency:
+  group: avs-five-os-${{ github.workflow }}-${{ github.ref }}-${{ inputs.target || 'all' }}
+  cancel-in-progress: true
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: '${{ steps.targets.outputs.matrix }}'
+    steps:
+      - id: targets
+        shell: python
+        env:
+          REQUESTED: '${{ inputs.target || ''all'' }}'
+        run: |
+          import json
+          import os
+          targets = {
+              'windows': 'windows-2022',
+              'linux': 'ubuntu-24.04',
+              'android': 'ubuntu-24.04',
+              'macos': 'macos-26',
+              'ios': 'macos-26-intel',
+          }
+          name = os.environ['REQUESTED']
+          if name != 'all' and name not in targets:
+              raise SystemExit(f'Unknown target: {name}')
+          matrix = {'include': [{'target': k, 'runner': v} for k, v in targets.items()
+                                if name in ('all', k)]}
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+              print('matrix=' + json.dumps(matrix, separators=(',', ':')), file=stream)
+  build:
+    name: '${{ matrix.target }} package'
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix: '${{ fromJSON(needs.select.outputs.matrix) }}'
+    runs-on: '${{ matrix.runner }}'
+    timeout-minutes: 150
+    env:
+      # Keep committed LF bytes for source snapshots and generated catalog validation.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      AVS_NEXT_BUILD_CACHE: 'off'
+      AVS_NEXT_UNSIGNED_IPA: '${{ matrix.target == ''ios'' && ''1'' || ''0'' }}'
+      AVS_TARGET: '${{ matrix.target }}'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify CI receipt collector
+        run: python -B -m unittest discover -s tools/ci -p "test_*.py"
+      - name: Verify source inventory and actual bytes
+        run: python -B tools/ci/verify_checkout.py AVS-Next
+      - name: Verify checked-out catalog before undertaking native compilation
+        run: python -B AVS-Next/Tools/gui_l10n.py AVS-Next/Flutter --check --strict
+      - name: Prepare Linux dependencies and verified AppImage inputs
+        if: matrix.target == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libasound2-dev libpulse-dev ffmpeg libfuse2t64
+          tools_dir="$RUNNER_TEMP/avs-appimage"
+          mkdir -p "$tools_dir"
+          curl --fail --location --retry 3 -H 'Accept: application/octet-stream' https://api.github.com/repos/AppImage/appimagetool/releases/assets/715388534 -o "$tools_dir/appimagetool"
+          curl --fail --location --retry 3 -H 'Accept: application/octet-stream' https://api.github.com/repos/AppImage/type2-runtime/releases/assets/657374641 -o "$tools_dir/runtime-x86_64"
+          (
+            cd "$tools_dir"
+            sha256sum -c <<'SUMS'
+          e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  appimagetool
+          617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  runtime-x86_64
+          SUMS
+          )
+          chmod +x "$tools_dir/appimagetool"
+          echo "AVS_APPIMAGETOOL=$tools_dir/appimagetool" >> "$GITHUB_ENV"
+          echo "AVS_APPIMAGE_RUNTIME=$tools_dir/runtime-x86_64" >> "$GITHUB_ENV"
+      - name: Prepare Windows installer tools
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vsVersion = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+          if ($LASTEXITCODE -ne 0 -or $vsVersion -notmatch '^17\.') {
+            throw "Expected Visual Studio 2022 C++ toolchain, found: $vsVersion"
+          }
+          $setup = Join-Path $env:RUNNER_TEMP 'nsis-3.11-setup.exe'
+          $prefix = Join-Path $env:RUNNER_TEMP 'avs-nsis'
+          curl.exe --fail --location --retry 3 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11-setup.exe' --output $setup
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash $setup).Hash -ne '38D49F8FE09B1C332B01D0940E57B7258F4447733643273A01C59959AD9D3B0A') { throw 'NSIS installer hash mismatch' }
+          $proc = Start-Process -FilePath $setup -ArgumentList "/S /D=$prefix" -WindowStyle Hidden -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "NSIS installer failed: $($proc.ExitCode)" }
+          $nsis = Join-Path $prefix 'makensis.exe'
+          if (-not (Test-Path -LiteralPath $nsis -PathType Leaf)) { throw 'NSIS missing after setup' }
+          "AVS_MAKENSIS=$nsis" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        if: matrix.target == 'android'
+        with:
+          distribution: temurin
+          # AGP 9.3 lint may call Java 21 collection APIs (Google issue 539636543).
+          java-version: '21'
+      - name: Prepare Android SDK and Rust adapter
+        if: matrix.target == 'android'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libasound2-dev libpulse-dev ffmpeg
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --install 'platform-tools' 'platforms;android-36' 'ndk;28.2.13676358'
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Check Apple developer tools
+        if: matrix.target == 'macos' || matrix.target == 'ios'
+        shell: bash
+        run: |
+          xcodebuild -version
+          pod --version
+          sdk=macosx
+          if [[ "$AVS_TARGET" == "ios" ]]; then sdk=iphoneos; fi
+          xcrun --sdk "$sdk" --show-sdk-path
+      - name: Prepare pinned Flutter
+        shell: pwsh
+        run: |
+          $flutter = Join-Path $env:RUNNER_TEMP flutter
+          git -c core.autocrlf=false clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git $flutter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = git -C $flutter rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '493b58a7f990b9f69491a0116208c713946ece77') { throw "Unexpected Flutter revision: $actual" }
+          Join-Path $flutter bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          rustup show active-toolchain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and test through AVS entry point
+        working-directory: AVS-Next
+        shell: pwsh
+        run: |
+          flutter config --no-analytics
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B Tools/build.py $env:AVS_TARGET
+          exit $LASTEXITCODE
+      - name: Verify and collect package
+        shell: pwsh
+        run: python -B tools/ci/collect_avs_build.py $env:AVS_TARGET
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avs-next-${{ matrix.target }}-${{ github.sha }}
+          path: CIArtifacts/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Upload build receipts on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avs-next-${{ matrix.target }}-diagnostics-${{ github.run_attempt }}
+          path: |
+            BuildWork/*/build-preflight.json
+            BuildWork/*/build-timing.json
+            BuildWork/*/gate-failures.json
+            BuildWork/*/candidate.json
+            BuildWork/*/Distribution/distribution.json
+          if-no-files-found: ignore
+          retention-days: 3

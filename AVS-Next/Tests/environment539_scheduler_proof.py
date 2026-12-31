@@ -93,8 +93,13 @@ class SchedulerProof(unittest.TestCase):
     root=pathlib.Path(td);runner=self.fixture(root,code);result=self.configure(root)
     self.assertNotEqual(result.returncode,0);self.assertIn('pinned callback block changed',result.stderr);self.assertEqual(runner.read_text(),code)
  def test_all_accelerated_builds_and_revision(self):
-  for name in ('Flutter/assets/environment/diffusion/CMakeLists.txt','Adapters/Android/Diffusion291.cmake.txt','Adapters/iOS/Diffusion290.cmake.txt'):
+  for name in ('Flutter/assets/environment/diffusion/CMakeLists.txt','Adapters/Android/Diffusion291.cmake.txt'):
    self.assertIn('avs_scheduler_proof539("${AVS_SD_SOURCE}")',(ROOT/name).read_text())
+  ios=(ROOT/'Adapters/iOS/Diffusion290.cmake.txt').read_text()
+  self.assertIn('avs_scheduler_proof539_legacy_header("${AVS_SD_SOURCE}" "${AVS_SD_PATCHED}")',ios)
+  self.assertIn('add_subdirectory("${AVS_SD_PATCHED}" sd-build)',ios)
+  self.assertIn('NOT TARGET ggml-metal',ios)
+  self.assertIn('avs_scheduler_proof539_callback(after sched gf)',OVERLAY.read_text())
   self.assertIn('diffusion/AvsSchedulerProof539.cmake',(ROOT/'Flutter/lib/environment_diffusion.dart').read_text())
   self.assertIn('proof539',(ROOT/'Flutter/assets/environment/diffusion_job.py').read_text())
   self.assertNotIn('proof537',(ROOT/'Flutter/assets/environment/diffusion_job.py').read_text())
